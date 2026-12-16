@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // Fuel Tracker Pro access rules.
-// - Sign-in: Google or Email/Password (Firebase Auth). Each user reaches only artifacts/{appId}/users/{uid}/.
+// - Sign-in: Google, or Email/Password with a verified email (Firebase Auth). Each user reaches only artifacts/{appId}/users/{uid}/.
 // - Primary user (prod only, see isPrimary): no limits.
 // - Everyone else: 1 vehicle, 10 logs, 6 reminders, 2 push devices. Firestore rules cannot count documents,
 //   so each cap is enforced with fixed slot ids: v0; log0..log9; rem0..rem5; push0..push1.
@@ -28,7 +28,10 @@ service cloud.firestore {
     function isOwner(userId) {
       return request.auth != null
         && request.auth.uid == userId
-        && request.auth.token.firebase.sign_in_provider in ['google.com', 'password'];
+        && (request.auth.token.firebase.sign_in_provider == 'google.com'
+            // Email/Password accounts must have verified their email address.
+            || (request.auth.token.firebase.sign_in_provider == 'password'
+                && request.auth.token.email_verified == true));
     }
 
     // ---- Field validation helpers. Optional fields may be absent; if present they must have the right type/size.

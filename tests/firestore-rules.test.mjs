@@ -6,7 +6,7 @@ const MODE = process.argv[3] || 'dev';
 let rulesText = fs.readFileSync(process.argv[2], 'utf8');
 if (MODE === 'prod') rulesText = rulesText.replace(/return false;/, `return request.auth.uid == '${P}';`);
 const env = await initializeTestEnvironment({ projectId: 'demo-fuel', firestore: { rules: rulesText, host: '127.0.0.1', port: 8080 } });
-const ctx = (uid, prov) => env.authenticatedContext(uid, { firebase: { sign_in_provider: prov } }).firestore();
+const ctx = (uid, prov, verified = true) => env.authenticatedContext(uid, { email_verified: verified, firebase: { sign_in_provider: prov } }).firestore();
 const primary = ctx(P, 'google.com'), pw = ctx('pwuser', 'password'), g = ctx('guser', 'google.com'), anon = ctx('anon', 'anonymous');
 const guest = env.unauthenticatedContext().firestore();
 const p = (u, c, id) => `artifacts/fuel-tracker-v1/users/${u}/${c}/${id}`;
@@ -64,5 +64,8 @@ await t('vehicle archived as string denied', () => assertFails(setDoc(pl('vehicl
 await t('reminder bad frequency denied', () => assertFails(setDoc(pl('reminders', 'rem0'), { ...R('rem0'), frequencyType: 'weeks' })));
 await t('push without token denied', () => assertFails(setDoc(pl('messagingRegistrations', 'push0'), { id: 'push0' })));
 await t('full vehicle profile ok', () => assertSucceeds(setDoc(pl('vehicles', 'v0'), { id: 'v0', name: 'My Car', make: 'Toyota', model: 'Camry', year: '2020', licensePlate: 'ABC1234', vin: '1HGCM82633A004352', fuelType: 'Gasoline', startingOdometer: 100, notes: 'n', archived: false, archivedAt: '' })));
+const unverified = ctx('pwuser2', 'password', false);
+await t('unverified email/password read denied', () => assertFails(getDoc(doc(unverified, p('pwuser2', 'vehicles', 'v0')))));
+await t('unverified email/password write denied', () => assertFails(setDoc(doc(unverified, p('pwuser2', 'vehicles', 'v0')), V('v0'))));
 await t('outside tree denied', () => assertFails(setDoc(doc(pw, 'x/y'), { id: 'y' })));
 await env.cleanup(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
