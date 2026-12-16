@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google Auth + Firestore) cloud sync. Current release is in `CHANGELOG.md`; stay on 2.9.x (patch bump per change) until enhancement work starts, even though the branch is `dev-3.0.0`.
+Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google or Email/Password Auth + Firestore) cloud sync. Current release is in `CHANGELOG.md`; stay on 2.9.x (patch bump per change) until enhancement work starts, even though the branch is `dev-3.0.0`.
 
 ## Working rules from the owner
 
@@ -37,6 +37,10 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 - `VERCEL_ENV=production` uses the prod var; `preview` uses the dev var and never reads the prod one (it fails if the dev config's `projectId` equals the prod one); anything else writes `null`. The build fails if the needed var is empty, not JSON, or missing required keys. Preview must never use production credentials.
 - In `index.html`: config object -> Firebase; `null` -> dev mode; file missing on a non-local host -> error banner and no `Service.init()` (never silently fall back to local-only data).
 - `sw.js` fetches `firebase-config.js` network-first so a changed env var reaches installed PWAs.
+
+**Sign-in.** Google popup or Email/Password (`window.emailSignIn/emailSignUp/resetPassword`). `onAuthStateChanged` routes unverified Email/Password users to `#verifyEmailPanel` instead of `onUserLoggedIn`; `refreshVerification()` reloads the user and forces a new ID token so the rules see `email_verified`.
+
+**Write errors.** `withWriteErrorReporting()` wraps every `Service.save*/delete*`: alerts a readable reason, then rethrows a marked error so callers stop. Listener errors show `showDataError()`'s banner.
 
 **State and render loop.** A single mutable `appState` (`vehicles`, `logs`, `reminders`, `activeVehicle`). Firestore `onSnapshot` listeners (or `MockService.triggerListeners`) replace arrays wholesale and call `window.render()`, which recomputes every metric and re-renders every tab from scratch. Inline `onclick` handlers call functions attached to `window`.
 

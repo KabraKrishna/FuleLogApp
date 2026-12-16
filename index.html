@@ -56,9 +56,29 @@
                     <i class="fab fa-google text-red-500 text-xl"></i>
                     <span id="loginBtnText">Sign in with Google</span>
                 </button>
+                <!-- Email/Password sign-in (hidden in dev mode) -->
+                <form id="emailAuthForm" onsubmit="event.preventDefault(); window.emailSignIn()" class="mt-5 space-y-3 text-left">
+                    <div class="flex items-center gap-3 text-xs text-blue-100"><span class="flex-1 h-px bg-white/30"></span>or use email<span class="flex-1 h-px bg-white/30"></span></div>
+                    <input id="authEmail" type="email" autocomplete="email" placeholder="Email" required maxlength="254" class="w-full bg-white/90 text-gray-900 placeholder-gray-500 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-white">
+                    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" required minlength="6" maxlength="128" class="w-full bg-white/90 text-gray-900 placeholder-gray-500 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-white">
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex-1 bg-white/20 hover:bg-white/30 text-white font-bold py-2.5 px-3 rounded-lg border border-white/30 text-sm transition active:scale-95">Sign in</button>
+                        <button type="button" onclick="window.emailSignUp()" class="flex-1 bg-white/20 hover:bg-white/30 text-white font-bold py-2.5 px-3 rounded-lg border border-white/30 text-sm transition active:scale-95">Create account</button>
+                    </div>
+                    <button type="button" onclick="window.resetPassword()" class="w-full text-xs text-blue-100 underline">Forgot password?</button>
+                </form>
+                <!-- Shown to Email/Password users until they verify their address -->
+                <div id="verifyEmailPanel" class="hidden space-y-3">
+                    <p class="text-sm">We sent a verification link to <strong id="verifyEmailAddress"></strong>. Open it, then come back and press the button below.</p>
+                    <button type="button" onclick="window.checkEmailVerified()" class="w-full bg-white text-gray-800 font-bold py-3 px-6 rounded-lg shadow-lg">I've verified my email</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="window.resendVerification()" class="flex-1 bg-white/20 hover:bg-white/30 text-white font-bold py-2.5 px-3 rounded-lg border border-white/30 text-sm transition active:scale-95">Resend email</button>
+                        <button type="button" onclick="window.signOutFromVerify()" class="flex-1 bg-white/20 hover:bg-white/30 text-white font-bold py-2.5 px-3 rounded-lg border border-white/30 text-sm transition active:scale-95">Sign out</button>
+                    </div>
+                </div>
             </div>
             <p class="text-xs text-blue-300">Authorized Access Only</p>
-            <p id="authErrorMsg" class="text-xs text-red-300 hidden"></p>
+            <p id="authErrorMsg" class="text-sm font-semibold text-yellow-200 hidden" role="alert"></p>
         </div>
     </div>
 
@@ -413,7 +433,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.7 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.8 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -508,7 +528,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, reload } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot, writeBatch, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getMessaging, getToken, isSupported as isMessagingSupported, onMessage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
@@ -923,6 +943,7 @@
                 document.getElementById('appModeLabel').innerText = "Developer Mode (Local)";
                 document.getElementById('appModeLabel').classList.replace('text-blue-200', 'text-yellow-300');
                 document.getElementById('loginBtnText').innerText = "Enter Dev Mode";
+                document.getElementById('emailAuthForm').classList.add('hidden');
                 renderPushStatus();
             },
             login: async () => { onUserLoggedIn({ uid: "dev_user", displayName: "Developer", email: "dev@local.host" }); },
@@ -956,11 +977,32 @@
                     if (err.code == 'failed-precondition') console.warn("Persistence failed: Multiple tabs open");
                     else if (err.code == 'unimplemented') console.warn("Persistence not supported by browser");
                 });
-                onAuthStateChanged(FirebaseService.auth, (user) => user ? onUserLoggedIn(user) : onUserLoggedOut());
+                onAuthStateChanged(FirebaseService.auth, (user) => {
+                    if (!user) return onUserLoggedOut();
+                    // firestore.rules deny Email/Password users until email_verified is true.
+                    if (needsEmailVerification(user)) return showVerifyEmailPanel(user);
+                    onUserLoggedIn(user);
+                });
                 setupPushMessaging();
             },
             login: async () => { try { await signInWithPopup(FirebaseService.auth, FirebaseService.provider); } catch (e) { alert("Login Failed: " + e.message); } },
             logout: async () => { if (confirm("Sign out?")) await signOut(FirebaseService.auth); },
+            emailSignIn: (email, password) => signInWithEmailAndPassword(FirebaseService.auth, email, password),
+            emailSignUp: async (email, password) => {
+                const { user } = await createUserWithEmailAndPassword(FirebaseService.auth, email, password);
+                await sendEmailVerification(user);
+            },
+            resendVerification: () => sendEmailVerification(FirebaseService.auth.currentUser),
+            // Reload the user and force a new ID token so the rules see email_verified = true.
+            refreshVerification: async () => {
+                const user = FirebaseService.auth.currentUser;
+                if (!user) return null;
+                await reload(user);
+                if (user.emailVerified) await user.getIdToken(true);
+                return user;
+            },
+            resetPassword: (email) => sendPasswordResetEmail(FirebaseService.auth, email),
+            signOutNow: () => signOut(FirebaseService.auth),
             saveLog: async (log) => { await setDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/logs`, log.id), log); },
             deleteLog: async (id) => { await deleteDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/logs`, id)); },
             saveReminder: async (reminder) => { await setDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/reminders`, reminder.id), reminder); },
@@ -1052,8 +1094,100 @@
         window.appService = Service;
         if (!FIREBASE_CONFIG_UNAVAILABLE) Service.init();
 
+        // ---- Email/Password sign-in ----
+        function needsEmailVerification(user) {
+            return user.providerData.some(p => p.providerId === 'password')
+                && !user.providerData.some(p => p.providerId === 'google.com')
+                && !user.emailVerified;
+        }
+
+        function setAuthMessage(message) {
+            const el = document.getElementById('authErrorMsg');
+            el.textContent = message || '';
+            el.classList.toggle('hidden', !message);
+        }
+
+        function describeAuthError(error) {
+            const messages = {
+                'auth/invalid-email': 'That email address is not valid.',
+                'auth/missing-password': 'Enter a password.',
+                'auth/weak-password': 'Password is too weak. Use at least 6 characters.',
+                'auth/email-already-in-use': 'An account with this email already exists. Sign in instead.',
+                'auth/invalid-credential': 'Email or password is incorrect.',
+                'auth/wrong-password': 'Email or password is incorrect.',
+                'auth/user-not-found': 'Email or password is incorrect.',
+                'auth/user-disabled': 'This account has been disabled.',
+                'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+                'auth/network-request-failed': 'Network error. Check your connection.',
+                'auth/operation-not-allowed': 'Email sign-in is not enabled for this app.'
+            };
+            return messages[error?.code] || error?.message || 'Something went wrong.';
+        }
+
+        function readAuthForm() {
+            return {
+                email: document.getElementById('authEmail').value.trim(),
+                password: document.getElementById('authPassword').value
+            };
+        }
+
+        function showVerifyEmailPanel(user) {
+            currentUser = null;
+            document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('emailAuthForm').classList.add('hidden');
+            document.getElementById('verifyEmailPanel').classList.remove('hidden');
+            document.getElementById('verifyEmailAddress').textContent = user.email || 'your email';
+        }
+
+        function hideVerifyEmailPanel() {
+            document.getElementById('verifyEmailPanel').classList.add('hidden');
+            if (!IS_DEV_MODE) document.getElementById('emailAuthForm').classList.remove('hidden');
+        }
+
+        window.emailSignIn = async () => {
+            const { email, password } = readAuthForm();
+            if (!email || !password) return setAuthMessage('Enter your email and password.');
+            setAuthMessage('');
+            try { await Service.emailSignIn(email, password); } catch (error) { setAuthMessage(describeAuthError(error)); }
+        };
+        window.emailSignUp = async () => {
+            const { email, password } = readAuthForm();
+            if (!email || !password) return setAuthMessage('Enter an email and a password to create an account.');
+            setAuthMessage('');
+            try { await Service.emailSignUp(email, password); } catch (error) { setAuthMessage(describeAuthError(error)); }
+        };
+        window.resetPassword = async () => {
+            const { email } = readAuthForm();
+            if (!email) return setAuthMessage('Enter your email above, then press "Forgot password?" again.');
+            try {
+                await Service.resetPassword(email);
+                setAuthMessage('If an account exists for that email, a reset link is on its way.');
+            } catch (error) { setAuthMessage(describeAuthError(error)); }
+        };
+        window.resendVerification = async () => {
+            try {
+                await Service.resendVerification();
+                setAuthMessage('Verification email sent again. Check your spam folder too.');
+            } catch (error) { setAuthMessage(describeAuthError(error)); }
+        };
+        window.checkEmailVerified = async () => {
+            try {
+                const user = await Service.refreshVerification();
+                if (!user) return;
+                if (!user.emailVerified) return setAuthMessage('Not verified yet. Open the link in the email first.');
+                setAuthMessage('');
+                hideVerifyEmailPanel();
+                onUserLoggedIn(user);
+            } catch (error) { setAuthMessage(describeAuthError(error)); }
+        };
+        window.signOutFromVerify = async () => {
+            await Service.signOutNow();
+            hideVerifyEmailPanel();
+            setAuthMessage('');
+        };
+
         function onUserLoggedIn(user) { currentUser = user; document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); document.getElementById('userStatus').innerText = `Logged in as ${user.displayName || user.email}`; IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
-        function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); currentUser = null; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
+        function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); hideVerifyEmailPanel(); currentUser = null; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
         function checkDefaultVehicle() {
             const activeVehicles = getActiveVehicles();
             if (activeVehicles.length === 0 && appState.vehicles.length === 0) {

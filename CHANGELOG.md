@@ -3,6 +3,12 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 2.9.8
+- Email/Password sign-in on the login screen: sign in, create account, and forgot password. Hidden in dev mode.
+- New accounts get a verification email. Until verified, the user sees a "check your inbox" panel (resend, sign out, "I've verified my email") instead of an empty app, because the rules deny unverified Email/Password users.
+- "I've verified my email" reloads the user and forces a fresh ID token, so the rules see `email_verified` right away without signing out.
+- Readable messages for common sign-in errors (wrong password, existing account, weak password, too many attempts).
+
 ## 2.9.7
 - Every save and delete now tells the user when it fails, with a plain reason (rejected by the server, offline, or the raw error). Before this, a rejected save did nothing visible.
 - A failed log save keeps the entry form open with the user's input.
