@@ -1,0 +1,58 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google Auth + Firestore) cloud sync. Current release string is `v2.9.4`.
+
+## Working rules from the owner
+
+- Do not assume. When intent, data semantics, or deployment behavior is unclear, ask before acting.
+- Act as a skeptical subject-matter expert: point out flaws in the existing design and in requests instead of agreeing by default.
+
+## Commands
+
+There is no `package.json`, build step, linter, or test suite. Everything is plain HTML/JS loaded from CDNs.
+
+```bash
+npx serve . -l 4173          # serve locally
+# open http://localhost:4173/?mode=dev
+```
+
+Verification is manual, via the UAT checklist in `README.md`. Do not claim a change is tested unless you ran it in a browser.
+
+## Architecture
+
+Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwind (CDN) styling, and a single `<script type="module">` holding state, services, calculations, and rendering.
+
+**Two backends behind one interface.** `const Service = IS_DEV_MODE ? MockService : FirebaseService` (both expose `login`, `saveLog`, `saveVehicle`, `saveReminder`, `delete*`, etc.). UI code calls `Service.*` only.
+- `IS_DEV_MODE` is true on `localhost`, `127.0.0.1`, any hostname containing `-git-dev` (Vercel preview URLs for branches whose names start with `dev`, such as `dev-3.0.0`), or any URL with `?mode=dev`, including production. Dev mode skips auth, skips service worker registration, and stores data in `localStorage` (`dev_mode_data`), seeded from `backup.json` if it exists.
+- `backup.json` is sample data for testing during development only, because Firebase login is not available while testing. It is not committed and is not deployed to production.
+- Firebase mode writes to `artifacts/${APP_ID}/users/${uid}/{vehicles,logs,reminders,messagingRegistrations}`. `APP_ID` and the config can be overridden by globals `__app_id` / `__firebase_config`; otherwise `APP_ID = 'fuel-tracker-v1'`. Changing `APP_ID` orphans all existing user data.
+
+**State and render loop.** A single mutable `appState` (`vehicles`, `logs`, `reminders`, `activeVehicle`). Firestore `onSnapshot` listeners (or `MockService.triggerListeners`) replace arrays wholesale and call `window.render()`, which recomputes every metric and re-renders every tab from scratch. Inline `onclick` handlers call functions attached to `window`.
+
+**Data model and sanitizers.** `sanitizeVehicle`, `sanitizeLog`, `sanitizeReminder`, and `normalizeImportData` define the canonical shape. Export uses `schemaVersion: 2`. Logs are `type: 'fuel'` (`gallons`, `price`, `isPartial`) or `type: 'service'` (`serviceType`, `serviceCost`). Imports drop logs/reminders whose `vehicleId` is not in the backup. Any schema change must update the sanitizers, export, CSV export, and restore together.
+
+**MPG math** (`getCalculatedHistory` and the stats block in `window.render`): fuel logs are sorted by odometer, and MPG is only computed full-fill to full-fill, summing gallons of the partial fills between them. Everything before the first full fill is a baseline with no MPG. "Cost per mile" on the dashboard is fuel cost only, not service. Units are hard-coded as US gallons, miles, and dollars.
+
+**Reminders.** Four default templates (`DEFAULT_REMINDER_TEMPLATES`) are seeded per vehicle, disabled. A reminder's status comes from the most recent service log whose `serviceType` string exactly equals the reminder's `name`. Renaming a service type or template breaks that link.
+
+**Restore** (`restoreFirebaseData`) deletes docs not in the backup and writes the rest in chunks of 450 batched ops. It is not atomic across chunks.
+
+## Duplicated values to keep in sync
+
+- Release version: `sw.js` `CACHE_NAME` (`fuel-tracker-vX.Y.Z`), the footer text in `index.html`, and `README.md`. Bump `CACHE_NAME` on every release, or installed PWAs keep serving old assets.
+- Firebase config: `index.html`, `sw.js`, and `firebase-messaging-sw.js`.
+- Firebase SDK version (`11.6.1`): imports in `index.html`, `importScripts` in both service workers, and `OPTIONAL_ASSETS` in `sw.js`.
+
+## Service workers and push
+
+`sw.js` is the only registered worker. It precaches `CORE_ASSETS` with `cache.addAll`, which fails the whole install if any entry is missing. `backup.json` is in that list but is not deployed, so on production the service worker install is expected to fail (not yet verified in a browser). `sw.js` also initializes Firebase Messaging, and `getToken` is given its registration, so `firebase-messaging-sw.js` is not referenced by the app. Push token registration needs `FIREBASE_MESSAGING_VAPID_KEY` in `index.html`, which is currently empty. Scheduled push delivery needs a backend, which does not exist in this repo.
+
+## Deployment and branches
+
+- Deployed on Vercel. The owner says environment is configured in Vercel, but there is no `vercel.json` or build step, so Vercel environment variables cannot reach the page. The Firebase config is effectively the hard-coded object in `index.html`; `__firebase_config` and `__app_id` are never defined. Confirm with the owner before relying on Vercel env vars.
+- Active development branch: `dev-3.0.0`. The README's `dev-2.9.4` branch and UAT steps are stale.
+- Not in this repo: Firestore security rules, `firebase.json`, and CI.
