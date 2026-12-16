@@ -59,6 +59,6 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 ## Deployment and branches
 
 - Deployed on Vercel (Framework Preset: Other, output directory is the repo root). Firebase config is the `firebaseConfig` env var; see Architecture.
-- Access model: any Google account can sign in; `firestore.rules` limits each user to `artifacts/{appId}/users/{their uid}/` and the four known collections, and requires each doc's `id` field to equal its doc id. Rules are deployed by hand in the Firebase console, so the repo copy can drift from what is live; confirm with the owner.
+- Access model: Google or Email/Password sign-in; `firestore.rules` limits each user to `artifacts/{appId}/users/{their uid}/` and the four known collections, and requires each doc's `id` field to equal its doc id. The primary uid (hard-coded in the rules) is unlimited; every other user is capped at 1 vehicle and 10 logs by fixed slot ids (`v0`, `log0`..`log9`), because rules cannot count documents. The app must generate those ids for non-primary users. Rules are deployed by hand in the Firebase console, so the repo copy can drift from what is live; confirm with the owner.
 - Active development branch: `dev-3.0.0`. The README's `dev-2.9.4` branch and UAT steps are stale.
 - `firebase.json` exists only to point the Firestore emulator and `firebase deploy` at `firestore.rules`. No hosting config, no CI.

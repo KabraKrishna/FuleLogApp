@@ -1,21 +1,35 @@
 rules_version = '2';
 
-// Fuel Tracker Pro: any Google-authenticated user may read and write only their own data,
-// stored at artifacts/{appId}/users/{uid}/{collection}/{docId}. Everything else is denied.
-// Deploy by pasting into Firebase console > Firestore > Rules (or `firebase deploy --only firestore:rules`).
+// Fuel Tracker Pro access rules.
+// - Sign-in: Google or Email/Password (Firebase Auth). Each user reaches only artifacts/{appId}/users/{uid}/.
+// - Primary user: no limits.
+// - Everyone else: at most 1 vehicle and 10 logs. Firestore rules cannot count documents, so the limit is
+//   enforced with fixed slot ids: vehicle id must be 'v0', log ids must be 'log0'..'log9'.
+//   The app must assign those ids for non-primary users, or their writes are denied.
+// Deploy by pasting into Firebase console > Firestore > Rules.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isPrimary() {
+      return request.auth.uid == 'lpmo4zZfBAf23FzNH1OIDkOh7vB2';
+    }
 
     function isOwner(userId) {
       return request.auth != null
         && request.auth.uid == userId
-        && request.auth.token.firebase.sign_in_provider == 'google.com';
+        && request.auth.token.firebase.sign_in_provider in ['google.com', 'password'];
     }
 
     match /artifacts/{appId}/users/{userId}/{collection}/{docId} {
-      // Only the collections the app actually uses.
       function knownCollection() {
         return collection in ['vehicles', 'logs', 'reminders', 'messagingRegistrations'];
+      }
+
+      function withinQuota() {
+        return isPrimary()
+          || (collection == 'vehicles' && docId == 'v0')
+          || (collection == 'logs' && docId in ['log0', 'log1', 'log2', 'log3', 'log4', 'log5', 'log6', 'log7', 'log8', 'log9'])
+          || (collection == 'reminders' || collection == 'messagingRegistrations');
       }
 
       allow read, delete: if isOwner(userId) && knownCollection();
@@ -23,6 +37,7 @@ service cloud.firestore {
       // The app always writes documents whose `id` field equals the document id.
       allow create, update: if isOwner(userId)
         && knownCollection()
+        && withinQuota()
         && request.resource.data.id == docId;
     }
   }
