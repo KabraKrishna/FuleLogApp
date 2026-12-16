@@ -430,7 +430,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.10 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.11 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -604,7 +604,7 @@
         let openVehicleMenuId = '';
         let editingVehicleId = '';
         let addingVehicle = false;
-        let isCreatingDefaultVehicle = false;
+        let promptedFirstVehicle = false;
         let remindersLoaded = IS_DEV_MODE;
         let pushReady = false;
         let messagingInstance = null;
@@ -1198,11 +1198,11 @@
         }
 
         function onUserLoggedIn(user) { currentUser = user; updateBackupAvailability(); document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); document.getElementById('userStatus').innerText = `Logged in as ${user.displayName || user.email}`; IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
-        function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); hideVerifyEmailPanel(); currentUser = null; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
+        function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); hideVerifyEmailPanel(); currentUser = null; promptedFirstVehicle = false; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
         function checkDefaultVehicle() {
             const activeVehicles = getActiveVehicles();
             if (activeVehicles.length === 0 && appState.vehicles.length === 0) {
-                createDefaultVehicle();
+                promptFirstVehicle();
                 return;
             }
             if (!activeVehicles.find(v => v.id === appState.activeVehicle)) {
@@ -1211,23 +1211,13 @@
                 localStorage.setItem('lastActiveVehicle', appState.activeVehicle);
             }
         }
-        async function createDefaultVehicle() {
-            if (isCreatingDefaultVehicle || !currentUser) return;
-            const id = allocateId('vehicles', appState.vehicles.map(v => v.id), 'v');
-            if (!id) return;
-            isCreatingDefaultVehicle = true;
-            const vehicle = { id, name: 'My Car' };
-            try {
-                await Service.saveVehicle(vehicle);
-                appState.activeVehicle = vehicle.id;
-                localStorage.setItem('lastActiveVehicle', vehicle.id);
-                window.render();
-            } catch (error) {
-                console.error('Unable to create default vehicle', error);
-            } finally {
-                releaseSlotId('vehicles', id);
-                isCreatingDefaultVehicle = false;
-            }
+        // New users (or users who deleted their only vehicle) are sent to the Vehicles tab with the
+        // add-vehicle form open, once per sign-in. No placeholder vehicle is created for them.
+        function promptFirstVehicle() {
+            if (promptedFirstVehicle || !currentUser) return;
+            promptedFirstVehicle = true;
+            window.switchTab('vehicles');
+            window.startAddVehicle();
         }
 
         function getVehicleLogs(vehicleId = appState.activeVehicle) {
@@ -1557,13 +1547,13 @@
             window.render();
         };
         window.addVehicle = async(nameOverride) => {
-            if (nameOverride) {
+            if (nameOverride && String(nameOverride).trim()) {
                 const id = allocateId('vehicles', appState.vehicles.map(v => v.id), 'v');
                 if (!id) {
                     alert(getLimitMessage('vehicles'));
                     return;
                 }
-                const vehicle = { id, name: String(nameOverride).trim() || 'My Car' };
+                const vehicle = { id, name: String(nameOverride).trim() };
                 try {
                     await Service.saveVehicle(vehicle);
                 } finally {

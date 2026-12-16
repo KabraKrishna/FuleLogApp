@@ -3,6 +3,10 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 2.9.11
+- No more auto-created "My Car" vehicle. A user with no vehicles is taken to the Vehicles tab with the Add Vehicle form open (once per sign-in) and creates their own profile.
+- Default reminders are still seeded, in `rem0`..`rem3`, once the user's first vehicle exists.
+
 ## 2.9.10
 - JSON backup and restore are now available only to the primary user (`fuelTrackerPrimaryUid`). Capped users don't see the buttons, and both functions refuse to run for them. Backup files use random ids that the per-user caps reject, so a restore would have failed partway.
 - CSV export stays available to everyone.
