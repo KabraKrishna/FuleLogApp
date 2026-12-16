@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Fuel Tracker Pro: any Google-authenticated user may read and write only their own data,
+// stored at artifacts/{appId}/users/{uid}/{collection}/{docId}. Everything else is denied.
+// Deploy by pasting into Firebase console > Firestore > Rules (or `firebase deploy --only firestore:rules`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    match /artifacts/{appId}/users/{userId}/{collection}/{docId} {
+      // Only the collections the app actually uses.
+      function knownCollection() {
+        return collection in ['vehicles', 'logs', 'reminders', 'messagingRegistrations'];
+      }
+
+      allow read, delete: if isOwner(userId) && knownCollection();
+
+      // The app always writes documents whose `id` field equals the document id.
+      allow create, update: if isOwner(userId)
+        && knownCollection()
+        && request.resource.data.id == docId;
+    }
+  }
+}
