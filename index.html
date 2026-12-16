@@ -12,6 +12,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
+    <!-- Firebase config: generated at build time from the Vercel env var `firebaseConfig` (scripts/generate-firebase-config.js). Not committed. -->
+    <script src="firebase-config.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -514,7 +516,19 @@
         // CONFIG
         // ==========================================
         const hostname = window.location.hostname;
-        const IS_DEV_MODE = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.includes('-git-dev') || new URLSearchParams(window.location.search).get('mode') === 'dev';
+        const IS_LOCAL_HOST = hostname === 'localhost' || hostname === '127.0.0.1';
+        // window.FIREBASE_CONFIG comes from firebase-config.js:
+        //   object    -> production build with a valid config
+        //   null      -> build that must not use Firebase (Preview / Development)
+        //   undefined -> file missing (local checkout, or failed to load)
+        const FIREBASE_CONFIG_STATE = typeof window.FIREBASE_CONFIG === 'undefined' ? 'missing' : (window.FIREBASE_CONFIG ? 'present' : 'disabled');
+        const firebaseConfig = FIREBASE_CONFIG_STATE === 'present' ? window.FIREBASE_CONFIG : null;
+        const IS_DEV_MODE = IS_LOCAL_HOST
+            || hostname.includes('-git-dev')
+            || new URLSearchParams(window.location.search).get('mode') === 'dev'
+            || FIREBASE_CONFIG_STATE === 'disabled';
+        // On a deployed host with no config file, refuse to start rather than silently fall back to local-only data.
+        const FIREBASE_CONFIG_UNAVAILABLE = !IS_DEV_MODE && !firebaseConfig;
         const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'fuel-tracker-v1';
         const DEV_SAMPLE_DATA_URL = 'backup.json';
         const DEV_SAMPLE_DATA_KEY = 'dev_mode_data';
@@ -547,24 +561,11 @@
             }
         };
 
-        let firebaseConfig = {
-            apiKey: "AIzaSyAc_OjXWuMB6zDuKXi5xGNI_a30o2J5aoY",
-            authDomain: "fuel-tracker-pro-2d87d.firebaseapp.com",
-            projectId: "fuel-tracker-pro-2d87d",
-            storageBucket: "fuel-tracker-pro-2d87d.firebasestorage.app",
-            messagingSenderId: "1083986513796",
-            appId: "1:1083986513796:web:c8cbd5e0047e49093c97d1",
-            measurementId: "G-DFPYH0YLM9"
-        };
-        
-        if (!IS_DEV_MODE) {
-            if (typeof __firebase_config !== 'undefined') try { firebaseConfig = JSON.parse(__firebase_config); } catch (e) {}
-            if (!firebaseConfig || !firebaseConfig.apiKey) {
-                const configError = document.createElement('div');
-                configError.style.cssText = 'padding:20px;text-align:center;color:red;font-weight:bold;';
-                configError.textContent = 'Firebase Config Missing.';
-                document.body.appendChild(configError);
-            }
+        if (FIREBASE_CONFIG_UNAVAILABLE) {
+            const configError = document.createElement('div');
+            configError.style.cssText = 'padding:20px;text-align:center;color:red;font-weight:bold;';
+            configError.textContent = 'Firebase config missing. Check the firebaseConfig environment variable in Vercel and redeploy.';
+            document.body.appendChild(configError);
         }
 
         let currentUser = null;
@@ -982,7 +983,7 @@
 
         const Service = IS_DEV_MODE ? MockService : FirebaseService;
         window.appService = Service;
-        Service.init();
+        if (!FIREBASE_CONFIG_UNAVAILABLE) Service.init();
 
         function onUserLoggedIn(user) { currentUser = user; document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); document.getElementById('userStatus').innerText = `Logged in as ${user.displayName || user.email}`; IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
         function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); currentUser = null; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }

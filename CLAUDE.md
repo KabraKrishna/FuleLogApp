@@ -13,11 +13,12 @@ Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and 
 
 ## Commands
 
-There is no `package.json`, build step, linter, or test suite. Everything is plain HTML/JS loaded from CDNs.
+There is no `package.json`, linter, or test suite. Everything is plain HTML/JS loaded from CDNs. The only build step is generating `firebase-config.js`.
 
 ```bash
-npx serve . -l 4173          # serve locally
+npx serve . -l 4173                          # serve locally (no firebase-config.js -> dev mode)
 # open http://localhost:4173/?mode=dev
+node scripts/generate-firebase-config.js     # writes a null config unless VERCEL_ENV=production
 ```
 
 Verification is manual, via the UAT checklist in `README.md`. Do not claim a change is tested unless you ran it in a browser.
@@ -29,7 +30,12 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 **Two backends behind one interface.** `const Service = IS_DEV_MODE ? MockService : FirebaseService` (both expose `login`, `saveLog`, `saveVehicle`, `saveReminder`, `delete*`, etc.). UI code calls `Service.*` only.
 - `IS_DEV_MODE` is true on `localhost`, `127.0.0.1`, any hostname containing `-git-dev` (Vercel preview URLs for branches whose names start with `dev`, such as `dev-3.0.0`), or any URL with `?mode=dev`, including production. Dev mode skips auth, skips service worker registration, and stores data in `localStorage` (`dev_mode_data`), seeded from `backup.json` if it exists.
 - `backup.json` is sample data for testing during development only, because Firebase login is not available while testing. It is not committed and is not deployed to production.
-- Firebase mode writes to `artifacts/${APP_ID}/users/${uid}/{vehicles,logs,reminders,messagingRegistrations}`. `APP_ID` and the config can be overridden by globals `__app_id` / `__firebase_config`; otherwise `APP_ID = 'fuel-tracker-v1'`. Changing `APP_ID` orphans all existing user data.
+- Firebase mode writes to `artifacts/${APP_ID}/users/${uid}/{vehicles,logs,reminders,messagingRegistrations}`. `APP_ID = 'fuel-tracker-v1'` unless a global `__app_id` exists (none does). Changing `APP_ID` orphans all existing user data.
+
+**Firebase config comes from Vercel, never from source.** The Vercel env var `firebaseConfig` holds the full config as a JSON string. `scripts/generate-firebase-config.js` (the `buildCommand` in `vercel.json`) writes `firebase-config.js`, which sets `self.FIREBASE_CONFIG`. It is gitignored and loaded by `index.html` (classic `<script>` before the module) and by both service workers (`importScripts`).
+- Only `VERCEL_ENV=production` gets a real config. Preview and Development always get `null`, by design: non-production deploys must never use Firebase credentials. Production fails the build if the var is empty, not JSON, or missing required keys.
+- In `index.html`: config object -> Firebase; `null` -> dev mode; file missing on a non-local host -> error banner and no `Service.init()` (never silently fall back to local-only data).
+- `sw.js` fetches `firebase-config.js` network-first so a changed env var reaches installed PWAs.
 
 **State and render loop.** A single mutable `appState` (`vehicles`, `logs`, `reminders`, `activeVehicle`). Firestore `onSnapshot` listeners (or `MockService.triggerListeners`) replace arrays wholesale and call `window.render()`, which recomputes every metric and re-renders every tab from scratch. Inline `onclick` handlers call functions attached to `window`.
 
@@ -44,7 +50,6 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 ## Duplicated values to keep in sync
 
 - Release version: `sw.js` `CACHE_NAME` (`fuel-tracker-vX.Y.Z`), the footer text in `index.html`, and `README.md`. Bump `CACHE_NAME` on every release, or installed PWAs keep serving old assets.
-- Firebase config: `index.html`, `sw.js`, and `firebase-messaging-sw.js`.
 - Firebase SDK version (`11.6.1`): imports in `index.html`, `importScripts` in both service workers, and `OPTIONAL_ASSETS` in `sw.js`.
 
 ## Service workers and push
@@ -53,6 +58,7 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 
 ## Deployment and branches
 
-- Deployed on Vercel. The owner says environment is configured in Vercel, but there is no `vercel.json` or build step, so Vercel environment variables cannot reach the page. The Firebase config is effectively the hard-coded object in `index.html`; `__firebase_config` and `__app_id` are never defined. Confirm with the owner before relying on Vercel env vars.
+- Deployed on Vercel (Framework Preset: Other, output directory is the repo root). Firebase config is the `firebaseConfig` env var; see Architecture.
+- Firebase Auth is restricted by the owner to a single email account (personal project). How it is enforced is not in this repo.
 - Active development branch: `dev-3.0.0`. The README's `dev-2.9.4` branch and UAT steps are stale.
 - Not in this repo: Firestore security rules, `firebase.json`, and CI.
