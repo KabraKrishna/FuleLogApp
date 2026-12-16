@@ -3,6 +3,14 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 2.9.6
+- New records now use the fixed slot ids that `firestore.rules` allows for capped users: vehicle `v0`, logs `log0`..`log9`, reminders `rem0`..`rem5`, push devices `push0`..`push1`. Before this, every save was rejected by the Dev rules.
+- The app shows "You have reached the limit of ..." instead of saving past a cap. Freed slots (after a delete) are reused.
+- The default vehicle and its 4 default reminders use slots too (`v0`, `rem0`..`rem3`).
+- Push registration reuses the device's existing slot when its token is already registered.
+- New optional Vercel env var `fuelTrackerPrimaryUid` (Production only): that uid gets random ids and no caps. Must match `isPrimary()` in the production rules. Without it, everyone is capped.
+- Dev mode (localhost) applies the same caps, so local testing matches the Dev project.
+
 ## 2.9.5
 - Removed all `backup.json` sample-data code. Dev mode (localhost, `?mode=dev`, or a null config) now starts with empty localStorage data.
 - Removed `backup.json` from the service worker precache list. Its absence made the whole SW install fail, so offline caching never worked.

@@ -413,7 +413,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.5 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.6 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -642,6 +642,49 @@
 
         function makeId(prefix) {
             return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        // ---- Per-user caps. Must mirror withinQuota() in firestore.rules. ----
+        // Rules cannot count documents, so every user except the primary one stores each record in a fixed
+        // slot id (v0, log0..log9, rem0..rem5, push0..push1). The primary uid comes from firebase-config.js
+        // (Vercel env var fuelTrackerPrimaryUid, Production only); with no primary, every user is capped.
+        const SLOT_LIMITS = {
+            vehicles: { prefix: 'v', count: 1, label: 'vehicle' },
+            logs: { prefix: 'log', count: 10, label: 'log entries' },
+            reminders: { prefix: 'rem', count: 6, label: 'reminders' },
+            messagingRegistrations: { prefix: 'push', count: 2, label: 'push notification devices' }
+        };
+        const APP_PRIMARY_UID = typeof window.APP_PRIMARY_UID === 'string' && window.APP_PRIMARY_UID ? window.APP_PRIMARY_UID : null;
+        // Slots handed out but not yet saved, so two quick saves never pick (and overwrite) the same slot.
+        const reservedSlotIds = new Set();
+
+        function isUnlimitedUser() {
+            return Boolean(currentUser && APP_PRIMARY_UID && currentUser.uid === APP_PRIMARY_UID);
+        }
+
+        // Returns a new document id for `collection`, or null when a capped user has no free slot.
+        // Call releaseSlotId() once the save finishes (success or failure).
+        function allocateId(collection, existingIds, randomPrefix) {
+            if (isUnlimitedUser()) return makeId(randomPrefix);
+            const { prefix, count } = SLOT_LIMITS[collection];
+            const taken = new Set(existingIds);
+            for (let i = 0; i < count; i++) {
+                const id = `${prefix}${i}`;
+                if (!taken.has(id) && !reservedSlotIds.has(`${collection}/${id}`)) {
+                    reservedSlotIds.add(`${collection}/${id}`);
+                    return id;
+                }
+            }
+            return null;
+        }
+
+        function releaseSlotId(collection, id) {
+            reservedSlotIds.delete(`${collection}/${id}`);
+        }
+
+        function getLimitMessage(collection) {
+            const { count, label } = SLOT_LIMITS[collection];
+            return `You have reached the limit of ${count} ${label}. Delete one to add another.`;
         }
 
         function toFiniteNumber(value, fallback = 0) {
@@ -959,8 +1002,10 @@
         }
         async function createDefaultVehicle() {
             if (isCreatingDefaultVehicle || !currentUser) return;
+            const id = allocateId('vehicles', appState.vehicles.map(v => v.id), 'v');
+            if (!id) return;
             isCreatingDefaultVehicle = true;
-            const vehicle = { id: makeId('v'), name: 'My Car' };
+            const vehicle = { id, name: 'My Car' };
             try {
                 await Service.saveVehicle(vehicle);
                 appState.activeVehicle = vehicle.id;
@@ -970,6 +1015,7 @@
                 console.error('Unable to create default vehicle', error);
                 alert('Could not create a default vehicle. Please try again.');
             } finally {
+                releaseSlotId('vehicles', id);
                 isCreatingDefaultVehicle = false;
             }
         }
@@ -1000,10 +1046,15 @@
             const existingKeys = new Set(getVehicleReminders(vehicleId).map(reminder => reminder.key));
             const missingTemplates = DEFAULT_REMINDER_TEMPLATES.filter(template => !existingKeys.has(template.key));
             if (!missingTemplates.length) return;
+            const existingReminderIds = appState.reminders.map(reminder => reminder.id);
+            const seeds = missingTemplates
+                .map(template => ({ template, id: allocateId('reminders', existingReminderIds, 'rem') }))
+                .filter(seed => seed.id);
+            if (!seeds.length) return;
             seedingReminderVehicles.add(vehicleId);
-            Promise.all(missingTemplates.map(template => {
+            Promise.all(seeds.map(({ template, id }) => {
                 return Service.saveReminder({
-                    id: makeId('rem'),
+                    id,
                     vehicleId,
                     key: template.key,
                     name: template.name,
@@ -1013,7 +1064,7 @@
                     intervalValue: template.intervalValue,
                     remindBeforeValue: template.remindBeforeValue,
                     createdAt: getLocalDateInputValue()
-                });
+                }).finally(() => releaseSlotId('reminders', id));
             })).finally(() => seedingReminderVehicles.delete(vehicleId));
         }
 
@@ -1226,7 +1277,12 @@
             }
             if (validation.warnings.length && !confirm(`Review before saving:\n\n${validation.warnings.join('\n')}\n\nSave anyway?`)) return;
 
-            let d={id:entry.id||makeId('log'), vehicleId:appState.activeVehicle, type:entry.type, date:entry.date, odometer:entry.odometer, notes:entry.notes};
+            const newLogId = entry.id ? '' : allocateId('logs', appState.logs.map(log => log.id), 'log');
+            if (!entry.id && !newLogId) {
+                alert(getLimitMessage('logs'));
+                return;
+            }
+            let d={id:entry.id||newLogId, vehicleId:appState.activeVehicle, type:entry.type, date:entry.date, odometer:entry.odometer, notes:entry.notes};
             if(entry.type==='fuel'){
                 d.gallons=entry.gallons;
                 d.price=entry.price;
@@ -1235,7 +1291,11 @@
                 d.serviceType=entry.serviceType;
                 d.serviceCost=entry.serviceCost;
             }
-            await Service.saveLog(d);
+            try {
+                await Service.saveLog(d);
+            } finally {
+                if (newLogId) releaseSlotId('logs', newLogId);
+            }
             window.closeAddLog();
         };
         
@@ -1286,8 +1346,17 @@
         };
         window.addVehicle = async(nameOverride) => {
             if (nameOverride) {
-                const vehicle = { id: makeId('v'), name: String(nameOverride).trim() || 'My Car' };
-                await Service.saveVehicle(vehicle);
+                const id = allocateId('vehicles', appState.vehicles.map(v => v.id), 'v');
+                if (!id) {
+                    alert(getLimitMessage('vehicles'));
+                    return;
+                }
+                const vehicle = { id, name: String(nameOverride).trim() || 'My Car' };
+                try {
+                    await Service.saveVehicle(vehicle);
+                } finally {
+                    releaseSlotId('vehicles', id);
+                }
                 window.switchVehicle(vehicle.id);
                 return;
             }
@@ -1350,7 +1419,7 @@
         };
         window.saveVehicleProfile = async(id) => {
             const isNew = id === 'new';
-            const vehicle = isNew ? { id: makeId('v'), archived: false } : appState.vehicles.find(v => v.id === id);
+            const vehicle = isNew ? { archived: false } : appState.vehicles.find(v => v.id === id);
             if (!vehicle) return;
             const name = document.getElementById(`vehicleName-${id}`).value.trim();
             const year = document.getElementById(`vehicleYear-${id}`).value.trim();
@@ -1370,6 +1439,13 @@
                 alert('VIN must be a valid 17-character VIN and cannot contain I, O, or Q.');
                 return;
             }
+            if (isNew) {
+                vehicle.id = allocateId('vehicles', appState.vehicles.map(v => v.id), 'v');
+                if (!vehicle.id) {
+                    alert(getLimitMessage('vehicles'));
+                    return;
+                }
+            }
             const savedVehicle = {
                 ...vehicle,
                 name,
@@ -1382,7 +1458,11 @@
                 startingOdometer: toFiniteNumber(document.getElementById(`vehicleStartOdo-${id}`).value),
                 notes: document.getElementById(`vehicleNotes-${id}`).value.trim()
             };
-            await Service.saveVehicle(savedVehicle);
+            try {
+                await Service.saveVehicle(savedVehicle);
+            } finally {
+                if (isNew) releaseSlotId('vehicles', savedVehicle.id);
+            }
             editingVehicleId = '';
             addingVehicle = false;
             if (isNew) window.switchVehicle(savedVehicle.id);
@@ -2033,6 +2113,22 @@
             </div>`).join('');
         }
 
+        // Reuses this device's existing registration (same token) so re-enabling push never takes a new slot.
+        async function getMessagingRegistrationId(token) {
+            if (isUnlimitedUser()) return token.slice(-24);
+            const existing = await getDocs(collection(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}`, 'messagingRegistrations'));
+            const ids = [];
+            let sameDeviceId = '';
+            existing.forEach(snapshot => {
+                ids.push(snapshot.id);
+                if (snapshot.data().token === token) sameDeviceId = snapshot.id;
+            });
+            if (sameDeviceId) return sameDeviceId;
+            const id = allocateId('messagingRegistrations', ids, 'push');
+            if (id) releaseSlotId('messagingRegistrations', id);
+            return id;
+        }
+
         function renderPushStatus(message) {
             setText('pushStatus', message || (IS_DEV_MODE ? 'Push notifications are disabled in dev mode.' : 'Available in production with Firebase Messaging.'));
         }
@@ -2087,8 +2183,13 @@
                     renderPushStatus('Could not create a push registration.');
                     return;
                 }
+                const registrationId = await getMessagingRegistrationId(token);
+                if (!registrationId) {
+                    renderPushStatus(getLimitMessage('messagingRegistrations'));
+                    return;
+                }
                 await Service.saveMessagingRegistration({
-                    id: token.slice(-24),
+                    id: registrationId,
                     token,
                     userAgent: navigator.userAgent,
                     permission,

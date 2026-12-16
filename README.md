@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v2.9.5`
+**Version:** `v2.9.6`
 
 ## Key Features
 
@@ -123,7 +123,7 @@ After deployment:
 7. Confirm reminder and alert updates.
 8. Test the Air Filter alert by logging the suggested service entry.
 9. Export and restore a backup.
-10. Confirm the service worker cache version is `fuel-tracker-v2.9.5`.
+10. Confirm the service worker cache version is `fuel-tracker-v2.9.6`.
 
 ## Data Privacy Notes
 
