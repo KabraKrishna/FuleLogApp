@@ -18,7 +18,7 @@ There is no `package.json` or linter. The only automated tests are the Firestore
 ```bash
 npx serve . -l 4173                          # serve locally (no firebase-config.js -> dev mode)
 # open http://localhost:4173/?mode=dev
-node scripts/generate-firebase-config.js     # writes a null config unless VERCEL_ENV=production
+node scripts/generate-firebase-config.js     # writes a null config unless VERCEL_ENV is production or preview
 npx firebase emulators:exec --only firestore --project demo-fuel \
   "node tests/firestore-rules.test.mjs firestore.rules dev"   # rules tests (dev|prod); needs firebase-tools, @firebase/rules-unit-testing, firebase, Java
 ```
@@ -30,12 +30,12 @@ Verification is manual, via the UAT checklist in `README.md`. Do not claim a cha
 Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwind (CDN) styling, and a single `<script type="module">` holding state, services, calculations, and rendering.
 
 **Two backends behind one interface.** `const Service = IS_DEV_MODE ? MockService : FirebaseService` (both expose `login`, `saveLog`, `saveVehicle`, `saveReminder`, `delete*`, etc.). UI code calls `Service.*` only.
-- `IS_DEV_MODE` is true on `localhost`, `127.0.0.1`, any hostname containing `-git-dev` (Vercel preview URLs for branches whose names start with `dev`, such as `dev-3.0.0`), or any URL with `?mode=dev`, including production. Dev mode skips auth, skips service worker registration, and stores data in `localStorage` (`dev_mode_data`), seeded from `backup.json` if it exists.
+- `IS_DEV_MODE` is true on `localhost`, `127.0.0.1`, when `firebase-config.js` sets `null`, or on any URL with `?mode=dev`, including production. Dev mode skips auth, skips service worker registration, and stores data in `localStorage` (`dev_mode_data`), seeded from `backup.json` if it exists.
 - `backup.json` is sample data for testing during development only, because Firebase login is not available while testing. It is not committed and is not deployed to production.
 - Firebase mode writes to `artifacts/${APP_ID}/users/${uid}/{vehicles,logs,reminders,messagingRegistrations}`. `APP_ID = 'fuel-tracker-v1'` unless a global `__app_id` exists (none does). Changing `APP_ID` orphans all existing user data.
 
-**Firebase config comes from Vercel, never from source.** The Vercel env var `firebaseConfig` holds the full config as a JSON string. `scripts/generate-firebase-config.js` (the `buildCommand` in `vercel.json`) writes `firebase-config.js`, which sets `self.FIREBASE_CONFIG`. It is gitignored and loaded by `index.html` (classic `<script>` before the module) and by both service workers (`importScripts`).
-- Only `VERCEL_ENV=production` gets a real config. Preview and Development always get `null`, by design: non-production deploys must never use Firebase credentials. Production fails the build if the var is empty, not JSON, or missing required keys.
+**Firebase config comes from Vercel, never from source.** Two Vercel env vars hold the config as JSON strings: `fuelTrackerProConfig` (Production scope, production Firebase project) and `fuleTrackerDevConfig` (Preview scope, separate Dev Firebase project; the `fule` spelling is the real name). `scripts/generate-firebase-config.js` (the `buildCommand` in `vercel.json`) writes `firebase-config.js`, which sets `self.FIREBASE_CONFIG`. It is gitignored and loaded by `index.html` (classic `<script>` before the module) and by both service workers (`importScripts`).
+- `VERCEL_ENV=production` uses the prod var; `preview` uses the dev var and never reads the prod one (it fails if the dev config's `projectId` equals the prod one); anything else writes `null`. The build fails if the needed var is empty, not JSON, or missing required keys. Preview must never use production credentials.
 - In `index.html`: config object -> Firebase; `null` -> dev mode; file missing on a non-local host -> error banner and no `Service.init()` (never silently fall back to local-only data).
 - `sw.js` fetches `firebase-config.js` network-first so a changed env var reaches installed PWAs.
 
@@ -60,7 +60,7 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 
 ## Deployment and branches
 
-- Deployed on Vercel (Framework Preset: Other, output directory is the repo root). Firebase config is the `firebaseConfig` env var; see Architecture.
+- Deployed on Vercel (Framework Preset: Other, output directory is the repo root). Env vars are set in the Vercel dashboard, not `vercel.json`; see Architecture.
 - Access model: Google or Email/Password sign-in; `firestore.rules` limits each user to `artifacts/{appId}/users/{their uid}/` and the four known collections, and requires each doc's `id` field to equal its doc id. On `dev-3.0.0` the rules target the separate Dev Firebase project, where `isPrimary()` returns `false` so every user is capped. **When migrating rules to the production project, restore the primary uid in `isPrimary()` (see the comment in `firestore.rules`) or the owner loses full access.** Production keeps its existing single-uid rule until then. With a primary, that uid is unlimited; every other user is capped by fixed slot ids, because rules cannot count documents: 1 vehicle (`v0`), 10 logs (`log0`..`log9`), 6 reminders (`rem0`..`rem5`), 2 push devices (`push0`..`push1`). The app must generate those ids for non-primary users. Rules are deployed by hand in the Firebase console, so the repo copy can drift from what is live; confirm with the owner.
 - Active development branch: `dev-3.0.0`. The README's `dev-2.9.4` branch and UAT steps are stale.
 - `firebase.json` exists only to point the Firestore emulator and `firebase deploy` at `firestore.rules`. No hosting config, no CI.

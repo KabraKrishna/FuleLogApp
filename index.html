@@ -518,13 +518,12 @@
         const hostname = window.location.hostname;
         const IS_LOCAL_HOST = hostname === 'localhost' || hostname === '127.0.0.1';
         // window.FIREBASE_CONFIG comes from firebase-config.js:
-        //   object    -> production build with a valid config
-        //   null      -> build that must not use Firebase (Preview / Development)
+        //   object    -> Production (prod project) or Preview (Dev project) build
+        //   null      -> local build that must not use Firebase
         //   undefined -> file missing (local checkout, or failed to load)
         const FIREBASE_CONFIG_STATE = typeof window.FIREBASE_CONFIG === 'undefined' ? 'missing' : (window.FIREBASE_CONFIG ? 'present' : 'disabled');
         const firebaseConfig = FIREBASE_CONFIG_STATE === 'present' ? window.FIREBASE_CONFIG : null;
         const IS_DEV_MODE = IS_LOCAL_HOST
-            || hostname.includes('-git-dev')
             || new URLSearchParams(window.location.search).get('mode') === 'dev'
             || FIREBASE_CONFIG_STATE === 'disabled';
         // On a deployed host with no config file, refuse to start rather than silently fall back to local-only data.
@@ -564,7 +563,7 @@
         if (FIREBASE_CONFIG_UNAVAILABLE) {
             const configError = document.createElement('div');
             configError.style.cssText = 'padding:20px;text-align:center;color:red;font-weight:bold;';
-            configError.textContent = 'Firebase config missing. Check the firebaseConfig environment variable in Vercel and redeploy.';
+            configError.textContent = 'Firebase config missing. Check the Firebase config environment variable in Vercel and redeploy.';
             document.body.appendChild(configError);
         }
 
