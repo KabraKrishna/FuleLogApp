@@ -3,6 +3,11 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 2.9.9
+- Removed vehicle archiving: the Archive/Restore menu items, the "Archived Vehicles" section, the archived count in the restore preview, and the `archived`/`archivedAt` fields from the vehicle sanitizer.
+- Vehicles that were archived before this version now show as normal vehicles. Editing one drops the old archive fields.
+- `firestore.rules` still accepts `archived`/`archivedAt`. Remove them from `validVehicle` only after installed PWAs have updated (schema-removal order in CLAUDE.md).
+
 ## 2.9.8
 - Email/Password sign-in on the login screen: sign in, create account, and forgot password. Hidden in dev mode.
 - New accounts get a verification email. Until verified, the user sees a "check your inbox" panel (resend, sign out, "I've verified my email") instead of an empty app, because the rules deny unverified Email/Password users.

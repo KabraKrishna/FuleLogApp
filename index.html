@@ -378,10 +378,6 @@
                 <button type="button" onclick="window.startAddVehicle()" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2"><i class="fas fa-plus"></i> Add Vehicle</button>
                 <div id="newVehicleForm"></div>
                 <div id="vehicleList" class="grid gap-4 sm:grid-cols-2"></div>
-                <div id="archivedVehicleSection" class="hidden pt-4 border-t border-gray-100 dark:border-gray-800">
-                    <h3 class="text-xs font-bold uppercase text-gray-400 dark:text-gray-500 mb-2">Archived Vehicles</h3>
-                    <div id="archivedVehicleList" class="grid gap-4 sm:grid-cols-2"></div>
-                </div>
             </div>
         </section>
 
@@ -433,7 +429,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.8 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.9 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -723,8 +719,16 @@
             if (element) element.style.width = `${Math.max(0, Math.min(100, value))}%`;
         }
 
+        // Archiving was removed in 2.9.9; every vehicle is active. Older docs may still carry `archived`,
+        // which is ignored.
         function getActiveVehicles() {
-            return appState.vehicles.filter(vehicle => !vehicle.archived);
+            return appState.vehicles;
+        }
+
+        // Drops the retired archive fields so they are not written back to Firestore.
+        function withoutArchiveFields(vehicle) {
+            const { archived, archivedAt, ...rest } = vehicle || {};
+            return rest;
         }
 
         function maskSensitive(value, visible = 4) {
@@ -852,9 +856,7 @@
                 vin: String(vehicle.vin || ''),
                 fuelType: String(vehicle.fuelType || ''),
                 startingOdometer: toFiniteNumber(vehicle.startingOdometer),
-                notes: String(vehicle.notes || ''),
-                archived: Boolean(vehicle.archived),
-                archivedAt: String(vehicle.archivedAt || '')
+                notes: String(vehicle.notes || '')
             };
         }
 
@@ -911,9 +913,7 @@
             const logs = Array.isArray(data.logs) ? data.logs.map(sanitizeLog).filter(log => log && vehicleIds.has(log.vehicleId)) : [];
             const reminders = Array.isArray(data.reminders) ? data.reminders.map(sanitizeReminder).filter(reminder => reminder && vehicleIds.has(reminder.vehicleId)) : [];
             const requestedActiveVehicle = String(data.activeVehicle || '');
-            const activeVehicle = vehicleIds.has(requestedActiveVehicle) && !vehicles.find(vehicle => vehicle.id === requestedActiveVehicle)?.archived
-                ? requestedActiveVehicle
-                : vehicles.find(vehicle => !vehicle.archived)?.id || vehicles[0]?.id || null;
+            const activeVehicle = vehicleIds.has(requestedActiveVehicle) ? requestedActiveVehicle : vehicles[0]?.id || null;
             return { vehicles, activeVehicle, logs, reminders };
         }
 
@@ -1563,26 +1563,6 @@
             }
             await window.saveVehicleProfile('new');
         };
-        window.archiveVehicle = async(id) => {
-            const vehicle = appState.vehicles.find(v => v.id === id);
-            if (!vehicle || !confirm(`Archive ${vehicle.name}?`)) return;
-            await Service.saveVehicle({ ...vehicle, archived: true, archivedAt: new Date().toISOString() });
-            if (appState.activeVehicle === id) {
-                const nextVehicle = getActiveVehicles().find(v => v.id !== id);
-                if (nextVehicle) window.switchVehicle(nextVehicle.id);
-                else {
-                    appState.activeVehicle = null;
-                    localStorage.removeItem('lastActiveVehicle');
-                    window.render();
-                }
-            }
-        };
-        window.restoreVehicle = async(id) => {
-            const vehicle = appState.vehicles.find(v => v.id === id);
-            if (!vehicle) return;
-            await Service.saveVehicle({ ...vehicle, archived: false, archivedAt: '' });
-            window.switchVehicle(id);
-        };
         window.toggleVehicleMenu = (id) => {
             openVehicleMenuId = openVehicleMenuId === id ? '' : id;
             window.render();
@@ -1620,8 +1600,9 @@
         };
         window.saveVehicleProfile = async(id) => {
             const isNew = id === 'new';
-            const vehicle = isNew ? { archived: false } : appState.vehicles.find(v => v.id === id);
-            if (!vehicle) return;
+            const existingVehicle = isNew ? {} : appState.vehicles.find(v => v.id === id);
+            if (!existingVehicle) return;
+            const vehicle = withoutArchiveFields(existingVehicle);
             const name = document.getElementById(`vehicleName-${id}`).value.trim();
             const year = document.getElementById(`vehicleYear-${id}`).value.trim();
             const make = document.getElementById(`vehicleMake-${id}`).value.trim();
@@ -1811,12 +1792,10 @@
                 try {
                     const imported = normalizeImportData(JSON.parse(e.target.result));
                     if (imported.vehicles.length === 0) throw new Error('Backup must contain at least one vehicle.');
-                    const archivedCount = imported.vehicles.filter(vehicle => vehicle.archived).length;
                     const preview = [
                         `${imported.vehicles.length} vehicles`,
                         `${imported.logs.length} logs`,
-                        `${imported.reminders.length} reminders`,
-                        `${archivedCount} archived vehicles`
+                        `${imported.reminders.length} reminders`
                     ].join('\n');
                     if(!confirm(`Restore this backup?\n\n${preview}\n\nExisting data not in the backup will be removed.`)) return;
 
@@ -2482,24 +2461,16 @@
                 if (addingVehicle) setTimeout(() => loadVehicleModels('new'), 0);
             }
 
-            const activeVehicles = getActiveVehicles();
-            const archivedVehicles = appState.vehicles.filter(vehicle => vehicle.archived);
-            if (activeVehicles.length === 0) {
+            const vehicles = getActiveVehicles();
+            if (vehicles.length === 0) {
                 vehicleList.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">No vehicles yet.</p>';
             } else {
-                vehicleList.innerHTML = activeVehicles.map(v => renderVehicleCard(v, false)).join('');
+                vehicleList.innerHTML = vehicles.map(v => renderVehicleCard(v)).join('');
             }
             if (editingVehicleId) setTimeout(() => loadVehicleModels(editingVehicleId), 0);
-
-            const archivedSection = document.getElementById('archivedVehicleSection');
-            const archivedList = document.getElementById('archivedVehicleList');
-            if (archivedSection && archivedList) {
-                archivedSection.classList.toggle('hidden', archivedVehicles.length === 0);
-                archivedList.innerHTML = archivedVehicles.map(v => renderVehicleCard(v, true)).join('');
-            }
         }
 
-        function renderVehicleCard(v, archived) {
+        function renderVehicleCard(v) {
             const isActive = v.id === appState.activeVehicle;
             const logCount = appState.logs.filter(log => log.vehicleId === v.id).length;
             const reminderCount = appState.reminders.filter(reminder => reminder.vehicleId === v.id && reminder.enabled !== false).length;
@@ -2507,7 +2478,7 @@
             const detailLine = [v.fuelType || 'Fuel type --', v.startingOdometer ? `${toFiniteNumber(v.startingOdometer).toLocaleString()} start odo` : 'Start odo --'].join(' / ');
             const isMenuOpen = openVehicleMenuId === v.id;
             const isEditing = editingVehicleId === v.id;
-            return `<article class="${isActive ? 'border-blue-300 dark:border-blue-700 ring-2 ring-blue-100 dark:ring-blue-900/40' : 'border-gray-200 dark:border-gray-700'} ${archived ? 'opacity-75' : ''} overflow-hidden border rounded-xl bg-white dark:bg-gray-900 shadow-sm">
+            return `<article class="${isActive ? 'border-blue-300 dark:border-blue-700 ring-2 ring-blue-100 dark:ring-blue-900/40' : 'border-gray-200 dark:border-gray-700'} overflow-hidden border rounded-xl bg-white dark:bg-gray-900 shadow-sm">
                 <div class="relative h-36 bg-gray-100 dark:bg-gray-800">
                     <img src="car-profile.png" alt="" class="w-full h-full object-cover">
                     <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
@@ -2520,7 +2491,6 @@
                         <button type="button" onclick="event.stopPropagation(); window.toggleVehicleMenu('${escapeEventArg(v.id)}')" class="w-9 h-9 rounded-full bg-white/90 dark:bg-gray-950/90 text-gray-700 dark:text-gray-200 shadow" aria-label="Vehicle actions"><i class="fas fa-ellipsis-vertical text-sm"></i></button>
                         <div class="${isMenuOpen ? '' : 'hidden'} absolute right-0 mt-2 w-36 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl p-1 z-20">
                             <button type="button" onclick="window.editVehicleProfile('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"><i class="fas fa-pen mr-2 text-xs"></i>Edit</button>
-                            ${archived ? `<button type="button" onclick="window.restoreVehicle('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20"><i class="fas fa-box-open mr-2 text-xs"></i>Restore</button>` : `<button type="button" onclick="window.archiveVehicle('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"><i class="fas fa-box-archive mr-2 text-xs"></i>Archive</button>`}
                             <button type="button" onclick="window.deleteVehicle('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"><i class="fas fa-trash-alt mr-2 text-xs"></i>Delete</button>
                         </div>
                     </div>
@@ -2529,7 +2499,7 @@
                     <div class="grid grid-cols-3 gap-2 text-center">
                         <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-2"><p class="text-[10px] uppercase font-bold text-gray-400">Entries</p><p class="text-sm font-black text-gray-900 dark:text-white">${logCount}</p></div>
                         <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-2"><p class="text-[10px] uppercase font-bold text-gray-400">Reminders</p><p class="text-sm font-black text-gray-900 dark:text-white">${reminderCount}</p></div>
-                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-2"><p class="text-[10px] uppercase font-bold text-gray-400">Status</p><p class="text-sm font-black ${archived ? 'text-gray-500' : 'text-blue-700 dark:text-blue-300'}">${archived ? 'Archived' : isActive ? 'Active' : 'Ready'}</p></div>
+                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-2"><p class="text-[10px] uppercase font-bold text-gray-400">Status</p><p class="text-sm font-black text-blue-700 dark:text-blue-300">${isActive ? 'Active' : 'Ready'}</p></div>
                     </div>
                     <div class="space-y-1 text-xs text-gray-500 dark:text-gray-400">
                         <p><span class="font-bold text-gray-700 dark:text-gray-200">Mode:</span> ${escapeHTML(detailLine)}</p>
