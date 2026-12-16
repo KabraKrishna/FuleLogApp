@@ -1,19 +1,24 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 import fs from 'fs';
-const env = await initializeTestEnvironment({ projectId: 'demo-fuel', firestore: { rules: fs.readFileSync(process.argv[2], 'utf8'), host: '127.0.0.1', port: 8080 } });
 const P = 'lpmo4zZfBAf23FzNH1OIDkOh7vB2';
+const MODE = process.argv[3] || 'dev';
+let rulesText = fs.readFileSync(process.argv[2], 'utf8');
+if (MODE === 'prod') rulesText = rulesText.replace(/return false;/, `return request.auth.uid == '${P}';`);
+const env = await initializeTestEnvironment({ projectId: 'demo-fuel', firestore: { rules: rulesText, host: '127.0.0.1', port: 8080 } });
 const ctx = (uid, prov) => env.authenticatedContext(uid, { firebase: { sign_in_provider: prov } }).firestore();
 const primary = ctx(P, 'google.com'), pw = ctx('pwuser', 'password'), g = ctx('guser', 'google.com'), anon = ctx('anon', 'anonymous');
 const guest = env.unauthenticatedContext().firestore();
 const p = (u, c, id) => `artifacts/fuel-tracker-v1/users/${u}/${c}/${id}`;
 let pass = 0, fail = 0;
 async function t(n, f) { try { await f(); pass++; console.log('ok  ', n); } catch (e) { fail++; console.log('FAIL', n, e.message); } }
-await t('primary: any vehicle id', () => assertSucceeds(setDoc(doc(primary, p(P, 'vehicles', 'v_abc')), { id: 'v_abc' })));
-await t('primary: 2nd vehicle', () => assertSucceeds(setDoc(doc(primary, p(P, 'vehicles', 'v_def')), { id: 'v_def' })));
-await t('primary: any reminder id', () => assertSucceeds(setDoc(doc(primary, p(P, 'reminders', 'rem_zz')), { id: 'rem_zz' })));
-await t('primary: any push id', () => assertSucceeds(setDoc(doc(primary, p(P, 'messagingRegistrations', 'tok123')), { id: 'tok123' })));
-await t('primary: any log id', () => assertSucceeds(setDoc(doc(primary, p(P, 'logs', 'log_xyz')), { id: 'log_xyz' })));
+const expectPrimary = MODE === 'prod' ? assertSucceeds : assertFails;
+console.log(`mode: ${MODE}`);
+await t('primary: any vehicle id (' + MODE + ')', () => expectPrimary(setDoc(doc(primary, p(P, 'vehicles', 'v_abc')), { id: 'v_abc' })));
+await t('primary: 2nd vehicle (' + MODE + ')', () => expectPrimary(setDoc(doc(primary, p(P, 'vehicles', 'v_def')), { id: 'v_def' })));
+await t('primary: any reminder id (' + MODE + ')', () => expectPrimary(setDoc(doc(primary, p(P, 'reminders', 'rem_zz')), { id: 'rem_zz' })));
+await t('primary: any push id (' + MODE + ')', () => expectPrimary(setDoc(doc(primary, p(P, 'messagingRegistrations', 'tok123')), { id: 'tok123' })));
+await t('primary: any log id (' + MODE + ')', () => expectPrimary(setDoc(doc(primary, p(P, 'logs', 'log_xyz')), { id: 'log_xyz' })));
 for (const [name, db, uid] of [['email/password', pw, 'pwuser'], ['other Google', g, 'guser']]) {
   await t(`${name}: vehicle v0`, () => assertSucceeds(setDoc(doc(db, p(uid, 'vehicles', 'v0')), { id: 'v0' })));
   await t(`${name}: update v0`, () => assertSucceeds(setDoc(doc(db, p(uid, 'vehicles', 'v0')), { id: 'v0', name: 'x' })));

@@ -20,7 +20,7 @@ npx serve . -l 4173                          # serve locally (no firebase-config
 # open http://localhost:4173/?mode=dev
 node scripts/generate-firebase-config.js     # writes a null config unless VERCEL_ENV=production
 npx firebase emulators:exec --only firestore --project demo-fuel \
-  "node tests/firestore-rules.test.mjs firestore.rules"   # rules tests; needs firebase-tools, @firebase/rules-unit-testing, firebase, Java
+  "node tests/firestore-rules.test.mjs firestore.rules dev"   # rules tests (dev|prod); needs firebase-tools, @firebase/rules-unit-testing, firebase, Java
 ```
 
 Verification is manual, via the UAT checklist in `README.md`. Do not claim a change is tested unless you ran it in a browser.
@@ -61,6 +61,6 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 ## Deployment and branches
 
 - Deployed on Vercel (Framework Preset: Other, output directory is the repo root). Firebase config is the `firebaseConfig` env var; see Architecture.
-- Access model: Google or Email/Password sign-in; `firestore.rules` limits each user to `artifacts/{appId}/users/{their uid}/` and the four known collections, and requires each doc's `id` field to equal its doc id. The primary uid (hard-coded in the rules) is unlimited; every other user is capped by fixed slot ids, because rules cannot count documents: 1 vehicle (`v0`), 10 logs (`log0`..`log9`), 6 reminders (`rem0`..`rem5`), 2 push devices (`push0`..`push1`). The app must generate those ids for non-primary users. Rules are deployed by hand in the Firebase console, so the repo copy can drift from what is live; confirm with the owner.
+- Access model: Google or Email/Password sign-in; `firestore.rules` limits each user to `artifacts/{appId}/users/{their uid}/` and the four known collections, and requires each doc's `id` field to equal its doc id. On `dev-3.0.0` the rules target the separate Dev Firebase project, where `isPrimary()` returns `false` so every user is capped. **When migrating rules to the production project, restore the primary uid in `isPrimary()` (see the comment in `firestore.rules`) or the owner loses full access.** Production keeps its existing single-uid rule until then. With a primary, that uid is unlimited; every other user is capped by fixed slot ids, because rules cannot count documents: 1 vehicle (`v0`), 10 logs (`log0`..`log9`), 6 reminders (`rem0`..`rem5`), 2 push devices (`push0`..`push1`). The app must generate those ids for non-primary users. Rules are deployed by hand in the Firebase console, so the repo copy can drift from what is live; confirm with the owner.
 - Active development branch: `dev-3.0.0`. The README's `dev-2.9.4` branch and UAT steps are stale.
 - `firebase.json` exists only to point the Firestore emulator and `firebase deploy` at `firestore.rules`. No hosting config, no CI.

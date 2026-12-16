@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Fuel Tracker Pro access rules.
 // - Sign-in: Google or Email/Password (Firebase Auth). Each user reaches only artifacts/{appId}/users/{uid}/.
-// - Primary user: no limits.
+// - Primary user (prod only, see isPrimary): no limits.
 // - Everyone else: 1 vehicle, 10 logs, 6 reminders, 2 push devices. Firestore rules cannot count documents,
 //   so each cap is enforced with fixed slot ids: v0; log0..log9; rem0..rem5; push0..push1.
 //   The app must assign those ids for non-primary users, or their writes are denied.
@@ -10,8 +10,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // DEV PROJECT: no primary user, so every user gets the caps below.
+    // PROD MIGRATION: replace the body with
+    //   return request.auth.uid == 'lpmo4zZfBAf23FzNH1OIDkOh7vB2';
+    // to give the primary user full access in the production project.
     function isPrimary() {
-      return request.auth.uid == 'lpmo4zZfBAf23FzNH1OIDkOh7vB2';
+      return false;
     }
 
     function isOwner(userId) {
