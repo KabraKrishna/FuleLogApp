@@ -6,6 +6,7 @@ rules_version = '2';
 // - Everyone else: 1 vehicle, 10 logs, 6 reminders, 2 push devices. Firestore rules cannot count documents,
 //   so each cap is enforced with fixed slot ids: v0; log0..log9; rem0..rem5; push0..push1.
 //   The app must assign those ids for non-primary users, or their writes are denied.
+// - Every write is field-validated: only known fields, correct types, bounded string lengths and numbers.
 // Deploy by pasting into Firebase console > Firestore > Rules.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -30,6 +31,63 @@ service cloud.firestore {
         && request.auth.token.firebase.sign_in_provider in ['google.com', 'password'];
     }
 
+    // ---- Field validation helpers. Optional fields may be absent; if present they must have the right type/size.
+    function optStr(d, k, max) {
+      return !(k in d) || (d[k] is string && d[k].size() <= max);
+    }
+    function optNum(d, k, lo, hi) {
+      return !(k in d) || (d[k] is number && d[k] >= lo && d[k] <= hi);
+    }
+    function optBool(d, k) {
+      return !(k in d) || d[k] is bool;
+    }
+    function reqStr(d, k, max) {
+      return k in d && d[k] is string && d[k].size() > 0 && d[k].size() <= max;
+    }
+
+    function validVehicle(d) {
+      return d.keys().hasOnly(['id', 'name', 'make', 'model', 'year', 'licensePlate', 'vin', 'fuelType',
+                               'startingOdometer', 'notes', 'archived', 'archivedAt'])
+        && optStr(d, 'name', 60) && optStr(d, 'make', 60) && optStr(d, 'model', 80)
+        && optStr(d, 'year', 4) && optStr(d, 'licensePlate', 10) && optStr(d, 'vin', 17)
+        && optStr(d, 'fuelType', 30) && optNum(d, 'startingOdometer', 0, 2000000)
+        && optStr(d, 'notes', 500) && optBool(d, 'archived') && optStr(d, 'archivedAt', 40);
+    }
+
+    function validLog(d) {
+      return d.keys().hasOnly(['id', 'vehicleId', 'type', 'date', 'odometer', 'notes',
+                               'gallons', 'price', 'isPartial', 'serviceType', 'serviceCost'])
+        && reqStr(d, 'vehicleId', 64)
+        && d.type in ['fuel', 'service']
+        && reqStr(d, 'date', 10) && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && optNum(d, 'odometer', 0, 2000000) && optStr(d, 'notes', 500)
+        && optNum(d, 'gallons', 0, 200) && optNum(d, 'price', 0, 100) && optBool(d, 'isPartial')
+        && optStr(d, 'serviceType', 60) && optNum(d, 'serviceCost', 0, 100000);
+    }
+
+    function validReminder(d) {
+      return d.keys().hasOnly(['id', 'vehicleId', 'name', 'key', 'enabled', 'isCustom', 'frequencyType',
+                               'intervalValue', 'remindBeforeValue', 'createdAt'])
+        && reqStr(d, 'vehicleId', 64)
+        && optStr(d, 'name', 60) && optStr(d, 'key', 64) && optBool(d, 'enabled') && optBool(d, 'isCustom')
+        && (!('frequencyType' in d) || d.frequencyType in ['miles', 'months'])
+        && optNum(d, 'intervalValue', 0, 1000000) && optNum(d, 'remindBeforeValue', 0, 100000)
+        && optStr(d, 'createdAt', 40);
+    }
+
+    function validPushRegistration(d) {
+      return d.keys().hasOnly(['id', 'token', 'userAgent', 'permission', 'createdAt', 'updatedAt'])
+        && reqStr(d, 'token', 4096) && optStr(d, 'userAgent', 512) && optStr(d, 'permission', 20)
+        && optStr(d, 'createdAt', 40) && optStr(d, 'updatedAt', 40);
+    }
+
+    function validDoc(collection, d) {
+      return (collection == 'vehicles' && validVehicle(d))
+        || (collection == 'logs' && validLog(d))
+        || (collection == 'reminders' && validReminder(d))
+        || (collection == 'messagingRegistrations' && validPushRegistration(d));
+    }
+
     match /artifacts/{appId}/users/{userId}/{collection}/{docId} {
       function knownCollection() {
         return collection in ['vehicles', 'logs', 'reminders', 'messagingRegistrations'];
@@ -52,7 +110,8 @@ service cloud.firestore {
         && isOwner(userId)
         && knownCollection()
         && withinQuota()
-        && request.resource.data.id == docId;
+        && request.resource.data.id == docId
+        && validDoc(collection, request.resource.data);
     }
   }
 }
