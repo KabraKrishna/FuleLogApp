@@ -3,6 +3,12 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 2.9.7
+- Every save and delete now tells the user when it fails, with a plain reason (rejected by the server, offline, or the raw error). Before this, a rejected save did nothing visible.
+- A failed log save keeps the entry form open with the user's input.
+- Live data listeners (vehicles, logs, reminders) show a red banner when the server refuses to load data, including a hint about verifying an email address.
+- Failed default-reminder seeding no longer retries on every screen refresh, and shows one alert instead of four.
+
 ## 2.9.6
 - New records now use the fixed slot ids that `firestore.rules` allows for capped users: vehicle `v0`, logs `log0`..`log9`, reminders `rem0`..`rem5`, push devices `push0`..`push1`. Before this, every save was rejected by the Dev rules.
 - The app shows "You have reached the limit of ..." instead of saving past a cap. Freed slots (after a delete) are reused.

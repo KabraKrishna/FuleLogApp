@@ -413,7 +413,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.6 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.7 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -593,6 +593,7 @@
         let messagingInstance = null;
         let editingReminderId = '';
         const seedingReminderVehicles = new Set();
+        const failedReminderSeedVehicles = new Set(); // don't retry on every render after the server refuses
         const FIREBASE_MESSAGING_VAPID_KEY = '';
         const DEFAULT_REMINDER_TEMPLATES = [
             { key: 'tire_rotation', name: 'Tire Rotation', enabled: false, frequencyType: 'miles', intervalValue: 7500, remindBeforeValue: 500 },
@@ -970,10 +971,16 @@
             setupListeners: (user) => {
                 FirebaseService.clearListeners();
                 const USER_ROOT = `artifacts/${APP_ID}/users/${user.uid}`;
+                const onListenError = (name) => (error) => {
+                    console.error(`Listening to ${name} failed`, error);
+                    showDataError(error?.code === 'permission-denied'
+                        ? 'Could not load your data: access denied. If you signed up with email, verify your address, then sign out and back in.'
+                        : `Could not load your ${name}: ${describeFirestoreError(error)}`);
+                };
                 FirebaseService.unsubscribers = [
-                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'vehicles'), (snap) => { appState.vehicles = []; snap.forEach(d => appState.vehicles.push(d.data())); checkDefaultVehicle(); window.render(); }),
-                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'logs'), (snap) => { appState.logs = []; snap.forEach(d => appState.logs.push(d.data())); window.render(); document.getElementById('syncStatus').classList.remove('opacity-0'); setTimeout(()=>document.getElementById('syncStatus').classList.add('opacity-0'),2000); }),
-                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'reminders'), (snap) => { appState.reminders = []; snap.forEach(d => appState.reminders.push(d.data())); remindersLoaded = true; window.render(); })
+                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'vehicles'), (snap) => { appState.vehicles = []; snap.forEach(d => appState.vehicles.push(d.data())); checkDefaultVehicle(); window.render(); }, onListenError('vehicles')),
+                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'logs'), (snap) => { appState.logs = []; snap.forEach(d => appState.logs.push(d.data())); window.render(); document.getElementById('syncStatus').classList.remove('opacity-0'); setTimeout(()=>document.getElementById('syncStatus').classList.add('opacity-0'),2000); }, onListenError('logs')),
+                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'reminders'), (snap) => { appState.reminders = []; snap.forEach(d => appState.reminders.push(d.data())); remindersLoaded = true; window.render(); }, onListenError('reminders'))
                 ];
             },
             clearListeners: () => {
@@ -982,7 +989,66 @@
             }
         };
 
-        const Service = IS_DEV_MODE ? MockService : FirebaseService;
+        // ---- Error reporting for Firestore writes and listeners ----
+        // Writes rejected by firestore.rules (caps, field validation, unverified email) used to fail silently.
+        // Every save*/delete* now tells the user, then rethrows a marked error so the caller stops
+        // (for example the entry form stays open with the user's input).
+        function describeFirestoreError(error) {
+            if (error?.code === 'permission-denied') {
+                return 'The server rejected this change. It may be over your account limits or contain values that are not allowed.';
+            }
+            if (error?.code === 'unavailable') return 'You appear to be offline. Try again when you are connected.';
+            return error?.message || 'Unknown error.';
+        }
+
+        function showDataError(message) {
+            let banner = document.getElementById('dataErrorBanner');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'dataErrorBanner';
+                banner.setAttribute('role', 'alert');
+                banner.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:9999;padding:12px 14px;border-radius:10px;background:#b91c1c;color:#fff;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);';
+                banner.addEventListener('click', () => banner.remove());
+                document.body.appendChild(banner);
+            }
+            banner.textContent = `${message} (tap to dismiss)`;
+        }
+
+        const REPORTED_ERROR = Symbol('reported');
+        // Batched writes (e.g. seeding 4 reminders) can fail together; show one alert, not four.
+        let lastWriteErrorAt = 0;
+        function reportWriteError(message) {
+            const now = Date.now();
+            if (now - lastWriteErrorAt < 3000) return;
+            lastWriteErrorAt = now;
+            alert(message);
+        }
+        function withWriteErrorReporting(service) {
+            Object.keys(service)
+                .filter(name => /^(save|delete)/.test(name) && typeof service[name] === 'function')
+                .forEach(name => {
+                    const original = service[name];
+                    service[name] = async (...args) => {
+                        try {
+                            return await original(...args);
+                        } catch (error) {
+                            console.error(`${name} failed`, error);
+                            if (!error?.[REPORTED_ERROR]) {
+                                reportWriteError(`Could not ${name.startsWith('delete') ? 'delete' : 'save'}: ${describeFirestoreError(error)}`);
+                                try { error[REPORTED_ERROR] = true; } catch (e) { /* non-object error */ }
+                            }
+                            throw error;
+                        }
+                    };
+                });
+            return service;
+        }
+        // Errors already shown to the user should not also surface as unhandled rejections.
+        window.addEventListener('unhandledrejection', (event) => {
+            if (event.reason?.[REPORTED_ERROR]) event.preventDefault();
+        });
+
+        const Service = withWriteErrorReporting(IS_DEV_MODE ? MockService : FirebaseService);
         window.appService = Service;
         if (!FIREBASE_CONFIG_UNAVAILABLE) Service.init();
 
@@ -1013,7 +1079,6 @@
                 window.render();
             } catch (error) {
                 console.error('Unable to create default vehicle', error);
-                alert('Could not create a default vehicle. Please try again.');
             } finally {
                 releaseSlotId('vehicles', id);
                 isCreatingDefaultVehicle = false;
@@ -1042,7 +1107,7 @@
         }
 
         function ensureDefaultReminders(vehicleId = appState.activeVehicle) {
-            if (!vehicleId || !remindersLoaded || seedingReminderVehicles.has(vehicleId) || !currentUser) return;
+            if (!vehicleId || !remindersLoaded || seedingReminderVehicles.has(vehicleId) || failedReminderSeedVehicles.has(vehicleId) || !currentUser) return;
             const existingKeys = new Set(getVehicleReminders(vehicleId).map(reminder => reminder.key));
             const missingTemplates = DEFAULT_REMINDER_TEMPLATES.filter(template => !existingKeys.has(template.key));
             if (!missingTemplates.length) return;
@@ -1065,7 +1130,9 @@
                     remindBeforeValue: template.remindBeforeValue,
                     createdAt: getLocalDateInputValue()
                 }).finally(() => releaseSlotId('reminders', id));
-            })).finally(() => seedingReminderVehicles.delete(vehicleId));
+            }))
+                .catch(() => failedReminderSeedVehicles.add(vehicleId))
+                .finally(() => seedingReminderVehicles.delete(vehicleId));
         }
 
         function getEntryFormData() {
