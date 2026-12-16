@@ -18,6 +18,12 @@ service cloud.firestore {
       return false;
     }
 
+    // Only the app's real data root. Without this pin, a user could multiply every cap by writing
+    // under a different appId (artifacts/anything/users/{uid}/...).
+    function isAppRoot(appId) {
+      return appId == 'fuel-tracker-v1';
+    }
+
     function isOwner(userId) {
       return request.auth != null
         && request.auth.uid == userId
@@ -39,10 +45,11 @@ service cloud.firestore {
           || (collection == 'messagingRegistrations' && docId.matches('push[0-1]'));
       }
 
-      allow read, delete: if isOwner(userId) && knownCollection();
+      allow read, delete: if isAppRoot(appId) && isOwner(userId) && knownCollection();
 
       // The app always writes documents whose `id` field equals the document id.
-      allow create, update: if isOwner(userId)
+      allow create, update: if isAppRoot(appId)
+        && isOwner(userId)
         && knownCollection()
         && withinQuota()
         && request.resource.data.id == docId;

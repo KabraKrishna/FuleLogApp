@@ -42,5 +42,7 @@ await t('anonymous provider denied', () => assertFails(setDoc(doc(anon, p('anon'
 await t('signed-out denied', () => assertFails(getDoc(doc(guest, p('pwuser', 'vehicles', 'v0')))));
 await t('unknown collection denied', () => assertFails(setDoc(doc(pw, p('pwuser', 'junk', 'x')), { id: 'x' })));
 await t('id mismatch denied', () => assertFails(setDoc(doc(pw, p('pwuser', 'logs', 'log0')), { id: 'log9' })));
+await t('other appId denied (no cap bypass)', () => assertFails(setDoc(doc(pw, 'artifacts/other-app/users/pwuser/vehicles/v0'), { id: 'v0' })));
+await t('other appId read denied', () => assertFails(getDoc(doc(pw, 'artifacts/other-app/users/pwuser/vehicles/v0'))));
 await t('outside tree denied', () => assertFails(setDoc(doc(pw, 'x/y'), { id: 'y' })));
 await env.cleanup(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
