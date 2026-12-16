@@ -3,8 +3,8 @@ rules_version = '2';
 // Fuel Tracker Pro access rules.
 // - Sign-in: Google or Email/Password (Firebase Auth). Each user reaches only artifacts/{appId}/users/{uid}/.
 // - Primary user: no limits.
-// - Everyone else: at most 1 vehicle and 10 logs. Firestore rules cannot count documents, so the limit is
-//   enforced with fixed slot ids: vehicle id must be 'v0', log ids must be 'log0'..'log9'.
+// - Everyone else: 1 vehicle, 10 logs, 6 reminders, 2 push devices. Firestore rules cannot count documents,
+//   so each cap is enforced with fixed slot ids: v0; log0..log9; rem0..rem5; push0..push1.
 //   The app must assign those ids for non-primary users, or their writes are denied.
 // Deploy by pasting into Firebase console > Firestore > Rules.
 service cloud.firestore {
@@ -25,11 +25,14 @@ service cloud.firestore {
         return collection in ['vehicles', 'logs', 'reminders', 'messagingRegistrations'];
       }
 
+      // Fixed slot ids per collection. Rules cannot count documents, so each cap is the number of ids the
+      // pattern allows. To change a cap, change the pattern (e.g. 'rem[0-5]' allows rem0..rem5 = 6).
       function withinQuota() {
         return isPrimary()
-          || (collection == 'vehicles' && docId == 'v0')
-          || (collection == 'logs' && docId in ['log0', 'log1', 'log2', 'log3', 'log4', 'log5', 'log6', 'log7', 'log8', 'log9'])
-          || (collection == 'reminders' || collection == 'messagingRegistrations');
+          || (collection == 'vehicles' && docId.matches('v0'))
+          || (collection == 'logs' && docId.matches('log[0-9]'))
+          || (collection == 'reminders' && docId.matches('rem[0-5]'))
+          || (collection == 'messagingRegistrations' && docId.matches('push[0-1]'));
       }
 
       allow read, delete: if isOwner(userId) && knownCollection();

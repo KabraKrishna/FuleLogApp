@@ -1,0 +1,41 @@
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
+import fs from 'fs';
+const env = await initializeTestEnvironment({ projectId: 'demo-fuel', firestore: { rules: fs.readFileSync(process.argv[2], 'utf8'), host: '127.0.0.1', port: 8080 } });
+const P = 'lpmo4zZfBAf23FzNH1OIDkOh7vB2';
+const ctx = (uid, prov) => env.authenticatedContext(uid, { firebase: { sign_in_provider: prov } }).firestore();
+const primary = ctx(P, 'google.com'), pw = ctx('pwuser', 'password'), g = ctx('guser', 'google.com'), anon = ctx('anon', 'anonymous');
+const guest = env.unauthenticatedContext().firestore();
+const p = (u, c, id) => `artifacts/fuel-tracker-v1/users/${u}/${c}/${id}`;
+let pass = 0, fail = 0;
+async function t(n, f) { try { await f(); pass++; console.log('ok  ', n); } catch (e) { fail++; console.log('FAIL', n, e.message); } }
+await t('primary: any vehicle id', () => assertSucceeds(setDoc(doc(primary, p(P, 'vehicles', 'v_abc')), { id: 'v_abc' })));
+await t('primary: 2nd vehicle', () => assertSucceeds(setDoc(doc(primary, p(P, 'vehicles', 'v_def')), { id: 'v_def' })));
+await t('primary: any reminder id', () => assertSucceeds(setDoc(doc(primary, p(P, 'reminders', 'rem_zz')), { id: 'rem_zz' })));
+await t('primary: any push id', () => assertSucceeds(setDoc(doc(primary, p(P, 'messagingRegistrations', 'tok123')), { id: 'tok123' })));
+await t('primary: any log id', () => assertSucceeds(setDoc(doc(primary, p(P, 'logs', 'log_xyz')), { id: 'log_xyz' })));
+for (const [name, db, uid] of [['email/password', pw, 'pwuser'], ['other Google', g, 'guser']]) {
+  await t(`${name}: vehicle v0`, () => assertSucceeds(setDoc(doc(db, p(uid, 'vehicles', 'v0')), { id: 'v0' })));
+  await t(`${name}: update v0`, () => assertSucceeds(setDoc(doc(db, p(uid, 'vehicles', 'v0')), { id: 'v0', name: 'x' })));
+  await t(`${name}: 2nd vehicle denied`, () => assertFails(setDoc(doc(db, p(uid, 'vehicles', 'v1')), { id: 'v1' })));
+  await t(`${name}: random vehicle id denied`, () => assertFails(setDoc(doc(db, p(uid, 'vehicles', 'v_abc')), { id: 'v_abc' })));
+  for (let i = 0; i < 10; i++) await t(`${name}: log${i}`, () => assertSucceeds(setDoc(doc(db, p(uid, 'logs', `log${i}`)), { id: `log${i}` })));
+  await t(`${name}: 11th log denied`, () => assertFails(setDoc(doc(db, p(uid, 'logs', 'log10')), { id: 'log10' })));
+  await t(`${name}: random log id denied`, () => assertFails(setDoc(doc(db, p(uid, 'logs', 'log_xyz')), { id: 'log_xyz' })));
+  await t(`${name}: delete then reuse slot`, async () => { await assertSucceeds(deleteDoc(doc(db, p(uid, 'logs', 'log3')))); await assertSucceeds(setDoc(doc(db, p(uid, 'logs', 'log3')), { id: 'log3' })); });
+  for (let i = 0; i < 6; i++) await t(`${name}: rem${i}`, () => assertSucceeds(setDoc(doc(db, p(uid, 'reminders', `rem${i}`)), { id: `rem${i}` })));
+  await t(`${name}: 7th reminder denied`, () => assertFails(setDoc(doc(db, p(uid, 'reminders', 'rem6')), { id: 'rem6' })));
+  await t(`${name}: random reminder id denied`, () => assertFails(setDoc(doc(db, p(uid, 'reminders', 'rem_x')), { id: 'rem_x' })));
+  for (let i = 0; i < 2; i++) await t(`${name}: push${i}`, () => assertSucceeds(setDoc(doc(db, p(uid, 'messagingRegistrations', `push${i}`)), { id: `push${i}` })));
+  await t(`${name}: 3rd push denied`, () => assertFails(setDoc(doc(db, p(uid, 'messagingRegistrations', 'push2')), { id: 'push2' })));
+  await t(`${name}: random push id denied`, () => assertFails(setDoc(doc(db, p(uid, 'messagingRegistrations', 'abc')), { id: 'abc' })));
+  await t(`${name}: cannot read primary`, () => assertFails(getDoc(doc(db, p(P, 'vehicles', 'v_abc')))));
+  await t(`${name}: cannot write primary`, () => assertFails(setDoc(doc(db, p(P, 'logs', 'log0')), { id: 'log0' })));
+}
+await t('primary cannot read others', () => assertFails(getDoc(doc(primary, p('pwuser', 'vehicles', 'v0')))));
+await t('anonymous provider denied', () => assertFails(setDoc(doc(anon, p('anon', 'vehicles', 'v0')), { id: 'v0' })));
+await t('signed-out denied', () => assertFails(getDoc(doc(guest, p('pwuser', 'vehicles', 'v0')))));
+await t('unknown collection denied', () => assertFails(setDoc(doc(pw, p('pwuser', 'junk', 'x')), { id: 'x' })));
+await t('id mismatch denied', () => assertFails(setDoc(doc(pw, p('pwuser', 'logs', 'log0')), { id: 'log9' })));
+await t('outside tree denied', () => assertFails(setDoc(doc(pw, 'x/y'), { id: 'y' })));
+await env.cleanup(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
