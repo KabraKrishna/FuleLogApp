@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v2.9.4`
+**Version:** `v2.9.5`
 
 ## Key Features
 
@@ -64,7 +64,6 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 | `icon-192.png` | PWA icon |
 | `icon-512.png` | PWA icon |
 | `car-profile.png` | Generic vehicle profile image used in Garage cards |
-| `backup.json` | Optional development/UAT sample data |
 
 ## Running Locally
 
@@ -80,7 +79,7 @@ Then open:
 http://localhost:4173/?mode=dev
 ```
 
-Dev mode loads sample data from `backup.json` when available.
+Dev mode starts with empty data stored in the browser's localStorage.
 
 ## Firebase Notes
 
@@ -112,7 +111,6 @@ Copy these files to the UAT branch/repo:
 - `manifest.json`
 - `icon-192.png`
 - `icon-512.png`
-- `backup.json` only if UAT needs sample data
 
 After deployment:
 
@@ -125,7 +123,7 @@ After deployment:
 7. Confirm reminder and alert updates.
 8. Test the Air Filter alert by logging the suggested service entry.
 9. Export and restore a backup.
-10. Confirm the service worker cache version is `fuel-tracker-v2.9.4`.
+10. Confirm the service worker cache version is `fuel-tracker-v2.9.5`.
 
 ## Data Privacy Notes
 

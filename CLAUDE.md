@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google Auth + Firestore) cloud sync. Current release string is `v2.9.4`.
+Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google Auth + Firestore) cloud sync. Current release is in `CHANGELOG.md`; stay on 2.9.x (patch bump per change) until enhancement work starts, even though the branch is `dev-3.0.0`.
 
 ## Working rules from the owner
 
@@ -30,8 +30,7 @@ Verification is manual, via the UAT checklist in `README.md`. Do not claim a cha
 Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwind (CDN) styling, and a single `<script type="module">` holding state, services, calculations, and rendering.
 
 **Two backends behind one interface.** `const Service = IS_DEV_MODE ? MockService : FirebaseService` (both expose `login`, `saveLog`, `saveVehicle`, `saveReminder`, `delete*`, etc.). UI code calls `Service.*` only.
-- `IS_DEV_MODE` is true on `localhost`, `127.0.0.1`, when `firebase-config.js` sets `null`, or on any URL with `?mode=dev`, including production. Dev mode skips auth, skips service worker registration, and stores data in `localStorage` (`dev_mode_data`), seeded from `backup.json` if it exists.
-- `backup.json` is sample data for testing during development only, because Firebase login is not available while testing. It is not committed and is not deployed to production.
+- `IS_DEV_MODE` is true on `localhost`, `127.0.0.1`, when `firebase-config.js` sets `null`, or on any URL with `?mode=dev`, including production. Dev mode skips auth, skips service worker registration, and stores data in `localStorage` (`dev_mode_data`), starting empty.
 - Firebase mode writes to `artifacts/${APP_ID}/users/${uid}/{vehicles,logs,reminders,messagingRegistrations}`. `APP_ID = 'fuel-tracker-v1'` unless a global `__app_id` exists (none does). Changing `APP_ID` orphans all existing user data.
 
 **Firebase config comes from Vercel, never from source.** Two Vercel env vars hold the config as JSON strings: `fuelTrackerProConfig` (Production scope, production Firebase project) and `fuelTrackerDevConfig` (Preview scope, separate Dev Firebase project). `scripts/generate-firebase-config.js` (the `buildCommand` in `vercel.json`) writes `firebase-config.js`, which sets `self.FIREBASE_CONFIG`. It is gitignored and loaded by `index.html` (classic `<script>` before the module) and by both service workers (`importScripts`).
@@ -51,12 +50,12 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 
 ## Duplicated values to keep in sync
 
-- Release version: `sw.js` `CACHE_NAME` (`fuel-tracker-vX.Y.Z`), the footer text in `index.html`, and `README.md`. Bump `CACHE_NAME` on every release, or installed PWAs keep serving old assets.
+- Release version: `sw.js` `CACHE_NAME` (`fuel-tracker-vX.Y.Z`), the footer text in `index.html`, `README.md`, and a `CHANGELOG.md` entry. Bump `CACHE_NAME` on every release, or installed PWAs keep serving old assets.
 - Firebase SDK version (`11.6.1`): imports in `index.html`, `importScripts` in both service workers, and `OPTIONAL_ASSETS` in `sw.js`.
 
 ## Service workers and push
 
-`sw.js` is the only registered worker. It precaches `CORE_ASSETS` with `cache.addAll`, which fails the whole install if any entry is missing. `backup.json` is in that list but is not deployed, so on production the service worker install is expected to fail (not yet verified in a browser). `sw.js` also initializes Firebase Messaging, and `getToken` is given its registration, so `firebase-messaging-sw.js` is not referenced by the app. Push token registration needs `FIREBASE_MESSAGING_VAPID_KEY` in `index.html`, which is currently empty. Scheduled push delivery needs a backend, which does not exist in this repo.
+`sw.js` is the only registered worker. It precaches `CORE_ASSETS` with `cache.addAll`, which fails the whole install if any entry is missing. `sw.js` also initializes Firebase Messaging, and `getToken` is given its registration, so `firebase-messaging-sw.js` is not referenced by the app. Push token registration needs `FIREBASE_MESSAGING_VAPID_KEY` in `index.html`, which is currently empty. Scheduled push delivery needs a backend, which does not exist in this repo.
 
 ## Deployment and branches
 

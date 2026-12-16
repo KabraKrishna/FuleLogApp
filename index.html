@@ -413,7 +413,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.4 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.5 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -529,12 +529,8 @@
         // On a deployed host with no config file, refuse to start rather than silently fall back to local-only data.
         const FIREBASE_CONFIG_UNAVAILABLE = !IS_DEV_MODE && !firebaseConfig;
         const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'fuel-tracker-v1';
-        const DEV_SAMPLE_DATA_URL = 'backup.json';
-        const DEV_SAMPLE_DATA_KEY = 'dev_mode_data';
-        const DEV_SAMPLE_VERSION_KEY = 'dev_sample_version';
-        let devSampleReady = Promise.resolve();
-
-        const DUMMY_DATA = {};
+        // Dev mode keeps its data in localStorage under this key. It starts empty.
+        const DEV_LOCAL_DATA_KEY = 'dev_mode_data';
 
         // PWA: Register Service Worker
         if ('serviceWorker' in navigator && !IS_DEV_MODE) {
@@ -857,56 +853,20 @@
             return { vehicles, activeVehicle, logs, reminders };
         }
 
-        function getDevSampleSignature(data) {
-            const vehicleSignature = data.vehicles.map(v => `${v.id}:${v.name}`).join('|');
-            const logSignature = data.logs.map(log => log.id).sort().join('|');
-            const reminderSignature = (data.reminders || []).map(reminder => reminder.id).sort().join('|');
-            return `${vehicleSignature}:${data.activeVehicle || ''}:${data.logs.length}:${logSignature}:${data.reminders?.length || 0}:${reminderSignature}`;
-        }
-
         function readStoredDevData() {
             try {
-                const stored = localStorage.getItem(DEV_SAMPLE_DATA_KEY);
-                return normalizeImportData(stored ? JSON.parse(stored) : DUMMY_DATA);
+                const stored = localStorage.getItem(DEV_LOCAL_DATA_KEY);
+                return normalizeImportData(stored ? JSON.parse(stored) : {});
             } catch (error) {
-                console.warn('Unable to read local dev data; using fallback sample.', error);
-                return normalizeImportData(DUMMY_DATA);
+                console.warn('Unable to read local dev data; starting empty.', error);
+                return normalizeImportData({});
             }
         }
 
         function writeStoredDevData(data) {
             const normalized = normalizeImportData(data);
-            localStorage.setItem(DEV_SAMPLE_DATA_KEY, JSON.stringify(normalized));
+            localStorage.setItem(DEV_LOCAL_DATA_KEY, JSON.stringify(normalized));
             return normalized;
-        }
-
-        async function loadDevSampleData() {
-            let sampleSource = DUMMY_DATA;
-
-            if (typeof fetch === 'function') {
-                try {
-                    const response = await fetch(DEV_SAMPLE_DATA_URL, { cache: 'no-store' });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    sampleSource = await response.json();
-                } catch (error) {
-                    console.warn(`Unable to load ${DEV_SAMPLE_DATA_URL}; using fallback sample.`, error);
-                }
-            }
-
-            return normalizeImportData(sampleSource);
-        }
-
-        async function ensureDevSampleData() {
-            const sample = await loadDevSampleData();
-            const sampleSignature = getDevSampleSignature(sample);
-            const storedSignature = localStorage.getItem(DEV_SAMPLE_VERSION_KEY);
-            const storedData = localStorage.getItem(DEV_SAMPLE_DATA_KEY);
-
-            if (!storedData || storedSignature !== sampleSignature) {
-                writeStoredDevData(sample);
-                localStorage.setItem(DEV_SAMPLE_VERSION_KEY, sampleSignature);
-                if (sample.activeVehicle) localStorage.setItem('lastActiveVehicle', sample.activeVehicle);
-            }
         }
 
         // Theme Init
@@ -916,13 +876,12 @@
         // --- SERVICES ---
         const MockService = {
             init: () => {
-                devSampleReady = ensureDevSampleData();
                 document.getElementById('appModeLabel').innerText = "Developer Mode (Local)";
                 document.getElementById('appModeLabel').classList.replace('text-blue-200', 'text-yellow-300');
                 document.getElementById('loginBtnText').innerText = "Enter Dev Mode";
                 renderPushStatus();
             },
-            login: async () => { await devSampleReady; onUserLoggedIn({ uid: "dev_user", displayName: "Developer", email: "dev@local.host" }); },
+            login: async () => { onUserLoggedIn({ uid: "dev_user", displayName: "Developer", email: "dev@local.host" }); },
             logout: async () => onUserLoggedOut(),
             saveLog: async (log) => { updateLocal('logs', log); },
             deleteLog: async (id) => { deleteLocal('logs', id); },
@@ -1561,7 +1520,7 @@
             timelineSortMenuOpen = !timelineSortMenuOpen;
             renderTimelineSortMenu();
         };
-        window.exportData = () => { const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(buildExportData(), null, 2)); a.download="backup.json"; a.click(); };
+        window.exportData = () => { const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(buildExportData(), null, 2)); a.download=`fuel-tracker-backup-${getLocalDateInputValue()}.json`; a.click(); };
         window.importData = (input) => {
             const file = input.files?.[0];
             if (!file) return;

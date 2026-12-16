@@ -1,9 +1,8 @@
-const CACHE_NAME = 'fuel-tracker-v2.9.4';
+const CACHE_NAME = 'fuel-tracker-v2.9.5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './firebase-messaging-sw.js',
-  './backup.json',
   './car-profile.png',
   './manifest.json',
   './icon-192.png',
