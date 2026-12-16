@@ -3,6 +3,12 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 2.9.10
+- JSON backup and restore are now available only to the primary user (`fuelTrackerPrimaryUid`). Capped users don't see the buttons, and both functions refuse to run for them. Backup files use random ids that the per-user caps reject, so a restore would have failed partway.
+- CSV export stays available to everyone.
+- In dev mode (no primary user) the backup buttons are hidden too.
+- Planned for enhancement: a restore template in the capped-slot format, possibly as a subscription feature.
+
 ## 2.9.9
 - Removed vehicle archiving: the Archive/Restore menu items, the "Archived Vehicles" section, the archived count in the restore preview, and the `archived`/`archivedAt` fields from the vehicle sanitizer.
 - Vehicles that were archived before this version now show as normal vehicles. Editing one drops the old archive fields.

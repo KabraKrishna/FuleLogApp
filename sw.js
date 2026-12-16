@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuel-tracker-v2.9.9';
+const CACHE_NAME = 'fuel-tracker-v2.9.10';
 const CORE_ASSETS = [
   './',
   './index.html',

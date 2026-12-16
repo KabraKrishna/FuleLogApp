@@ -50,7 +50,7 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 
 **Reminders.** Four default templates (`DEFAULT_REMINDER_TEMPLATES`) are seeded per vehicle, disabled. A reminder's status comes from the most recent service log whose `serviceType` string exactly equals the reminder's `name`. Renaming a service type or template breaks that link.
 
-**Restore** (`restoreFirebaseData`) deletes docs not in the backup and writes the rest in chunks of 450 batched ops. It is not atomic across chunks.
+**Backup/restore** is primary-user only (`canUseBackupRestore()`), because backups use random ids that the caps reject. **Restore** (`restoreFirebaseData`) deletes docs not in the backup and writes the rest in chunks of 450 batched ops. It is not atomic across chunks.
 
 ## Duplicated values to keep in sync
 

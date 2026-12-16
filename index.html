@@ -406,7 +406,8 @@
                 </div>
                 <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                     <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">Data Actions</h4>
-                    <div class="grid grid-cols-2 gap-3">
+                    <!-- JSON backup/restore: primary user only (see updateBackupAvailability). CSV export stays for everyone. -->
+                    <div id="backupRestoreActions" class="hidden grid grid-cols-2 gap-3">
                         <button onclick="window.exportData()" class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-3 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-300"><i class="fas fa-download mr-1"></i> JSON Backup</button>
                         <label for="fileInput" class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-3 rounded-lg text-sm font-bold text-center cursor-pointer text-gray-700 dark:text-gray-300"><i class="fas fa-upload mr-1"></i> JSON Restore</label>
                     </div>
@@ -429,7 +430,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.9 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.10 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -1186,7 +1187,17 @@
             setAuthMessage('');
         };
 
-        function onUserLoggedIn(user) { currentUser = user; document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); document.getElementById('userStatus').innerText = `Logged in as ${user.displayName || user.email}`; IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
+        // Backup files hold random ids, which the per-user caps reject on restore, so JSON backup and restore
+        // are limited to the uncapped primary user until a restore format for capped users exists.
+        function canUseBackupRestore() {
+            return isUnlimitedUser();
+        }
+
+        function updateBackupAvailability() {
+            document.getElementById('backupRestoreActions').classList.toggle('hidden', !canUseBackupRestore());
+        }
+
+        function onUserLoggedIn(user) { currentUser = user; updateBackupAvailability(); document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); document.getElementById('userStatus').innerText = `Logged in as ${user.displayName || user.email}`; IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
         function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); hideVerifyEmailPanel(); currentUser = null; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
         function checkDefaultVehicle() {
             const activeVehicles = getActiveVehicles();
@@ -1782,10 +1793,14 @@
             timelineSortMenuOpen = !timelineSortMenuOpen;
             renderTimelineSortMenu();
         };
-        window.exportData = () => { const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(buildExportData(), null, 2)); a.download=`fuel-tracker-backup-${getLocalDateInputValue()}.json`; a.click(); };
+        window.exportData = () => { if (!canUseBackupRestore()) return; const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(buildExportData(), null, 2)); a.download=`fuel-tracker-backup-${getLocalDateInputValue()}.json`; a.click(); };
         window.importData = (input) => {
             const file = input.files?.[0];
             if (!file) return;
+            if (!canUseBackupRestore()) {
+                input.value = '';
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = async(e) => {
