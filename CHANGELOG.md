@@ -9,7 +9,7 @@ Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer 
 - The info button opens a sheet for that car: year/make/model, fuel, plate, VIN with copy, start odometer, counts, notes, and Edit and Delete. The Add card opens the same sheet with the new-car form.
 - One scrollable tab row below the cards: **Preferences** (install app, theme Auto/Dark/Light, push), **Data** (CSV export; JSON backup and restore for the primary user only) and **Service** (reminders as rows with a progress ring, due text and an OK / SOON / DUE / OVERDUE / OFF chip; tap a row to edit it, switch it on or off, or log the service). Swiping cards does not change the tab.
 - The bottom nav still has five buttons. Garage opens Service, Settings opens Preferences. Adding the first car, "Set up" on Home and the first-run prompt open the right place. The separate Settings screen and the old vehicle list are gone.
-- Car cards have a garage-scene background (ceiling light, garage door, floor grid, fuel-gauge hologram) with a colour shift per car. New assets `assets/illustrations/car-card.svg`, `car-card-bg.svg` and an `info` line glyph. No data, schema or rules changes.
+- Car cards use the `garage-profile-card.svg` illustration (view from the driver seat) as their background, with a colour shift per car. New asset `assets/illustrations/garage-profile-card.svg` and an `info` line glyph.
 
 ## 3.0.0-beta.5 (Add entry)
 - New glass sheet for adding and editing entries, with a Fuel / Service switch (hidden when editing) and a date pill.
