@@ -3,6 +3,17 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0-beta.2 (Login)
+- New "night drive" welcome: animated road and gauge scene, floating stat chips, headline, then **Continue with Google** and **Continue with email** in a glass sheet. The login screen stays dark in Light theme too.
+- Email opens a separate sign-in screen ("Welcome back"). A link switches the same form to **Create account** ("Start tracking"), where the password field asks for at least 6 characters. Password show/hide button and **Forgot?** link. Google sign-in is only on the welcome screen. Create account has a **Confirm password** field and refuses a mismatch before contacting Firebase. A back arrow returns to the welcome screen.
+- "Check your inbox" screen for unverified email users keeps its three actions (I've verified, Resend, Sign out); sign-out returns to the welcome screen.
+- Errors and confirmations show in one amber message box at the bottom of the sheet.
+- Dev mode shows a ""Local data" tag and a single **Enter dev mode** button (no email form), as before.
+- No logo or title on the login screens. The build script now also writes `self.APP_ENV` (`production` or `development`) into `firebase-config.js`, for the "Fuel Tracker PRO / DEV" title that the Home header will show.
+- Removed the "Authorized Access Only" line, which stopped being true when sign-in opened to any Google user.
+- No change to sign-in logic, error messages or verification handling. New glyphs: eye, eye off, mail, back arrow.
+- Not yet redesigned: the "forgot password" flow still sends the reset link from whatever is in the email field and reports the result in the message box (the mockup has separate reset screens).
+
 ## 3.0.0-beta.1 (Foundation)
 First step of the 3.0.0 redesign. Shared styles only; each screen is rebuilt in its own later beta.
 - New palette: deep navy base with soft glows, electric blue accent, amber kept for warnings and violet for service. Tailwind's gray and blue scales are remapped to it, so every current screen already picks up the new colours.
