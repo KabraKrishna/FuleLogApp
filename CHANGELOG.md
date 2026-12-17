@@ -3,6 +3,13 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0-beta.3 (Home)
+- Header: gas-pump icon with **Fuel Tracker PRO** (production deploy) or **Fuel Tracker DEV** (preview, local, `?mode=dev`), alerts bell with a dot when something needs attention, and a vehicle pill with the selector.
+- Home rebuilt: MPG gauge with a "above/below your average" pill, Last tank / Cost per mile / Odometer, a "Spent this month" card (fuel + service, average month, segmented bar), Trends card and a "Service coming up" list (top 3 reminders).
+- First-run states: no vehicle, no entries yet, and only-one-fill-up, each with a single call to action.
+- Trends chart cut to three views: MPG (last 10 tanks), Spend (last 6 months, fuel + service stacked) and Price per gallon (last 10 fills). Cost per mile and Split charts are gone.
+- Removed from Home: Decision Cues, Notes, Monthly Summary with its month selector, Total Ownership Cost, Usage and the duplicate bars. The navigation bar is unchanged until item 7.
+
 ## 3.0.0-beta.2 (Login)
 - New "night drive" welcome: animated road and gauge scene, floating stat chips, headline, then **Continue with Google** and **Continue with email** in a glass sheet. The login screen stays dark in Light theme too.
 - Email opens a separate sign-in screen ("Welcome back"). A link switches the same form to **Create account** ("Start tracking"), where the password field asks for at least 6 characters. Password show/hide button and **Forgot?** link. Google sign-in is only on the welcome screen. Create account has a **Confirm password** field and refuses a mismatch before contacting Firebase. A back arrow returns to the welcome screen.
