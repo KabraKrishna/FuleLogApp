@@ -5,7 +5,7 @@ Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer 
 
 ## 3.0.0-beta.2 (Login)
 - New "night drive" welcome: animated road and gauge scene, floating stat chips, headline, then **Continue with Google** and **Continue with email** in a glass sheet. The login screen stays dark in Light theme too.
-- Email opens a separate sign-in screen ("Welcome back"). A link switches the same form to **Create account** ("Start tracking"), where the password field asks for at least 6 characters. Password show/hide button, **Forgot?** link, and Google repeated under the form. A back arrow returns to the welcome screen.
+- Email opens a separate sign-in screen ("Welcome back"). A link switches the same form to **Create account** ("Start tracking"), where the password field asks for at least 6 characters. Password show/hide button and **Forgot?** link. Google sign-in is only on the welcome screen. Create account has a **Confirm password** field and refuses a mismatch before contacting Firebase. A back arrow returns to the welcome screen.
 - "Check your inbox" screen for unverified email users keeps its three actions (I've verified, Resend, Sign out); sign-out returns to the welcome screen.
 - Errors and confirmations show in one amber message box at the bottom of the sheet.
 - Dev mode shows a ""Local data" tag and a single **Enter dev mode** button (no email form), as before.

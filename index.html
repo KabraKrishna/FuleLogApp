@@ -232,9 +232,11 @@
                         <span class="login-field"><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password" required minlength="6" maxlength="128">
                             <button type="button" id="loginPwToggle" onclick="window.toggleAuthPassword()" aria-label="Show password" class="w-9 h-9 flex items-center justify-center text-muted"><svg class="ic text-lg" aria-hidden="true"><use href="#l-eye"/></svg></button></span>
                     </label>
+                    <label id="loginConfirmRow" class="hidden flex flex-col gap-1.5">
+                        <span class="lbl">Confirm password</span>
+                        <span class="login-field"><input id="authPasswordConfirm" type="password" autocomplete="new-password" placeholder="Repeat your password" minlength="6" maxlength="128"></span>
+                    </label>
                     <button id="loginSubmit" type="submit" class="login-btn login-btn-accent">Sign in</button>
-                    <div class="flex items-center gap-3 text-xs text-muted"><span class="flex-1 h-px" style="background:rgba(255,255,255,0.10)"></span>or<span class="flex-1 h-px" style="background:rgba(255,255,255,0.10)"></span></div>
-                    <button type="button" onclick="window.appService.login()" class="login-btn login-btn-light"><svg class="ic text-lg" aria-hidden="true"><use href="#l-google"/></svg>Continue with Google</button>
                     <p class="text-center text-sm text-muted"><span id="loginSwitchText">New here?</span> <button id="loginSwitchBtn" type="button" onclick="window.toggleLoginMode()" class="font-semibold text-accent">Create an account</button></p>
                 </form>
 
@@ -1173,6 +1175,8 @@
                 const create = view === 'create';
                 document.getElementById('loginSubmit').textContent = create ? 'Create account' : 'Sign in';
                 document.getElementById('loginForgot').classList.toggle('hidden', create);
+                document.getElementById('loginConfirmRow').classList.toggle('hidden', !create);
+                document.getElementById('authPasswordConfirm').value = '';
                 document.getElementById('loginSwitchText').textContent = create ? 'Already have an account?' : 'New here?';
                 document.getElementById('loginSwitchBtn').textContent = create ? 'Sign in' : 'Create an account';
                 const pw = document.getElementById('authPassword');
@@ -1185,6 +1189,7 @@
             const pw = document.getElementById('authPassword');
             const show = pw.type === 'password';
             pw.type = show ? 'text' : 'password';
+            document.getElementById('authPasswordConfirm').type = pw.type;
             const button = document.getElementById('loginPwToggle');
             button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
             button.querySelector('use').setAttribute('href', show ? '#l-eye-off' : '#l-eye');
@@ -1407,6 +1412,7 @@
         window.emailSignUp = async () => {
             const { email, password } = readAuthForm();
             if (!email || !password) return setAuthMessage('Enter an email and a password to create an account.');
+            if (password !== document.getElementById('authPasswordConfirm').value) return setAuthMessage('The two passwords do not match.');
             setAuthMessage('');
             try { await Service.emailSignUp(email, password); } catch (error) { setAuthMessage(describeAuthError(error)); }
         };
