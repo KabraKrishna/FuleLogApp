@@ -348,68 +348,31 @@
         </section>
 
         <!-- TIMELINE -->
-        <section id="tab-timeline" data-tab-panel class="hidden space-y-5">
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-xs font-bold uppercase text-gray-400 dark:text-gray-500">Timeline</p>
-                    <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white leading-tight truncate">Activity Log</h2>
-                    <span id="timelineCount" class="text-[10px] text-gray-400">--</span>
+        <section id="tab-timeline" data-tab-panel class="hidden space-y-3 animate-fade-in">
+            <header class="flex items-end justify-between gap-3 px-1 pt-1">
+                <div class="min-w-0 flex flex-col gap-0.5">
+                    <span id="timelineCount" class="lbl text-muted truncate">--</span>
+                    <h2 class="text-[28px] font-bold tracking-tight leading-tight">Timeline</h2>
                 </div>
-                <div class="flex items-center gap-2 shrink-0 pt-1">
-                    <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg border border-gray-200 dark:border-gray-700" aria-label="Timeline type filter">
-                        <button type="button" id="timelineFilterAll" onclick="window.setTimelineFilter('all')" title="Show all entries" aria-label="Show all entries" class="w-9 h-9 rounded-md bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-sm">
-                            <svg class="ic text-sm" aria-hidden="true"><use href="#l-timeline"/></svg>
-                        </button>
-                        <button type="button" id="timelineFilterFuel" onclick="window.setTimelineFilter('fuel')" title="Show fuel entries" aria-label="Show fuel entries" class="w-9 h-9 rounded-md text-gray-500 dark:text-gray-400">
-                            <svg class="ic text-sm" aria-hidden="true"><use href="#l-gas-pump"/></svg>
-                        </button>
-                        <button type="button" id="timelineFilterService" onclick="window.setTimelineFilter('service')" title="Show service entries" aria-label="Show service entries" class="w-9 h-9 rounded-md text-gray-500 dark:text-gray-400">
-                            <svg class="ic text-sm" aria-hidden="true"><use href="#l-maintenance"/></svg>
-                        </button>
-                    </div>
-                    <div class="relative">
-                        <button type="button" id="timelineSortButton" onclick="event.stopPropagation(); window.toggleTimelineSortMenu()" title="Sort timeline" aria-label="Sort timeline" class="w-11 h-11 rounded-lg bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800">
-                            <svg class="ic text-sm" aria-hidden="true"><use href="#l-sort"/></svg>
-                        </button>
-                        <div id="timelineSortMenu" class="hidden absolute right-0 top-12 z-30 w-44 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-1">
-                            <button type="button" id="sortOptionNewest" onclick="window.setTimelineSort('newest')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Newest first</button>
-                            <button type="button" id="sortOptionOldest" onclick="window.setTimelineSort('oldest')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Oldest first</button>
-                            <button type="button" id="sortOptionOdoDesc" onclick="window.setTimelineSort('odoDesc')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Odometer high</button>
-                            <button type="button" id="sortOptionOdoAsc" onclick="window.setTimelineSort('odoAsc')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Odometer low</button>
-                            <button type="button" id="sortOptionCostDesc" onclick="window.setTimelineSort('costDesc')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Cost high</button>
-                            <button type="button" id="sortOptionCostAsc" onclick="window.setTimelineSort('costAsc')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Cost low</button>
-                        </div>
-                    </div>
-                    <button type="button" id="timelineAdvancedButton" onclick="window.toggleTimelineAdvancedPanel()" title="Search and date filters" aria-label="Search and date filters" class="w-11 h-11 rounded-lg bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800">
-                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-filter"/></svg>
-                    </button>
-                </div>
+                <button type="button" id="timelineAdvancedButton" onclick="window.toggleTimelineSearch()" title="Search entries" aria-label="Search entries" class="glass w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center text-lg"><svg class="ic" aria-hidden="true"><use href="#l-search"/></svg></button>
+            </header>
+            <div id="timelineAdvancedPanel" class="hidden relative">
+                <svg class="ic absolute left-4 top-1/2 -translate-y-1/2 text-muted text-base pointer-events-none" aria-hidden="true"><use href="#l-search"/></svg>
+                <input type="search" id="timelineSearch" placeholder="Search date, service, odometer, cost, notes" class="glass w-full h-12 rounded-2xl pl-11 pr-4 text-sm bg-transparent outline-none focus:ring-2 focus:ring-[var(--accent)]">
             </div>
-            <div id="timelineAdvancedPanel" class="hidden bg-white dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-800 shadow-sm space-y-3">
-                <div class="relative">
-                    <svg class="ic absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm" aria-hidden="true"><use href="#l-search"/></svg>
-                    <input type="search" id="timelineSearch" placeholder="Search notes, service, date, odo, cost" class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg py-3 pl-9 pr-3 text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <select id="timelineDateRange" class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 text-xs font-bold text-gray-700 dark:text-gray-200">
-                        <option value="all">Any date</option>
-                        <option value="month">This month</option>
-                        <option value="3months">Last 3 months</option>
-                        <option value="year">This year</option>
-                        <option value="custom">Custom</option>
-                    </select>
-                    <input type="date" id="timelineStartDate" title="Start date" aria-label="Start date" class="hidden bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 text-xs font-bold text-gray-700 dark:text-gray-200">
-                    <input type="date" id="timelineEndDate" title="End date" aria-label="End date" class="hidden bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 text-xs font-bold text-gray-700 dark:text-gray-200">
-                </div>
-            </div>
-            <div>
-                <div id="historyList" class="space-y-3"></div>
-                <div id="emptyState" class="hidden text-center py-10 text-gray-400 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
-                    <svg class="ic text-4xl mb-2 opacity-50" aria-hidden="true"><use href="#l-receipt"/></svg>
-                    <p id="emptyStateMessage">No logs found for this vehicle.</p>
-                </div>
+            <div id="timelineChips" class="flex gap-2"></div>
+            <div id="historyList" class="space-y-1"></div>
+            <div id="emptyState" class="hidden glass rounded-[28px] px-[22px] py-8 flex flex-col items-center gap-3 text-center">
+                <img id="emptyStateArt" src="assets/illustrations/refueling-log.svg" alt="" class="w-full max-w-[300px] rounded-2xl">
+                <h3 id="emptyStateTitle" class="text-xl font-bold tracking-tight">No entries yet</h3>
+                <p id="emptyStateMessage" class="text-sm text-muted leading-normal max-w-[280px]">Log a fill-up or a service with the + button.</p>
             </div>
         </section>
+
+        <!-- Receipt sheet (Timeline entry details) -->
+        <div id="receiptSheet" class="hidden fixed inset-0 z-[60] flex items-end justify-center bg-black/60" onclick="if(event.target === this) window.closeReceipt()">
+            <div id="receiptBody" class="glass-sheet w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-[30px] px-5 pt-2.5 pb-7 flex flex-col gap-3.5"></div>
+        </div>
 
         <!-- VEHICLES -->
         <section id="tab-vehicles" data-tab-panel class="hidden space-y-5">
@@ -477,7 +440,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v3.0.0-beta.3 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v3.0.0-beta.4 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -638,13 +601,10 @@
         };
         let currentTab = 'dashboard';
         let timelineFilter = localStorage.getItem('timelineFilter') || 'all';
-        let timelineSort = localStorage.getItem('timelineSort') || 'newest';
         let timelineSearch = '';
-        let timelineDateRange = 'all';
-        let timelineStartDate = '';
-        let timelineEndDate = '';
         let timelineAdvancedOpen = false;
-        let timelineSortMenuOpen = false;
+        let receiptEntryId = '';
+        let receiptDeleteArmed = false;
         let openVehicleMenuId = '';
         let editingVehicleId = '';
         let addingVehicle = false;
@@ -1556,7 +1516,7 @@
                 return;
             }
 
-            if (t !== 'timeline') closeTimelineSortMenu();
+            if (t !== 'timeline') window.closeReceipt();
             currentTab = t;
             document.querySelectorAll('[data-tab-panel]').forEach(panel => {
                 panel.classList.toggle('hidden', panel.id !== `tab-${t}`);
@@ -1879,33 +1839,40 @@
             updateEntryAssistiveState(false);
             window.openAddLog(true);
         };
-        if (typeof document.addEventListener === 'function') {
-            document.addEventListener('click', (event) => {
-                if (!timelineSortMenuOpen) return;
-                const menu = document.getElementById('timelineSortMenu');
-                const button = document.getElementById('timelineSortButton');
-                if (menu?.contains(event.target) || button?.contains(event.target)) return;
-                closeTimelineSortMenu();
-            });
-        }
         window.setTimelineFilter = (filter) => {
             timelineFilter = filter;
             localStorage.setItem('timelineFilter', filter);
             window.render();
         };
-        window.setTimelineSort = (sort) => {
-            timelineSort = sort;
-            localStorage.setItem('timelineSort', sort);
-            closeTimelineSortMenu();
-            window.render();
-        };
-        window.toggleTimelineAdvancedPanel = () => {
+        window.toggleTimelineSearch = () => {
             timelineAdvancedOpen = !timelineAdvancedOpen;
-            renderTimelineAdvancedPanel();
+            renderTimelineSearchPanel();
+            if (timelineAdvancedOpen) document.getElementById('timelineSearch').focus();
         };
-        window.toggleTimelineSortMenu = () => {
-            timelineSortMenuOpen = !timelineSortMenuOpen;
-            renderTimelineSortMenu();
+        window.openReceipt = (id) => {
+            receiptEntryId = id;
+            receiptDeleteArmed = false;
+            if (!renderReceipt()) return;
+            document.getElementById('receiptSheet').classList.remove('hidden');
+        };
+        window.closeReceipt = () => {
+            receiptEntryId = '';
+            document.getElementById('receiptSheet').classList.add('hidden');
+        };
+        window.receiptEdit = () => {
+            const id = receiptEntryId;
+            window.closeReceipt();
+            window.editEntry(id);
+        };
+        window.receiptDelete = async () => {
+            if (!receiptDeleteArmed) {
+                receiptDeleteArmed = true;
+                renderReceipt();
+                return;
+            }
+            const id = receiptEntryId;
+            await Service.deleteLog(id);
+            window.closeReceipt();
         };
         window.exportData = () => { if (!canUseBackupRestore()) return; const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(buildExportData(), null, 2)); a.download=`fuel-tracker-backup-${getLocalDateInputValue()}.json`; a.click(); };
         window.importData = (input) => {
@@ -2636,181 +2603,154 @@
             </div>`;
         }
 
+        function matchesTimelineSearch(item, query) {
+            const haystack = [item.type, item.date, item.odometer, item.notes, item.serviceType, item.gallons, item.price, item.cost, item.mpg]
+                .map(value => String(value ?? '').toLowerCase()).join(' ');
+            return haystack.includes(query.trim().toLowerCase());
+        }
+
         function getTimelineView(history) {
             let visible = history;
             if (timelineFilter === 'fuel') visible = history.filter(item => item.type !== 'service');
             if (timelineFilter === 'service') visible = history.filter(item => item.type === 'service');
-            if (timelineDateRange !== 'all') visible = visible.filter(item => isInTimelineDateRange(item.date, timelineDateRange));
             if (timelineSearch.trim()) visible = visible.filter(item => matchesTimelineSearch(item, timelineSearch));
-
-            return [...visible].sort((a, b) => {
-                if (timelineSort === 'oldest') return new Date(a.date) - new Date(b.date) || toFiniteNumber(a.odometer) - toFiniteNumber(b.odometer);
-                if (timelineSort === 'odoDesc') return toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer) || new Date(b.date) - new Date(a.date);
-                if (timelineSort === 'odoAsc') return toFiniteNumber(a.odometer) - toFiniteNumber(b.odometer) || new Date(a.date) - new Date(b.date);
-                if (timelineSort === 'costDesc') return toFiniteNumber(b.cost) - toFiniteNumber(a.cost) || new Date(b.date) - new Date(a.date);
-                if (timelineSort === 'costAsc') return toFiniteNumber(a.cost) - toFiniteNumber(b.cost) || new Date(b.date) - new Date(a.date);
-                return new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer);
-            });
+            return [...visible].sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer));
         }
 
-        function isInTimelineDateRange(value, range) {
-            if (!value) return false;
-            const date = new Date(value + 'T12:00:00');
-            const now = new Date();
-            const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1, 12);
-            const threeMonthStart = new Date(now.getFullYear(), now.getMonth() - 2, 1, 12);
-            const yearStart = new Date(now.getFullYear(), 0, 1, 12);
-            if (range === 'month') return date >= currentMonthStart;
-            if (range === '3months') return date >= threeMonthStart;
-            if (range === 'year') return date >= yearStart;
-            if (range === 'custom') {
-                const start = timelineStartDate ? new Date(timelineStartDate + 'T12:00:00') : null;
-                const end = timelineEndDate ? new Date(timelineEndDate + 'T12:00:00') : null;
-                return (!start || date >= start) && (!end || date <= end);
-            }
-            return true;
-        }
-
-        function matchesTimelineSearch(item, query) {
-            const haystack = [
-                item.type,
-                item.date,
-                item.odometer,
-                item.notes,
-                item.serviceType,
-                item.gallons,
-                item.price,
-                item.cost,
-                item.mpg
-            ].map(value => String(value ?? '').toLowerCase()).join(' ');
-            return haystack.includes(query.trim().toLowerCase());
-        }
-
-        function getTimelineSortLabel(sort) {
-            const labels = {
-                newest: 'Newest first',
-                oldest: 'Oldest first',
-                odoDesc: 'Odometer high',
-                odoAsc: 'Odometer low',
-                costDesc: 'Cost high',
-                costAsc: 'Cost low'
-            };
-            return labels[sort] || labels.newest;
-        }
-
-        function closeTimelineSortMenu() {
-            timelineSortMenuOpen = false;
-            renderTimelineSortMenu();
-        }
-
-        function renderTimelineSortMenu() {
-            const menu = document.getElementById('timelineSortMenu');
-            if (menu) menu.classList.toggle('hidden', !timelineSortMenuOpen);
-
-            const sortButton = document.getElementById('timelineSortButton');
-            if (sortButton) {
-                const label = getTimelineSortLabel(timelineSort);
-                sortButton.title = `Sort: ${label}`;
-                sortButton.setAttribute('aria-label', `Sort timeline: ${label}`);
-                sortButton.className = timelineSortMenuOpen
-                    ? 'w-11 h-11 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm'
-                    : 'w-11 h-11 rounded-lg bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800';
-            }
-
-            const optionMap = {
-                newest: document.getElementById('sortOptionNewest'),
-                oldest: document.getElementById('sortOptionOldest'),
-                odoDesc: document.getElementById('sortOptionOdoDesc'),
-                odoAsc: document.getElementById('sortOptionOdoAsc'),
-                costDesc: document.getElementById('sortOptionCostDesc'),
-                costAsc: document.getElementById('sortOptionCostAsc')
-            };
-            Object.entries(optionMap).forEach(([key, option]) => {
-                if (!option) return;
-                option.className = key === timelineSort
-                    ? 'w-full text-left px-3 py-2 rounded-md text-sm font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                    : 'w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800';
-            });
-        }
-
-        function hasTimelineAdvancedFilters() {
-            return Boolean(timelineSearch.trim() || timelineDateRange !== 'all' || timelineStartDate || timelineEndDate);
-        }
-
-        function renderTimelineAdvancedPanel() {
-            const panel = document.getElementById('timelineAdvancedPanel');
-            if (panel) panel.classList.toggle('hidden', !timelineAdvancedOpen);
-
+        function renderTimelineSearchPanel() {
+            document.getElementById('timelineAdvancedPanel').classList.toggle('hidden', !timelineAdvancedOpen);
             const button = document.getElementById('timelineAdvancedButton');
-            const active = timelineAdvancedOpen || hasTimelineAdvancedFilters();
-            if (button) {
-                button.title = active ? 'Search and date filters active' : 'Search and date filters';
-                button.setAttribute('aria-label', button.title);
-                button.className = active
-                    ? 'w-11 h-11 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm'
-                    : 'w-11 h-11 rounded-lg bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800';
-            }
-
-            const showCustom = timelineDateRange === 'custom';
-            const startDate = document.getElementById('timelineStartDate');
-            const endDate = document.getElementById('timelineEndDate');
-            [startDate, endDate].forEach(input => {
-                if (input) input.classList.toggle('hidden', !showCustom);
-            });
+            const active = timelineAdvancedOpen || Boolean(timelineSearch.trim());
+            button.classList.toggle('text-accent', active);
         }
 
-        function renderTimelineControls(allItems, visibleItems) {
-            const filterButtons = {
-                all: document.getElementById('timelineFilterAll'),
-                fuel: document.getElementById('timelineFilterFuel'),
-                service: document.getElementById('timelineFilterService')
-            };
-            Object.entries(filterButtons).forEach(([key, button]) => {
-                if (!button) return;
-                const isActive = key === timelineFilter;
-                const label = key === 'fuel' ? 'Show fuel entries' : key === 'service' ? 'Show service entries' : 'Show all entries';
-                button.title = label;
-                button.setAttribute('aria-label', label);
-                button.className = isActive
-                    ? 'w-9 h-9 rounded-md bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-sm'
-                    : 'w-9 h-9 rounded-md text-gray-500 dark:text-gray-400 hover:bg-white/60 dark:hover:bg-gray-700/60';
-            });
+        function getTimelineAverageMpg(history) {
+            const values = history.filter(item => item.type !== 'service' && item.isFullFill && item.mpg > 0).map(item => item.mpg);
+            if (!values.length) return { avg: 0, best: 0, worst: 0 };
+            return { avg: values.reduce((sum, value) => sum + value, 0) / values.length, best: Math.max(...values), worst: Math.min(...values) };
+        }
 
-            renderTimelineSortMenu();
-            renderTimelineAdvancedPanel();
+        function getTimelineRowParts(item, avgMpg) {
+            if (item.type === 'service') {
+                return { title: item.serviceType || 'Service', tile: 'rgba(180,162,255,0.14)', tileText: 'var(--service)', badge: 'Service', badgeStyle: 'background:rgba(180,162,255,0.14);color:var(--service)', amount: toFiniteNumber(item.serviceCost) };
+            }
+            const title = item.isPartialLog ? 'Partial fill' : 'Full tank';
+            let badge = 'Partial', badgeStyle = 'background:var(--track);color:var(--muted)';
+            if (item.isStart) badge = 'Start';
+            else if (item.isFullFill && item.mpg > 0) {
+                badge = `${item.mpg.toFixed(1)} mpg`;
+                badgeStyle = !avgMpg || item.mpg >= avgMpg * 0.95 ? 'background:rgba(94,234,212,0.14);color:var(--good)' : 'background:rgba(255,193,94,0.14);color:var(--warn)';
+            }
+            return { title, tile: 'rgba(76,141,255,0.14)', tileText: 'var(--accent)', badge, badgeStyle, amount: toFiniteNumber(item.cost) };
+        }
 
+        function renderTimelineChips(allItems) {
             const fuelCount = allItems.filter(item => item.type !== 'service').length;
-            const serviceCount = allItems.filter(item => item.type === 'service').length;
-            const hasAdvancedFilters = hasTimelineAdvancedFilters();
-            const label = hasAdvancedFilters
-                ? `${visibleItems.length} matching entries`
-                : timelineFilter === 'fuel' ? `${visibleItems.length} fuel entries` : timelineFilter === 'service' ? `${visibleItems.length} service entries` : `${visibleItems.length} entries / ${fuelCount} fuel / ${serviceCount} service`;
-            setText('timelineCount', label);
+            const counts = { all: allItems.length, fuel: fuelCount, service: allItems.length - fuelCount };
+            const labels = { all: 'All', fuel: 'Fuel', service: 'Service' };
+            document.getElementById('timelineChips').innerHTML = Object.keys(labels).map(key => {
+                const active = key === timelineFilter;
+                return `<button type="button" onclick="window.setTimelineFilter('${key}')" aria-pressed="${active}" class="h-9 px-3.5 rounded-full text-[13px] font-semibold border ${active ? 'accent-fill border-transparent' : 'border-[var(--glass-border)] bg-[var(--track)]'}">${labels[key]} <span class="opacity-70">${counts[key]}</span></button>`;
+            }).join('');
         }
 
         function renderList(logs) {
-            const history = getCalculatedHistory(logs); // Reuse logic for consistent display
+            const history = getCalculatedHistory(logs);
             const sorted = getTimelineView(history);
             const listEl = document.getElementById('historyList');
-            renderTimelineControls(history, sorted);
-            if(sorted.length===0) {
-                listEl.innerHTML='';
-                const hasAdvancedFilters = hasTimelineAdvancedFilters();
-                setText('emptyStateMessage', hasAdvancedFilters ? 'No entries match the current search or filters.' : timelineFilter === 'fuel' ? 'No fuel entries found for this vehicle.' : timelineFilter === 'service' ? 'No service entries found for this vehicle.' : 'No logs found for this vehicle.');
+            const vehicle = appState.vehicles.find(v => v.id === appState.activeVehicle);
+            setText('timelineCount', `${vehicle ? vehicle.name + ' · ' : ''}${history.length} ${history.length === 1 ? 'entry' : 'entries'}`);
+            renderTimelineSearchPanel();
+            renderTimelineChips(history);
+            if (!sorted.length) {
+                listEl.innerHTML = '';
+                const searching = Boolean(timelineSearch.trim());
+                let art = 'refueling-log', title = 'No entries yet', text = 'Log a fill-up or a service with the + button.';
+                if (searching) { art = 'no-results'; title = 'Nothing matches'; text = 'No entries match that search. Try a date, a service name or an odometer reading.'; }
+                else if (history.length) { art = 'no-results'; title = timelineFilter === 'service' ? 'No service entries' : 'No fuel entries'; text = 'Switch the filter to All to see everything for this vehicle.'; }
+                document.getElementById('emptyStateArt').setAttribute('src', `assets/illustrations/${art}.svg`);
+                setText('emptyStateTitle', title);
+                setText('emptyStateMessage', text);
                 document.getElementById('emptyState').classList.remove('hidden');
                 return;
             }
             document.getElementById('emptyState').classList.add('hidden');
-            listEl.innerHTML = sorted.map(item => {
-                const date = new Date(item.date + 'T12:00:00');
-                const d = date.getDate(), m = date.toLocaleString('en-US',{month:'short'});
-                if(item.type==='service') {
-                    return `<div onclick="window.editEntry('${escapeEventArg(item.id)}')" class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border-l-4 border-purple-500 dark:border-purple-600 active:scale-[0.98] transition-transform cursor-pointer flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-2 text-center min-w-[50px]"><div class="text-xs text-purple-400 font-bold uppercase">${m}</div><div class="text-xl font-black text-purple-700 dark:text-purple-400 leading-none">${d}</div></div><div><div class="text-sm font-bold text-gray-800 dark:text-white mb-1">${escapeHTML(item.serviceType)}</div><div class="text-[10px] text-gray-400 font-mono">ODO: ${toFiniteNumber(item.odometer).toLocaleString()}</div></div></div><div class="text-right"><span class="block text-sm font-black text-gray-700 dark:text-gray-200">$${toFiniteNumber(item.serviceCost).toFixed(2)}</span><span class="text-[9px] text-purple-400 uppercase font-bold"><svg class="ic" aria-hidden="true"><use href="#l-maintenance"/></svg> Service</span></div></div>`;
-                } else {
-                    let mpgBadge = item.isStart ? `<span class="bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 text-[10px] font-bold px-2 py-1 rounded">START</span>` : item.isPartialLog ? `<span class="bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-[10px] font-bold px-2 py-1 rounded">PARTIAL</span>` : `<span class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-black px-2 py-1 rounded">${item.mpg.toFixed(1)} <span class="text-[9px] font-normal opacity-75">MPG</span></span>`;
-                    return `<div onclick="window.editEntry('${escapeEventArg(item.id)}')" class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-50 dark:border-gray-700 active:scale-[0.98] transition-transform cursor-pointer flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-2 text-center min-w-[50px]"><div class="text-xs text-gray-400 font-bold uppercase">${m}</div><div class="text-xl font-black text-gray-700 dark:text-gray-200 leading-none">${d}</div></div><div><div class="flex items-center gap-3 text-sm font-medium text-gray-600 dark:text-gray-300 mb-1"><span class="flex items-center gap-1"><svg class="ic text-gray-300 dark:text-gray-500 text-xs" aria-hidden="true"><use href="#l-cost-mile"/></svg> ${item.isStart ? '0' : toFiniteNumber(item.miles).toLocaleString()}</span><span class="flex items-center gap-1"><svg class="ic text-gray-300 dark:text-gray-500 text-xs" aria-hidden="true"><use href="#l-gas-pump"/></svg> ${toFiniteNumber(item.gallons).toLocaleString()}</span><span class="flex items-center gap-1 text-green-600 dark:text-green-400 font-bold"><svg class="ic text-[10px]" aria-hidden="true"><use href="#l-price"/></svg> ${toFiniteNumber(item.cost).toFixed(2)}</span></div><div class="text-[10px] text-gray-400 font-mono">ODO: ${toFiniteNumber(item.odometer).toLocaleString()}</div></div></div><div>${mpgBadge}</div></div>`;
-                }
+            const avgMpg = getTimelineAverageMpg(history).avg;
+            const groups = [];
+            sorted.forEach(item => {
+                const key = getMonthKey(item.date);
+                let group = groups[groups.length - 1];
+                if (!group || group.key !== key) { group = { key, items: [], miles: 0, total: 0 }; groups.push(group); }
+                group.items.push(item);
+                group.total += item.type === 'service' ? toFiniteNumber(item.serviceCost) : toFiniteNumber(item.cost);
+                if (item.type !== 'service' && !item.isStart) group.miles += toFiniteNumber(item.miles);
+            });
+            listEl.innerHTML = groups.map(group => {
+                const monthLabel = new Date(`${group.key}-01T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                const rows = group.items.map((item, index) => {
+                    const parts = getTimelineRowParts(item, avgMpg);
+                    const date = new Date(item.date + 'T12:00:00');
+                    const mon = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+                    return `<button type="button" onclick="window.openReceipt('${escapeEventArg(item.id)}')" class="w-full flex items-center gap-3 min-h-[64px] px-3.5 py-2.5 text-left" ${index < group.items.length - 1 ? 'style="border-bottom:1px solid var(--glass-border)"' : ''}>
+                        <span class="w-11 h-11 shrink-0 rounded-xl flex flex-col items-center justify-center leading-none" style="background:${parts.tile}"><span class="text-[9px] font-bold tracking-widest" style="color:${parts.tileText}">${mon}</span><span class="num text-lg font-semibold mt-0.5">${date.getDate()}</span></span>
+                        <span class="flex-1 min-w-0 text-base font-semibold truncate ${item.type !== 'service' ? 'text-muted' : ''}">${escapeHTML(parts.title)}</span>
+                        <span class="flex flex-col items-end gap-1"><span class="num text-[17px] font-semibold">${formatCurrency(parts.amount)}</span><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></span>
+                    </button>`;
+                }).join('');
+                return `<div class="flex justify-between items-baseline px-3 pt-4 pb-2"><span class="text-[13px] font-bold tracking-wide">${monthLabel}${group.miles ? ` <span class="font-medium text-muted">· ${Math.round(group.miles).toLocaleString()} mi</span>` : ''}</span><span class="num text-[15px] font-semibold text-muted">${formatCurrency(group.total, true)}</span></div>
+                    <section class="glass rounded-[22px] py-0.5">${rows}</section>`;
             }).join('');
+        }
+
+        function renderReceipt() {
+            const logs = appState.logs.filter(l => l.vehicleId === appState.activeVehicle);
+            const history = getCalculatedHistory(logs);
+            const item = history.find(entry => entry.id === receiptEntryId);
+            if (!item) return false;
+            const stats = getTimelineAverageMpg(history);
+            const parts = getTimelineRowParts(item, stats.avg);
+            const date = new Date(item.date + 'T12:00:00');
+            const mon = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+            const longDate = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            const isService = item.type === 'service';
+            const subtitle = isService ? longDate : `${parts.title} · ${toFiniteNumber(item.gallons).toFixed(2)} gal`;
+            const cell = (label, value) => `<div class="flex flex-col gap-1 min-w-0"><span class="lbl text-muted">${label}</span><span class="num text-[17px] font-semibold">${value}</span></div>`;
+            const row = (label, value, last) => `<div class="flex justify-between items-center py-3 text-sm" ${last ? '' : 'style="border-bottom:1px solid var(--glass-border)"'}><span class="text-muted">${label}</span><span class="num text-base font-semibold">${value}</span></div>`;
+            let statBlock = '';
+            let meter = '';
+            const driven = toFiniteNumber(item.miles);
+            if (!isService && item.isFullFill && item.mpg > 0) {
+                const costPerMile = driven > 0 ? toFiniteNumber(item.cycleCost || item.cost) / driven : 0;
+                statBlock = `<div class="grid grid-cols-3 gap-2 p-3.5 rounded-2xl text-center" style="background:var(--track)">${cell('MPG', item.mpg.toFixed(1))}${cell('Driven', `${Math.round(driven).toLocaleString()} mi`)}${cell('Cost / mi', `$${costPerMile.toFixed(3)}`)}</div>`;
+                if (stats.best > stats.worst) {
+                    const pos = Math.max(0, Math.min(100, ((item.mpg - stats.worst) / (stats.best - stats.worst)) * 100));
+                    const avgPos = Math.max(0, Math.min(100, ((stats.avg - stats.worst) / (stats.best - stats.worst)) * 100));
+                    const diff = Math.round(((item.mpg - stats.avg) / stats.avg) * 100);
+                    meter = `<div class="flex flex-col gap-2"><div class="flex justify-between text-xs text-muted"><span>This tank vs your average</span><span class="font-semibold" style="color:${diff >= -5 ? 'var(--good)' : 'var(--warn)'}">${diff > 0 ? '+' : ''}${diff}%</span></div>
+                        <div class="relative h-2 rounded bg-[var(--track)]"><div class="accent-fill absolute left-0 top-0 bottom-0 rounded" style="width:${pos}%"></div><div class="absolute w-0.5 h-4 -top-1 rounded-sm" style="left:${avgPos}%;background:var(--text)"></div></div>
+                        <div class="flex justify-between text-[11px] text-muted"><span>Worst ${stats.worst.toFixed(1)}</span><span>Avg ${stats.avg.toFixed(1)}</span><span>Best ${stats.best.toFixed(1)}</span></div></div>`;
+                }
+            }
+            const lines = isService
+                ? row('Cost', formatCurrency(toFiniteNumber(item.serviceCost)), false) + row('Odometer', `${toFiniteNumber(item.odometer).toLocaleString()} mi`, !item.notes)
+                : row('Price per gallon', `$${toFiniteNumber(item.price).toFixed(3)}`, false) + row('Odometer', `${toFiniteNumber(item.odometer).toLocaleString()} mi`, !item.notes);
+            const note = item.notes ? `<div class="flex gap-2 items-start py-3 text-sm text-muted">${icon('copy', 'text-sm mt-0.5')}<i>${escapeHTML(item.notes)}</i></div>` : '';
+            const artIcon = isService ? getReminderIconName({ key: item.serviceType, name: item.serviceType }) : 'gas-pump';
+            document.getElementById('receiptBody').innerHTML = `
+                <span class="self-center w-10 h-[5px] rounded-full" style="background:var(--track)"></span>
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 shrink-0 rounded-xl flex flex-col items-center justify-center leading-none" style="background:${parts.tile}"><span class="text-[9px] font-bold tracking-widest" style="color:${parts.tileText}">${mon}</span><span class="num text-lg font-semibold mt-0.5">${date.getDate()}</span></span>
+                    <div class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-xl font-bold truncate">${escapeHTML(isService ? parts.title : parts.title)}</span><span class="text-[13px] text-muted truncate">${escapeHTML(subtitle)}</span></div>
+                    <span class="num text-[26px] font-semibold">${formatCurrency(parts.amount)}</span>
+                </div>
+                <div class="flex items-center gap-3 p-3.5 rounded-2xl" style="background:var(--track)"><img src="assets/icons/${artIcon}.svg" alt="" class="w-9 h-9 shrink-0"><div class="flex-1 min-w-0 text-sm"><span class="font-semibold">${escapeHTML(longDate)}</span></div><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></div>
+                ${statBlock}${meter}
+                <div>${lines}${note}</div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="window.receiptEdit()" class="flex-1 h-11 rounded-xl border border-[var(--glass-border)] bg-[var(--track)] font-semibold text-[13px] flex items-center justify-center gap-1.5">${icon('edit', 'text-base')}Edit</button>
+                    <button type="button" onclick="window.receiptDelete()" class="flex-1 h-11 rounded-xl font-semibold text-[13px] flex items-center justify-center gap-1.5" style="border:1px solid rgba(224,83,63,0.35);color:#E0533F;${receiptDeleteArmed ? 'background:rgba(255,138,122,0.14)' : ''}">${icon('delete', 'text-base')}${receiptDeleteArmed ? 'Tap again to delete' : 'Delete'}</button>
+                </div>`;
+            return true;
         }
 
         function getSortedFuelHistory(history) {
@@ -2982,12 +2922,6 @@
         });
         const timelineSearchInput = document.getElementById('timelineSearch');
         if (timelineSearchInput) timelineSearchInput.addEventListener('input', (event) => { timelineSearch = event.target.value; window.render(); });
-        const timelineDateRangeInput = document.getElementById('timelineDateRange');
-        if (timelineDateRangeInput) timelineDateRangeInput.addEventListener('change', (event) => { timelineDateRange = event.target.value; window.render(); });
-        const timelineStartDateInput = document.getElementById('timelineStartDate');
-        if (timelineStartDateInput) timelineStartDateInput.addEventListener('change', (event) => { timelineStartDate = event.target.value; window.render(); });
-        const timelineEndDateInput = document.getElementById('timelineEndDate');
-        if (timelineEndDateInput) timelineEndDateInput.addEventListener('change', (event) => { timelineEndDate = event.target.value; window.render(); });
         document.getElementById('isPartial').addEventListener('change', () => updateEntryAssistiveState(false));
         document.getElementById('date').value = getLocalDateInputValue();
         updateEntryAssistiveState(false);

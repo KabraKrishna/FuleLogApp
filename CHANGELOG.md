@@ -3,6 +3,13 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0-beta.4 (Timeline)
+- Timeline rebuilt: compact rows grouped by month (month header shows miles driven and total spent). Each row shows a date tile, **Full tank** / **Partial fill** or the service name, the amount, and a badge (MPG, Partial, Start or Service). MPG badge turns amber when well below your average.
+- Tap a row to open a receipt sheet: date, amount, MPG / driven / cost per mile, a "this tank vs your average" meter, price per gallon, odometer, notes, **Edit** and **Delete**. Delete asks for a second tap instead of a browser dialog.
+- Header has the vehicle and entry count plus a search button. Filter chips All / Fuel / Service show counts.
+- Empty and no-result states use the illustration library.
+- Dropped as agreed: the date-range filter and the sort menu (always newest first). Station name, address and time come with the later enhancement.
+
 ## 3.0.0-beta.3 (Home)
 - Header: gas-pump icon with **Fuel Tracker PRO** (production deploy) or **Fuel Tracker DEV** (preview, local, `?mode=dev`), alerts bell with a dot when something needs attention, and a vehicle pill with the selector.
 - Home rebuilt: MPG gauge with a "above/below your average" pill, Last tank / Cost per mile / Odometer, a "Spent this month" card (fuel + service, average month, segmented bar), Trends card and a "Service coming up" list (top 3 reminders).
