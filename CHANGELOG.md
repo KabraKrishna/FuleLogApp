@@ -3,6 +3,14 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0-beta.5 (Add entry)
+- New glass sheet for adding and editing entries, with a Fuel / Service switch (hidden when editing) and a date pill.
+- **Fuel** uses the pump display: odometer field with a "+N mi since last entry" chip, TOTAL / GALLONS / PRICE readout typed with the device keyboard (tapping a field selects it), Full tank / Partial buttons, and a live est. tank MPG. Type any two of total, gallons and price and the third is filled in (marked AUTO). A computed price is stored with up to 3 decimals.
+- **Service** uses a scrolling row of service chips, odometer and cost fields, and a note. When an enabled reminder matches the chosen service, the sheet says it will reset it and when it is next due.
+- The sheet is only as tall as its content. The title and Fuel/Service switch stay put while the form, including the save button, scrolls when it does not fit (scrollbar hidden). The save button shows the amount. The date pill opens the date picker. Validation and the odometer-order warnings are unchanged, so is the log schema (no rules change).
+- Date tiles (Timeline rows and receipt sheet) are now centred both ways: the month and day are trimmed to cap height with an equal gap, so top and bottom padding match. The header bell and the Timeline search button/field use the filled library icons. Opening the Timeline search hides the header search button and shows a close (x) button at the right end of the bar; closing it also clears the search.
+- Not in this release, as agreed: receipt scanning and station fields.
+
 ## 3.0.0-beta.4 (Timeline)
 - Timeline rebuilt: compact rows grouped by month (month header shows miles driven and total spent). Each row shows a date tile, **Full tank** / **Partial fill** or the service name, the amount, and a badge (MPG, Partial, Start or Service). MPG badge turns amber when well below your average.
 - Tap a row to open a receipt sheet: date, amount, MPG / driven / cost per mile, a "this tank vs your average" meter, price per gallon, odometer, notes, **Edit** and **Delete**. Delete asks for a second tap instead of a browser dialog.
