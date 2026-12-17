@@ -3,6 +3,14 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0-beta.6 (Garage)
+- Garage and Settings are now one screen without the app header. The top shows your avatar, name and email, with a Sign out button on the right.
+- A swipeable row of car cards (name, make and year, plate, ACTIVE badge, info button) followed by an "Add a car" card (with no car it is a plain centred "Add your first car" prompt, no card; capped accounts see "N of M used"). The selected card has an inset outline so it is never clipped. Swiping to a car makes it the active car; the Home picker stays in sync.
+- The info button opens a sheet for that car: year/make/model, fuel, plate, VIN with copy, start odometer, counts, notes, and Edit and Delete. The Add card opens the same sheet with the new-car form.
+- One scrollable tab row below the cards: **Preferences** (install app, theme Auto/Dark/Light, push), **Data** (CSV export; JSON backup and restore for the primary user only) and **Service** (reminders as rows with a progress ring, due text and an OK / SOON / DUE / OVERDUE / OFF chip; tap a row to edit it, switch it on or off, or log the service). Swiping cards does not change the tab.
+- The bottom nav still has five buttons. Garage opens Service, Settings opens Preferences. Adding the first car, "Set up" on Home and the first-run prompt open the right place. The separate Settings screen and the old vehicle list are gone.
+- Car cards use the `garage-profile-card.svg` illustration (view from the driver seat) as their background, with a colour shift per car. New asset `assets/illustrations/garage-profile-card.svg` and an `info` line glyph.
+
 ## 3.0.0-beta.5 (Add entry)
 - New glass sheet for adding and editing entries, with a Fuel / Service switch (hidden when editing) and a date pill.
 - **Fuel** uses the pump display: odometer field with a "+N mi since last entry" chip, TOTAL / GALLONS / PRICE readout typed with the device keyboard (tapping a field selects it), Full tank / Partial buttons, and a live est. tank MPG. Type any two of total, gallons and price and the third is filled in (marked AUTO). A computed price is stored with up to 3 decimals.

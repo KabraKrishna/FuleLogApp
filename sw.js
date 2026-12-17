@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuel-tracker-v3.0.0-beta.5';
+const CACHE_NAME = 'fuel-tracker-v3.0.0-beta.6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,14 @@ const OPTIONAL_ASSETS = [
   'assets/illustrations/empty-garage.svg',
   'assets/illustrations/refueling-log.svg',
   'assets/illustrations/no-results.svg',
+  'assets/illustrations/garage-profile-card.svg',
+  'assets/icons/theme.svg',
+  'assets/icons/profile.svg',
+  'assets/icons/sign-out.svg',
+  'assets/icons/install.svg',
+  'assets/icons/backup.svg',
+  'assets/icons/export.svg',
+  'assets/icons/spend.svg',
   'assets/icons/edit.svg',
   'assets/icons/alert.svg',
   'assets/icons/search.svg',
