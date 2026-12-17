@@ -3,6 +3,12 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0-beta.7 (Nav bar)
+- New bottom bar: a floating glass pill with **Home**, **Timeline** and **Garage** (filled library icons, the active tab gets a soft highlight) and a detached **+** button. Settings is no longer a tab; it lives under Garage > Preferences.
+- Tapping **+** turns it into an x, dims the screen and shows two choices, **Fuel fill-up** (nearest your thumb) and **Service**, which open the add sheet on that type. Tap outside or the x to close.
+- Scrolling down a list shrinks the bar to icons only; scrolling up or reaching the top brings the labels back.
+- No data, schema or rules changes.
+
 ## 3.0.0-beta.6 (Garage)
 - Garage and Settings are now one screen without the app header. The top shows your avatar, name and email, with a Sign out button on the right.
 - A swipeable row of car cards (name, make and year, plate, ACTIVE badge, info button) followed by an "Add a car" card (with no car it is a plain centred "Add your first car" prompt, no card; capped accounts see "N of M used"). The selected card has an inset outline so it is never clipped. Swiping to a car makes it the active car; the Home picker stays in sync.
