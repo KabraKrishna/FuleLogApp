@@ -162,6 +162,7 @@
         .date-tile { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
         .date-tile-mon { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding-left: 0.08em; line-height: 1; text-box: trim-both cap alphabetic; }
         .date-tile-day { font-size: 18px; font-weight: 600; line-height: 1; text-box: trim-both cap alphabetic; }
+        #timelineSearch::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
         /* Add entry sheet: pump display */
         .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -380,8 +381,9 @@
             </header>
             <div id="timelineAdvancedPanel" class="hidden relative">
                 
-                <input type="search" id="timelineSearch" placeholder="Search date, service, odometer, cost, notes" class="glass w-full h-12 rounded-2xl pl-11 pr-4 text-sm bg-transparent outline-none focus:ring-2 focus:ring-[var(--accent)]">
+                <input type="search" id="timelineSearch" placeholder="Search date, service, odometer, cost, notes" class="glass w-full h-12 rounded-2xl pl-11 pr-12 text-sm bg-transparent outline-none focus:ring-2 focus:ring-[var(--accent)]">
                 <img src="assets/icons/search.svg" alt="" class="absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 pointer-events-none">
+                <button type="button" onclick="window.toggleTimelineSearch()" aria-label="Close search" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-lg text-muted"><svg class="ic" aria-hidden="true"><use href="#l-close"/></svg></button>
             </div>
             <div id="timelineChips" class="flex gap-2"></div>
             <div id="historyList" class="space-y-1"></div>
@@ -2027,6 +2029,12 @@
         };
         window.toggleTimelineSearch = () => {
             timelineAdvancedOpen = !timelineAdvancedOpen;
+            if (!timelineAdvancedOpen) {
+                // Closing the bar also clears the search so no hidden filter stays on.
+                timelineSearch = '';
+                document.getElementById('timelineSearch').value = '';
+                window.render();
+            }
             renderTimelineSearchPanel();
             if (timelineAdvancedOpen) document.getElementById('timelineSearch').focus();
         };
@@ -2800,10 +2808,8 @@
 
         function renderTimelineSearchPanel() {
             document.getElementById('timelineAdvancedPanel').classList.toggle('hidden', !timelineAdvancedOpen);
-            const button = document.getElementById('timelineAdvancedButton');
-            const active = timelineAdvancedOpen || Boolean(timelineSearch.trim());
-            button.classList.toggle('ring-2', active);
-            button.classList.toggle('ring-[var(--accent)]', active);
+            // The header search button gives way to the bar (which has its own close button).
+            document.getElementById('timelineAdvancedButton').classList.toggle('hidden', timelineAdvancedOpen);
         }
 
         function getTimelineAverageMpg(history) {
