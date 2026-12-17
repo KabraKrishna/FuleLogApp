@@ -449,7 +449,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.0-beta.7 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.0-beta.8 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -573,14 +573,15 @@
         </div>
     </div>
 
-    <!-- Alerts Modal -->
-    <div id="alertsModal" onclick="if(event.target === this) window.toggleAlerts()" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4 cursor-pointer">
-        <div class="bg-white dark:bg-gray-900 w-full max-w-sm rounded-t-xl sm:rounded-xl shadow-2xl p-6 space-y-6 cursor-auto border-t border-gray-200 dark:border-gray-800">
-            <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-800 pb-3">
-                <h3 class="text-lg font-bold text-gray-800 dark:text-white">Alerts</h3>
-                <button onclick="window.toggleAlerts()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"><svg class="ic text-xl" aria-hidden="true"><use href="#l-close"/></svg></button>
+    <!-- Alerts sheet -->
+    <div id="alertsModal" onclick="if(event.target === this) window.toggleAlerts()" class="hidden fixed inset-0 z-[60] flex items-end justify-center bg-black/60">
+        <div class="glass-sheet w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-[30px] px-5 pt-2.5 pb-8">
+            <div class="mx-auto w-10 h-1 rounded-full" style="background:var(--glass-border)"></div>
+            <div class="flex items-center justify-between pt-3 pb-1">
+                <div class="min-w-0"><h3 class="text-2xl font-bold tracking-tight">Alerts</h3><p id="alertsVehicle" class="text-[13px] text-muted truncate"></p></div>
+                <button type="button" onclick="window.toggleAlerts()" class="glass w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center" aria-label="Close"><svg class="ic text-xl" aria-hidden="true"><use href="#l-close"/></svg></button>
             </div>
-            <div id="alertsList" class="space-y-3"></div>
+            <div id="alertsList"></div>
         </div>
     </div>
 
@@ -2372,8 +2373,8 @@
         }
 
         function getVehicleAlerts(logs, monthlySummary) {
-            if (!appState.activeVehicle) return [{ level: 'info', icon: 'vehicle', title: 'Add a vehicle', text: 'Create or select a vehicle to start tracking alerts.' }];
-            if (logs.length === 0) return [{ level: 'info', icon: 'receipt', title: 'No entries yet', text: 'Add a fuel or service entry to unlock vehicle alerts.' }];
+            if (!appState.activeVehicle) return [{ level: 'info', icon: 'vehicle', title: 'Add a car', text: 'Create or select a car to start tracking alerts.', actionLabel: 'Add a car', action: "window.toggleAlerts();window.openGarage('add')" }];
+            if (logs.length === 0) return [{ level: 'info', icon: 'receipt', title: 'No entries yet', text: 'Add a fuel or service entry to unlock vehicle alerts.', actionLabel: 'Add fuel', action: "window.toggleAlerts();window.quickAdd('fuel')" }];
 
             const alerts = [];
             const sortedLogs = [...logs].sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer));
@@ -2386,24 +2387,25 @@
                 .slice(0, 3);
             reminderAlerts.forEach(({ reminder, status }) => {
                 const level = status.level === 'overdue' || status.level === 'due' ? 'danger' : status.level === 'soon' ? 'warning' : 'info';
-                alerts.push({ level, icon: getReminderStyle(status.level).icon, title: `${reminder.name}: ${status.label}`, text: status.detail });
+                const dueLabel = status.level === 'overdue' ? 'overdue' : status.level === 'due' ? 'due now' : status.level === 'soon' ? 'due soon' : 'scheduled';
+                alerts.push({ level, icon: getReminderIconName(reminder), title: `${reminder.name} ${dueLabel}`, text: status.dueAt && status.short ? (status.level === 'overdue' ? `${status.short} \u00b7 ${status.dueAt.toLowerCase()}` : `${status.short} left \u00b7 ${status.dueAt.toLowerCase()}`) : status.detail, actionLabel: 'Log service', action: `window.toggleAlerts();window.logReminderService('${escapeEventArg(reminder.id)}')` });
             });
 
             if (lastFuel) {
                 const idleDays = daysBetweenLocalDates(lastFuel.date);
                 if (idleDays >= 14) {
-                    alerts.push({ level: 'warning', icon: 'gas-pump', title: 'Fuel log stale', text: `Last fuel entry was ${idleDays} days ago.` });
+                    alerts.push({ level: 'warning', icon: 'gas-pump', title: `No fuel logged in ${idleDays} days`, text: 'Still driving? Log your last fill-up to keep MPG accurate.', actionLabel: 'Add fuel', action: "window.toggleAlerts();window.quickAdd('fuel')" });
                 }
                 if (trailingPartial) {
-                    alerts.push({ level: 'info', icon: 'partial', title: 'Open partial fill', text: 'Next full tank will complete the MPG cycle.' });
+                    alerts.push({ level: 'info', icon: 'partial', title: 'Partial fill open', text: 'Your next full tank completes the MPG cycle.' });
                 }
             }
 
             if (monthlySummary.pastAverage && monthlySummary.current > monthlySummary.pastAverage * 1.2) {
-                alerts.push({ level: 'warning', icon: 'trend-up', title: 'Spend pace high', text: `This month is above the recent average by ${formatCurrency(monthlySummary.current - monthlySummary.pastAverage, true)}.` });
+                alerts.push({ level: 'warning', icon: 'trend-up', title: 'Spending is running high', text: `${formatCurrency(monthlySummary.current - monthlySummary.pastAverage, true)} above your recent monthly average`, actionLabel: 'See spending', action: "window.toggleAlerts();window.switchTab('dashboard')" });
             }
 
-            return alerts.length ? alerts.slice(0, 4) : [{ level: 'ok', icon: 'check-circle', title: 'All clear', text: 'No active vehicle alerts right now.' }];
+            return alerts.length ? alerts.slice(0, 4) : [{ level: 'ok', title: 'All clear', text: 'Nothing needs your attention right now.' }];
         }
 
         function renderAlerts(logs, monthlySummary) {
@@ -2416,22 +2418,35 @@
                 badge.classList.toggle('flex', actionableCount > 0);
             }
 
-            const levelStyles = {
-                danger: 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800 text-red-600 dark:text-red-300',
-                warning: 'bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800 text-amber-600 dark:text-amber-300',
-                info: 'bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800 text-blue-600 dark:text-blue-300',
-                ok: 'bg-green-50 dark:bg-green-900/20 border-green-100 dark:border-green-800 text-green-600 dark:text-green-300'
+            const tones = {
+                danger: { tile: 'background:rgba(255,107,107,0.16)', label: '#FF6B6B' },
+                warning: { tile: 'background:rgba(255,193,94,0.16)', label: 'var(--warn)' },
+                info: { tile: 'background:rgba(76,141,255,0.16)', label: 'var(--accent)' }
             };
             const list = document.getElementById('alertsList');
             if (!list) return;
-            list.innerHTML = alerts.map(alert => `<div class="border rounded-lg p-3 flex items-start gap-3 ${levelStyles[alert.level] || levelStyles.info}">
-                <div class="w-9 h-9 rounded-lg bg-white/70 dark:bg-gray-950/30 flex items-center justify-center shrink-0">${icon(alert.icon)}</div>
-                <div>
-                    <p class="text-sm font-black text-gray-900 dark:text-white">${escapeHTML(alert.title)}</p>
-                    <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">${escapeHTML(alert.text)}</p>
-                    ${alert.action ? `<button type="button" onclick="${escapeHTML(alert.action)}" class="mt-3 bg-white dark:bg-gray-900 border border-current/20 rounded-lg px-3 py-2 text-xs font-black">${escapeHTML(alert.actionLabel || 'Open')}</button>` : ''}
-                </div>
-            </div>`).join('');
+            const vehicle = appState.vehicles.find(v => v.id === appState.activeVehicle);
+            const vLabel = document.getElementById('alertsVehicle');
+            if (vLabel) vLabel.textContent = vehicle ? vehicle.name : '';
+            if (alerts.length === 1 && alerts[0].level === 'ok') {
+                list.innerHTML = `<div class="flex flex-col items-center text-center py-6 gap-2"><img src="assets/illustrations/all-clear.svg" alt="" class="w-40 h-28 object-contain"><p class="text-lg font-semibold">All clear</p><p class="text-sm text-muted">Nothing needs your attention right now.</p></div>`;
+                return;
+            }
+            const row = (alert, last) => {
+                const t = tones[alert.level] || tones.info;
+                return `<div class="flex items-start gap-3 py-3.5" ${last ? '' : 'style="border-bottom:1px solid var(--glass-border)"'}>
+                    <span class="w-[42px] h-[42px] shrink-0 rounded-[14px] flex items-center justify-center" style="${t.tile}"><img src="assets/icons/${alert.icon}.svg" alt="" class="w-7 h-7"></span>
+                    <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+                        <p class="text-[15px] font-semibold">${escapeHTML(alert.title)}</p>
+                        <p class="text-[13px] text-muted">${escapeHTML(alert.text)}</p>
+                        ${alert.action ? `<button type="button" onclick="${escapeHTML(alert.action)}" class="glass mt-2 self-start h-8 px-3 rounded-[10px] text-xs font-semibold">${escapeHTML(alert.actionLabel || 'Open')}</button>` : ''}
+                    </div>
+                </div>`;
+            };
+            const attention = alerts.filter(a => a.level === 'danger' || a.level === 'warning');
+            const info = alerts.filter(a => a.level !== 'danger' && a.level !== 'warning');
+            const section = (label, color, items) => items.length ? `<p class="lbl pt-3.5" style="color:${color}">${label}</p>${items.map((a, i) => row(a, i === items.length - 1)).join('')}` : '';
+            list.innerHTML = section('Needs attention', 'var(--warn)', attention) + section('For your info', 'var(--muted)', info);
         }
 
         // Reuses this device's existing registration (same token) so re-enabling push never takes a new slot.

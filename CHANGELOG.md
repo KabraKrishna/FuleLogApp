@@ -3,6 +3,12 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0-beta.8 (Alerts)
+- Alerts is now a glass bottom sheet with the car's name, a close button and two groups: **Needs attention** (overdue or due-soon services, no fuel logged for 14+ days, spending running high) and **For your info** (for example an open partial fill).
+- Each alert has a library icon in a coloured tile, a plain-language line ("100 mi left, due at 48,500 mi") and a button that does something: **Log service** opens the add sheet on that service, **Add fuel** opens the fuel form, **See spending** goes to Home, **Add a car** opens the new-car sheet.
+- When nothing needs attention the sheet shows the all-clear illustration. The bell badge counts only the Needs attention items, as before.
+- No data, schema or rules changes.
+
 ## 3.0.0-beta.7 (Nav bar)
 - New bottom bar: a floating glass pill with **Home**, **Timeline** and **Garage** (filled library icons, the active tab gets a soft highlight) and a detached **+** button. Settings is no longer a tab; it lives under Garage > Preferences.
 - Tapping **+** turns it into an x, dims the screen and shows two choices, **Fuel fill-up** (nearest your thumb) and **Service**, which open the add sheet on that type. Tap outside or the x to close.
