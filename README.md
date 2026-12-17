@@ -4,54 +4,43 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.0.0-beta.8`
+**Version:** `v3.0.0` (the redesign; each screen shipped as `3.0.0-beta.N`, see `CHANGELOG.md`)
 
 ## Key Features
 
-- **Home dashboard**
-  - Average MPG, last tank MPG, cost per mile, monthly spend
-  - Decision cues for efficiency, spend pace, and cost mix
-  - Trend charts for MPG, fuel price, cost per mile, monthly spend, and fuel/service split
-  - Monthly summary selector with spend, gallons, miles, MPG, and entries
+- **Home**
+  - Average MPG gauge, last tank, cost per mile, odometer
+  - Spent this month (fuel and service), with the average month
+  - Trends chart with three views: MPG, Spend, Price per gallon
+  - Upcoming service and a first-run prompt when there is no car yet
 
-- **Add entries**
-  - Fuel and service entry modes
-  - Local-date defaulting
-  - Last-value autofill
-  - Odometer and required-field validation
-  - Service types aligned to reminder rules
+- **Add entries** (the **+** button)
+  - Fuel pump display: odometer, TOTAL / GALLONS / PRICE (any two give the third), Full tank / Partial, live tank MPG
+  - Service chips, odometer, cost, note; tells you which reminder it will reset
+  - Date pill, validation and odometer-order warnings
 
 - **Timeline**
-  - Fuel/service separation
-  - Search and date filters behind an advanced filter control
-  - Sort by date, odometer, cost high, and cost low
+  - Entries grouped by month; type chips and search
+  - Tap a row for a receipt sheet with edit and delete
 
-- **Garage**
-  - Vehicle profile wall with car profile image
-  - Vehicle profile fields for year, make, model, fuel type, plate, VIN, starting odometer, and notes
-  - NHTSA vPIC-powered year/make/model dropdown support
-  - Masked license plate and VIN display
-  - VIN copy-to-clipboard
-  - Three-dot action menu for edit, archive/restore, and delete
+- **Garage** (Garage and Settings in one screen)
+  - Swipeable car cards; the selected car is the active car everywhere
+  - Info button opens a sheet with details, edit and delete; the Add card opens the new-car form
+  - Tabs: Preferences (theme, install, push), Data (CSV; JSON backup/restore for the primary user only) and Service (reminders with progress rings)
+  - NHTSA vPIC year/make/model dropdowns, masked plate and VIN, VIN copy
 
-- **Reminders and alerts**
-  - Default reminders for tire rotation, oil change, air filter replacement, and inspection
-  - Reminders are disabled by default for first-time setup
-  - Reminder calculations use matching service entries
-  - Alert popup for actionable items
-  - Test Air Filter alert for UAT validation
+- **Alerts** (bell on Home and Timeline)
+  - Bottom sheet with Needs attention and For your info, each with an action button
+  - Reminders use matching service entries; default reminders are seeded per car, disabled
 
-- **Data management**
-  - JSON backup/export
-  - Restore preview with vehicles, logs, reminders, and archived vehicle counts
-  - CSV export
-  - Schema-aware import normalization
+- **Look and feel**
+  - Dark-first glass design, electric blue accent, light mode, theme Auto/Dark/Light
+  - Floating bottom bar (Home, Timeline, Garage) that shrinks while you scroll down
+  - Filled icon and illustration library under `assets/`
 
-- **PWA support**
-  - App manifest
-  - Service worker cache
-  - Offline asset caching
-  - Firebase Messaging service-worker scaffold for production push notification readiness
+- **PWA**
+  - Manifest, service worker cache, offline assets
+  - Firebase Messaging scaffold (push needs a backend scheduler, see Firebase Notes)
 
 ## Project Structure
 
@@ -102,30 +91,19 @@ Push notifications require:
 
 The app currently supports device registration for push notifications. In-app alerts work without backend scheduling.
 
-## UAT Deployment Checklist
+## Release Checklist (3.0.0)
 
-Copy these files to the UAT branch/repo:
+Deploys are Vercel builds of the repo root. Before merging `dev-3.0.0` to `main`:
 
-- `index.html`
-- `sw.js`
-- `firebase-messaging-sw.js`
-- `assets/`
-- `manifest.json`
-- `icon-192.png`
-- `icon-512.png`
-
-After deployment:
-
-1. Open UAT in a fresh browser session.
-2. Sign in.
-3. Add a vehicle profile.
-4. Confirm the Garage card shows the vehicle icon.
-5. Edit and save a vehicle profile.
-6. Add fuel and service entries.
-7. Confirm reminder and alert updates.
-8. Test the Air Filter alert by logging the suggested service entry.
-9. Export and restore a backup.
-10. Confirm the service worker cache version is `fuel-tracker-v3.0.0-beta.8`.
+1. Production Firebase rules migrated (restore the primary uid in `isPrimary()`), `fuelTrackerPrimaryUid` set, and `fuelTrackerProConfig` is strict JSON.
+2. Open the Preview (Dev Firebase project) in a fresh browser session and sign in with Google and with email.
+3. First run: welcome screen, then "Add your first car" opens the new-car sheet.
+4. Add a car, fuel and service entries from the **+** menu; check MPG, Spend and Price charts on Home.
+5. Timeline: search, type chips, receipt sheet edit and delete.
+6. Garage: swipe between cars, info sheet edit/delete, reminder editor and Log service, theme switch.
+7. Alerts: overdue and due-soon reminders show actions; all-clear state when nothing is due.
+8. As the primary user: JSON backup and restore. As a capped user: backup hidden, 1 car and 10 entries enforced.
+9. Install as a PWA; confirm the service worker cache version is `fuel-tracker-v3.0.0` and assets load offline.
 
 ## Data Privacy Notes
 
@@ -133,16 +111,6 @@ After deployment:
 - VIN can be copied from the Garage card.
 - Backup files may contain sensitive vehicle details. Treat exported JSON files as private data.
 
-## Release Branch
+## Branches
 
-Recommended UAT branch:
-
-```text
-dev-2.9.4
-```
-
-Recommended commit message:
-
-```text
-Prepare Fuel Tracker v2.9.4 for UAT
-```
+Active development branch: `dev-3.0.0` (merged to `main` after the checklist above).

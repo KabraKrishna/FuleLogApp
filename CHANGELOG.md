@@ -3,6 +3,12 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0
+The redesign is complete. The app now has a dark-first glass look with an electric blue accent, a floating bottom bar with a detached + button, and the filled icon and illustration library on every screen.
+- Screens shipped one at a time as 3.0.0-beta.1 to 3.0.0-beta.8: Foundation, Login, Home, Timeline, Add entry, Garage (with Settings merged in), Nav bar and Alerts. See the beta entries below for detail.
+- This release only bumps the version and finishes the housekeeping: README features and release checklist rewritten for 3.0.0, and the service worker asset list now includes the add and delete icons.
+- No data, schema or rules changes in the whole 3.0.0 line.
+
 ## 3.0.0-beta.8 (Alerts)
 - Alerts is now a glass bottom sheet with the car's name, a close button and two groups: **Needs attention** (overdue or due-soon services, no fuel logged for 14+ days, spending running high) and **For your info** (for example an open partial fill).
 - Each alert has a library icon in a coloured tile, a plain-language line ("100 mi left, due at 48,500 mi") and a button that does something: **Log service** opens the add sheet on that service, **Add fuel** opens the fuel form, **See spending** goes to Home, **Add a car** opens the new-car sheet.

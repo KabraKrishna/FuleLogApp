@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuel-tracker-v3.0.0-beta.8';
+const CACHE_NAME = 'fuel-tracker-v3.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,8 @@ const OPTIONAL_ASSETS = [
   'assets/icons/trend-up.svg',
   'assets/icons/partial.svg',
   'assets/icons/home.svg',
+  'assets/icons/add.svg',
+  'assets/icons/delete.svg',
   'assets/icons/timeline.svg',
   'assets/icons/backup.svg',
   'assets/icons/export.svg',
