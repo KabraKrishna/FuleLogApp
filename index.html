@@ -166,6 +166,7 @@
         /* Add entry sheet: pump display */
         .fld { width: 100%; min-width: 0; background: var(--track); border: 1px solid var(--glass-border); color: var(--text); border-radius: 12px; padding: 0.65rem 0.75rem; font-size: 14px; outline: none; }
         .fld:focus { border-color: var(--accent); }
+        .gsel { outline: 2px solid var(--accent); outline-offset: -2px; }
         .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .pump-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 14px; border-radius: 14px; text-align: left; color: #F5F7FB; cursor: text; }
@@ -403,20 +404,17 @@
 
         <!-- GARAGE (profile + cars, wallet style) -->
         <section id="tab-vehicles" data-tab-panel class="hidden space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="lbl">Wallet</p>
-                    <h2 class="text-2xl font-bold leading-tight">Garage</h2>
-                </div>
-                <button type="button" onclick="window.toggleThemeQuick()" class="glass w-11 h-11 rounded-full flex items-center justify-center" aria-label="Switch theme"><img src="assets/icons/theme.svg" alt="" class="w-6 h-6"></button>
+            <div class="flex items-center justify-between gap-3">
+                <div id="garageProfile" class="flex items-center gap-3 min-w-0"></div>
+                <button id="logoutBtn" type="button" onclick="window.appService.logout()" class="glass w-11 h-11 shrink-0 rounded-full flex items-center justify-center" aria-label="Sign out" title="Sign out"><img src="assets/icons/sign-out.svg" alt="" class="w-6 h-6"></button>
             </div>
-            <div id="garageCarousel" class="relative flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4" style="scroll-padding-inline:16px"></div>
+            <div id="garageCarousel" class="relative flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 py-1.5" style="scroll-padding-inline:16px"></div>
             <div id="garageDots" class="flex justify-center gap-1.5"></div>
-            <div id="garageTabs" class="glass rounded-full p-1 flex gap-1"></div>
+            <div id="garageTabs" class="glass rounded-full p-1 flex gap-1 overflow-x-auto no-scrollbar"></div>
 
             <div id="newVehicleForm"></div>
 
-            <!-- Profile: Preferences -->
+            <!-- Preferences -->
             <div data-gpanel="prefs" class="hidden space-y-3">
                 <div id="installAppContainer" class="hidden">
                     <button onclick="window.installPWA()" class="glass w-full rounded-2xl p-3.5 text-sm font-semibold flex items-center justify-center gap-2"><img src="assets/icons/install.svg" alt="" class="w-6 h-6"> Install app to Home Screen</button>
@@ -442,9 +440,10 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.0-beta.6 &bull; 2026</p>
             </div>
 
-            <!-- Profile: Data -->
+            <!-- Data -->
             <div data-gpanel="data" class="hidden space-y-3">
                 <div id="backupRestoreActions" class="hidden grid grid-cols-2 gap-3">
                     <button onclick="window.exportData()" class="glass rounded-2xl p-4 text-sm font-semibold flex flex-col items-center gap-2"><img src="assets/icons/backup.svg" alt="" class="w-9 h-9">JSON backup</button>
@@ -455,16 +454,6 @@
                     <span class="flex-1 min-w-0"><span class="block text-[15px] font-semibold">Export to Excel / CSV</span><span class="block text-xs text-muted">Every fuel and service entry, all cars.</span></span>
                 </button>
                 <input type="file" id="fileInput" class="hidden" onchange="window.importData(this)" accept=".json">
-            </div>
-
-            <!-- Profile: Account -->
-            <div data-gpanel="account" class="hidden space-y-3">
-                <div class="glass rounded-2xl p-4 flex items-center gap-3">
-                    <img src="assets/icons/profile.svg" alt="" class="w-9 h-9 shrink-0">
-                    <p id="userStatus" class="text-sm font-semibold min-w-0 break-words"></p>
-                </div>
-                <button id="logoutBtn" onclick="window.appService.logout()" class="glass w-full rounded-2xl p-4 text-sm font-semibold flex items-center justify-center gap-2" style="color:#FF6B6B"><img src="assets/icons/sign-out.svg" alt="" class="w-6 h-6"> Sign out</button>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.0-beta.6 &bull; 2026</p>
             </div>
 
             <!-- Car: Service -->
@@ -493,7 +482,7 @@
                 <span class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm"><svg class="ic text-lg" aria-hidden="true"><use href="#l-add"/></svg></span>
                 <span class="text-[10px]">Add</span>
             </button>
-            <button type="button" data-nav="vehicles" onclick="window.openGarage('car')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
+            <button type="button" data-nav="vehicles" onclick="window.openGarage('car','svc')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
                 <svg class="ic text-lg" aria-hidden="true"><use href="#l-vehicle"/></svg>
                 <span class="text-[10px]">Garage</span>
             </button>
@@ -1342,7 +1331,7 @@
             document.getElementById('backupRestoreActions').classList.toggle('hidden', !canUseBackupRestore());
         }
 
-        function onUserLoggedIn(user) { currentUser = user; updateBackupAvailability(); document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); document.getElementById('userStatus').innerText = `Logged in as ${user.displayName || user.email}`; IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
+        function onUserLoggedIn(user) { currentUser = user; updateBackupAvailability(); document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
         function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); hideVerifyEmailPanel(); currentUser = null; promptedFirstVehicle = false; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
         function checkDefaultVehicle() {
             const activeVehicles = getActiveVehicles();
@@ -1812,7 +1801,7 @@
         window.deleteCurrentEntry = async() => { if(confirm("Delete?")) { await Service.deleteLog(document.getElementById('entryId').value); window.closeAddLog(); } };
         window.startAddVehicle = () => window.openGarage('add');
         window.cancelAddVehicle = () => {
-            const back = getActiveVehicles().some(v => v.id === appState.activeVehicle) ? appState.activeVehicle : 'profile';
+            const back = getActiveVehicles().some(v => v.id === appState.activeVehicle) ? appState.activeVehicle : 'add';
             window.openGarage(back);
         };
         window.addVehicle = async(nameOverride) => {
@@ -1932,7 +1921,7 @@
         window.onVehicleMakeYearChange = async(formId) => {
             await loadVehicleModels(formId);
         };
-        window.switchVehicle = (id) => { if (garageGroup(garageCard) !== 'profile') garageCard = id; appState.activeVehicle=id; localStorage.setItem('lastActiveVehicle', id); window.render(); };
+        window.switchVehicle = (id) => { garageCard = id; appState.activeVehicle=id; localStorage.setItem('lastActiveVehicle', id); window.render(); };
         window.toggleAlerts = () => document.getElementById('alertsModal').classList.toggle('hidden');
         window.toggleReminder = async (id) => {
             const reminder = appState.reminders.find(item => item.id === id);
@@ -2664,18 +2653,14 @@
         }
 
         // --- Garage (profile card + car cards + add card) ---
-        let garageCard = '';   // 'profile' | vehicle id | 'add'
+        let garageCard = '';   // vehicle id | 'add'
         let garageTab = '';
         let garageScrollTo = false;
-        const GARAGE_TABS = {
-            profile: [['prefs', 'Preferences'], ['data', 'Data'], ['account', 'Account']],
-            car: [['svc', 'Service'], ['det', 'Details']]
-        };
-        const FLD = 'fld';
-        function garageGroup(card) { return card === 'profile' ? 'profile' : card === 'add' ? 'add' : 'car'; }
+        const GARAGE_TABS = [['prefs', 'Preferences'], ['data', 'Data'], ['svc', 'Service'], ['det', 'Details']];
+        function garageGroup(card) { return card === 'add' ? 'add' : 'car'; }
         function garageAtLimit() { return !isUnlimitedUser() && appState.vehicles.length >= SLOT_LIMITS.vehicles.count; }
         function highlightNav() {
-            const key = currentTab === 'vehicles' && garageCard === 'profile' ? 'settings' : currentTab;
+            const key = currentTab === 'vehicles' && (garageTab === 'prefs' || garageTab === 'data') ? 'settings' : currentTab;
             document.querySelectorAll('[data-nav]').forEach(button => {
                 const isActive = button.dataset.nav === key;
                 button.classList.toggle('text-blue-700', isActive);
@@ -2686,26 +2671,18 @@
         }
         window.toggleThemeQuick = () => window.setThemePreference(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
 
-        function renderProfileCard() {
+        function renderGarageProfile() {
             const u = currentUser || {};
             const name = u.displayName || (u.email ? u.email.split('@')[0] : 'Driver');
-            const initials = name.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'D';
-            const provider = IS_DEV_MODE ? 'Local data on this device' : (u.providerData && u.providerData[0] && u.providerData[0].providerId === 'google.com' ? 'Signed in with Google' : 'Signed in with email');
-            const created = u.metadata && u.metadata.creationTime ? new Date(u.metadata.creationTime) : null;
-            const since = created && !isNaN(created) ? `${String(created.getMonth() + 1).padStart(2, '0')}/${String(created.getFullYear()).slice(-2)}` : '';
-            const selected = garageCard === 'profile';
-            return `<button type="button" data-gcard="profile" onclick="window.selectGarageCard('profile')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 text-left text-white flex flex-col justify-between relative overflow-hidden ${selected ? 'ring-2 ring-[var(--accent)]' : ''}" style="background:linear-gradient(145deg,#1E3A7A 0%,#0F1D45 55%,#0A1230 100%);border:1px solid rgba(255,255,255,0.14)">
-                <div class="flex items-start justify-between"><div><p class="text-[11px] font-semibold tracking-[0.1em] uppercase" style="color:#9DB4DD">Driver</p><p class="text-sm font-semibold">Fuel Tracker</p></div><img src="assets/icons/gas-pump.svg" alt="" class="w-9 h-9 opacity-90"></div>
-                <div class="flex items-center gap-3"><span class="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold accent-fill shrink-0">${escapeHTML(initials)}</span><div class="min-w-0"><p class="text-lg font-bold leading-tight truncate">${escapeHTML(name)}</p><p class="text-xs truncate" style="color:#9DB4DD">${escapeHTML(u.email || '')}</p></div></div>
-                <div class="flex items-end justify-between"><p class="text-xs" style="color:#9DB4DD">${escapeHTML(provider)}</p>${since ? `<div class="text-right"><p class="text-[9px] tracking-[0.1em]" style="color:#7C93C2">SINCE</p><p class="num text-sm font-semibold">${since}</p></div>` : ''}</div>
-            </button>`;
+            const initials = name.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'D';
+            document.getElementById('garageProfile').innerHTML = `<span class="w-11 h-11 rounded-full flex items-center justify-center text-base font-bold accent-fill shrink-0">${escapeHTML(initials)}</span><div class="min-w-0"><p class="text-lg font-bold leading-tight truncate">${escapeHTML(name)}</p><p class="text-xs text-muted truncate">${escapeHTML(u.email || (IS_DEV_MODE ? 'Local data on this device' : ''))}</p></div>`;
         }
 
         function renderCarCard(v) {
             const selected = garageCard === v.id;
             const isActive = v.id === appState.activeVehicle;
             const sub = [v.make, v.year].filter(Boolean).join(' \u00b7 ') || 'Details not set';
-            return `<div data-gcard="${escapeHTML(v.id)}" role="button" tabindex="0" onclick="window.selectGarageCard('${escapeEventArg(v.id)}')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 text-white flex flex-col justify-between relative overflow-hidden cursor-pointer ${selected ? 'ring-2 ring-[var(--accent)]' : ''}" style="background:linear-gradient(150deg,#1B3C86 0%,#0E1D48 60%,#091128 100%);border:1px solid rgba(255,255,255,0.14)">
+            return `<div data-gcard="${escapeHTML(v.id)}" role="button" tabindex="0" onclick="window.selectGarageCard('${escapeEventArg(v.id)}')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 text-white flex flex-col justify-between relative overflow-hidden cursor-pointer ${selected ? 'gsel' : ''}" style="background:linear-gradient(150deg,#1B3C86 0%,#0E1D48 60%,#091128 100%);border:1px solid rgba(255,255,255,0.14)">
                 <div class="flex items-start justify-between relative z-10">
                     ${isActive ? '<span class="text-[10px] font-bold tracking-[0.1em] px-2.5 py-1 rounded-full accent-fill">ACTIVE</span>' : '<span></span>'}
                     <button type="button" onclick="event.stopPropagation(); window.startEditVehicle('${escapeEventArg(v.id)}')" class="w-9 h-9 rounded-full flex items-center justify-center" style="background:rgba(255,255,255,0.14)" aria-label="Edit ${escapeHTML(v.name)}"><img src="assets/icons/edit.svg" alt="" class="w-5 h-5"></button>
@@ -2723,9 +2700,9 @@
             const limited = garageAtLimit();
             const used = appState.vehicles.length;
             const note = isUnlimitedUser() ? 'Add a car to start tracking' : `${used} of ${SLOT_LIMITS.vehicles.count} used`;
-            return `<button type="button" data-gcard="add" onclick="window.selectGarageCard('add')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 flex flex-col items-center justify-center gap-2 text-center ${selected ? 'ring-2 ring-[var(--accent)]' : ''}" style="border:1.5px dashed var(--glass-border);background:var(--track)">
-                <img src="assets/icons/add.svg" alt="" class="w-12 h-12">
-                <p class="text-[15px] font-semibold">${limited ? 'Car limit reached' : 'Add a car'}</p>
+            return `<button type="button" data-gcard="add" onclick="window.selectGarageCard('add')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 flex flex-col items-center justify-center gap-2 text-center ${selected ? 'gsel' : ''}" style="border:1.5px dashed var(--glass-border);background:var(--track)">
+                ${used === 0 ? '<img src="assets/illustrations/empty-garage.svg" alt="" class="w-28 h-20 object-cover rounded-xl">' : '<img src="assets/icons/add.svg" alt="" class="w-12 h-12">'}
+                <p class="text-[15px] font-semibold">${limited ? 'Car limit reached' : (used === 0 ? 'Add your first car' : 'Add a car')}</p>
                 <p class="text-xs text-muted">${note}</p>
             </button>`;
         }
@@ -2758,13 +2735,14 @@
             const root = document.getElementById('garageCarousel');
             if (!root) return;
             const vehicles = getActiveVehicles();
-            const keys = ['profile', ...vehicles.map(v => v.id), 'add'];
-            if (!keys.includes(garageCard)) garageCard = keys.includes(appState.activeVehicle) ? appState.activeVehicle : (vehicles[0] ? vehicles[0].id : 'profile');
+            const keys = [...vehicles.map(v => v.id), 'add'];
+            if (!keys.includes(garageCard)) garageCard = keys.includes(appState.activeVehicle) ? appState.activeVehicle : (vehicles[0] ? vehicles[0].id : 'add');
             addingVehicle = garageCard === 'add';
             if (editingVehicleId && editingVehicleId !== garageCard) editingVehicleId = '';
             const group = garageGroup(garageCard);
             const prevLeft = root.scrollLeft;
-            root.innerHTML = renderProfileCard() + vehicles.map(renderCarCard).join('') + renderAddCard();
+            renderGarageProfile();
+            root.innerHTML = vehicles.map(renderCarCard).join('') + renderAddCard();
             root.scrollLeft = prevLeft;
             if (garageScrollTo && currentTab === 'vehicles') {
                 const el = root.querySelector(`[data-gcard="${CSS.escape(garageCard)}"]`);
@@ -2772,16 +2750,15 @@
                 garageScrollTo = false;
             }
             document.getElementById('garageDots').innerHTML = keys.map(k => `<span class="h-1.5 rounded-full transition-all" style="width:${k === garageCard ? 18 : 6}px;background:${k === garageCard ? 'var(--accent)' : 'var(--track)'}"></span>`).join('');
-            const tabs = GARAGE_TABS[group] || [];
-            if (!tabs.some(t => t[0] === garageTab)) garageTab = tabs[0] ? tabs[0][0] : '';
-            const tabBar = document.getElementById('garageTabs');
-            tabBar.classList.toggle('hidden', !tabs.length);
-            tabBar.innerHTML = tabs.map(([key, label]) => `<button type="button" onclick="window.setGarageTab('${key}')" class="flex-1 h-9 rounded-full text-xs font-semibold ${key === garageTab ? 'accent-fill' : 'text-muted'}">${label}</button>`).join('');
-            document.querySelectorAll('[data-gpanel]').forEach(p => p.classList.toggle('hidden', group === 'add' || p.dataset.gpanel !== garageTab));
+            if (!garageTab) garageTab = vehicles.length ? 'svc' : 'prefs';
+            document.getElementById('garageTabs').innerHTML = GARAGE_TABS.map(([key, label]) => `<button type="button" onclick="window.setGarageTab('${key}')" class="flex-1 shrink-0 whitespace-nowrap px-4 h-9 rounded-full text-xs font-semibold ${key === garageTab ? 'accent-fill' : 'text-muted'}">${label}</button>`).join('');
+            const carTab = garageTab === 'svc' || garageTab === 'det';
+            document.querySelectorAll('[data-gpanel]').forEach(p => p.classList.toggle('hidden', p.dataset.gpanel !== garageTab || (carTab && group !== 'car')));
             const vehicle = vehicles.find(v => v.id === garageCard);
             document.getElementById('garageDetails').innerHTML = group === 'car' ? renderGarageDetails(vehicle) : '';
+            const showForm = group === 'add' && (garageTab === 'svc' || garageTab === 'det');
             const form = document.getElementById('newVehicleForm');
-            if (group === 'add') {
+            if (showForm) {
                 form.innerHTML = garageAtLimit()
                     ? `<div class="glass rounded-2xl p-4 text-sm text-muted">${escapeHTML(getLimitMessage('vehicles'))}</div>`
                     : renderVehicleProfileForm({ id: 'new', name: '', year: '', make: '', model: '', fuelType: 'Gasoline' }, 'new', true);
@@ -2798,17 +2775,19 @@
             }
             if (editingVehicleId !== key) editingVehicleId = '';
             garageCard = key;
+            if (key === 'add' && garageTab !== 'svc' && garageTab !== 'det') garageTab = 'det';
             garageScrollTo = !fromScroll;
             if (key === 'add' && !garageAtLimit()) await loadVehicleMakes();
             if (garageGroup(key) === 'car' && key !== appState.activeVehicle) window.switchVehicle(key);
             else renderGarage();
         };
         window.openGarage = async (card, tab) => {
-            if (card === 'car') card = getActiveVehicles().some(v => v.id === appState.activeVehicle) ? appState.activeVehicle : 'profile';
+            if (card === 'car' || card === 'profile') card = getActiveVehicles().some(v => v.id === appState.activeVehicle) ? appState.activeVehicle : (getActiveVehicles()[0] ? getActiveVehicles()[0].id : 'add');
             if (card === 'add' && !garageAtLimit()) await loadVehicleMakes();
             if (editingVehicleId !== card) editingVehicleId = '';
             garageCard = card;
             if (tab) garageTab = tab;
+            if (card === 'add' && !tab && garageTab !== 'svc' && garageTab !== 'det') garageTab = 'det';
             garageScrollTo = true;
             if (garageGroup(card) === 'car' && card !== appState.activeVehicle) {
                 appState.activeVehicle = card;
