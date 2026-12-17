@@ -281,7 +281,7 @@
     </div>
 
     <!-- Top Nav -->
-    <nav class="glass sticky top-0 z-40 px-4 pt-4 pb-3 transition-colors duration-200" style="border-radius:0 0 26px 26px;border-top:0">
+    <nav id="topBar" class="glass sticky top-0 z-40 px-4 pt-4 pb-3 transition-colors duration-200" style="border-radius:0 0 26px 26px;border-top:0">
         <div class="max-w-5xl mx-auto flex flex-col gap-3">
             <div class="flex justify-between items-center gap-3">
                 <h1 class="flex items-center gap-2.5 min-w-0">
@@ -1571,6 +1571,8 @@
                 panel.classList.toggle('hidden', panel.id !== `tab-${t}`);
             });
             highlightNav();
+            document.getElementById('topBar').classList.toggle('hidden', t === 'vehicles');
+            document.querySelector('main').style.paddingTop = t === 'vehicles' ? 'max(1.5rem, env(safe-area-inset-top))' : '';
             if (t === 'dashboard') setTimeout(() => renderMainChart(getCalculatedHistory(appState.logs.filter(l => l.vehicleId === appState.activeVehicle))), 0);
         };
 
