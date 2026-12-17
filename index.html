@@ -2682,16 +2682,19 @@
             document.getElementById('garageProfile').innerHTML = `<span class="w-11 h-11 rounded-full flex items-center justify-center text-base font-bold accent-fill shrink-0">${escapeHTML(initials)}</span><div class="min-w-0"><p class="text-lg font-bold leading-tight truncate">${escapeHTML(name)}</p><p class="text-xs text-muted truncate">${escapeHTML(u.email || (IS_DEV_MODE ? 'Local data on this device' : ''))}</p></div>`;
         }
 
-        function renderCarCard(v) {
+        function renderCarCard(v, index = 0) {
+            const hue = [0, 38, -42, 80][index % 4];
             const selected = garageCard === v.id;
             const isActive = v.id === appState.activeVehicle;
             const sub = [v.make, v.year].filter(Boolean).join(' \u00b7 ') || 'Details not set';
-            return `<div data-gcard="${escapeHTML(v.id)}" role="button" tabindex="0" onclick="window.selectGarageCard('${escapeEventArg(v.id)}')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 text-white flex flex-col justify-between relative overflow-hidden cursor-pointer ${selected ? 'gsel' : ''}" style="background:linear-gradient(150deg,#1B3C86 0%,#0E1D48 60%,#091128 100%);border:1px solid rgba(255,255,255,0.14)">
+            return `<div data-gcard="${escapeHTML(v.id)}" role="button" tabindex="0" onclick="window.selectGarageCard('${escapeEventArg(v.id)}')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 text-white flex flex-col justify-between relative overflow-hidden cursor-pointer ${selected ? 'gsel' : ''}" style="background:#091128;border:1px solid rgba(255,255,255,0.14)">
+                <img src="assets/illustrations/car-card-bg.svg" alt="" class="absolute inset-0 w-full h-full object-cover pointer-events-none" style="filter:hue-rotate(${hue}deg)">
+                <div class="absolute inset-x-0 bottom-0 h-24 pointer-events-none" style="background:linear-gradient(180deg,transparent,rgba(5,10,28,0.85))"></div>
                 <div class="flex items-start justify-between relative z-10">
                     ${isActive ? '<span class="text-[10px] font-bold tracking-[0.1em] px-2.5 py-1 rounded-full accent-fill">ACTIVE</span>' : '<span></span>'}
                     <button type="button" onclick="event.stopPropagation(); window.openCarSheet('${escapeEventArg(v.id)}')" class="w-9 h-9 rounded-full flex items-center justify-center" style="background:rgba(255,255,255,0.14)" aria-label="Details for ${escapeHTML(v.name)}"><svg class="ic text-xl" aria-hidden="true"><use href="#l-info"/></svg></button>
                 </div>
-                <img src="assets/illustrations/car-card.svg" alt="" class="absolute left-1/2 -translate-x-1/2 top-7 w-[78%] pointer-events-none">
+                <img src="assets/illustrations/car-card.svg" alt="" class="absolute left-1/2 -translate-x-1/2 top-[34px] w-[72%] pointer-events-none" style="filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45))">
                 <div class="relative z-10 flex items-end justify-between gap-2">
                     <div class="min-w-0"><p class="text-lg font-bold leading-tight truncate">${escapeHTML(v.name)}</p><p class="text-xs truncate" style="color:#9DB4DD">${escapeHTML(sub)}</p></div>
                     ${v.licensePlate ? `<span class="num text-xs font-semibold px-2.5 py-1 rounded-lg shrink-0" style="background:rgba(255,255,255,0.14)">${escapeHTML(v.licensePlate)}</span>` : ''}
@@ -2744,7 +2747,7 @@
             const group = garageGroup(garageCard);
             const prevLeft = root.scrollLeft;
             renderGarageProfile();
-            root.innerHTML = vehicles.map(renderCarCard).join('') + renderAddCard();
+            root.innerHTML = vehicles.map((v, i) => renderCarCard(v, i)).join('') + renderAddCard();
             root.scrollLeft = prevLeft;
             if (garageScrollTo && currentTab === 'vehicles') {
                 const el = root.querySelector(`[data-gcard="${CSS.escape(garageCard)}"]`);
