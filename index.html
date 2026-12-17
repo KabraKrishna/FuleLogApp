@@ -203,8 +203,9 @@
                 </div>
                 <div class="absolute left-6 right-6 top-7 flex items-center gap-2.5">
                     <button id="loginBack" type="button" onclick="window.setLoginView('welcome')" aria-label="Back" class="hidden w-9 h-9 -ml-2 rounded-full items-center justify-center text-gray-300 hover:text-white"><svg class="ic text-xl" aria-hidden="true"><use href="#l-chevron-left"/></svg></button>
-                    <span class="text-[17px] font-bold tracking-tight">Fuel Tracker</span>
-                    <span id="appModeLabel" class="hidden ml-auto text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full" style="background:rgba(255,193,94,0.16);color:#FFC15E">Dev mode</span>
+                    <img src="assets/icons/gas-pump.svg" alt="" width="34" height="34" class="w-[34px] h-[34px]">
+                    <span id="loginBrand" class="text-[17px] font-bold tracking-tight">Fuel Tracker</span>
+                    <span id="appModeLabel" class="hidden ml-auto text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full" style="background:rgba(255,193,94,0.16);color:#FFC15E">Local data</span>
                 </div>
                 <div class="absolute left-6 right-6 bottom-12">
                     <h1 id="loginTitle" class="text-[34px] leading-[1.05] font-bold tracking-[-0.03em]">Every mile,<br>accounted for.</h1>
@@ -1192,6 +1193,8 @@
         };
         window.toggleLoginMode = function() { window.setLoginView(loginView === 'signin' ? 'create' : 'signin'); };
         window.submitAuthForm = function() { return loginView === 'create' ? window.emailSignUp() : window.emailSignIn(); };
+        // Title shows the environment: PRO only on the production deploy with real Firebase; everything else is DEV.
+        document.getElementById('loginBrand').textContent = `Fuel Tracker ${window.APP_ENV === 'production' && !IS_DEV_MODE ? 'PRO' : 'DEV'}`;
         window.setLoginView('welcome');
 
         // --- SERVICES ---

@@ -4,6 +4,7 @@ const CORE_ASSETS = [
   './index.html',
   './firebase-messaging-sw.js',
   './assets/icons/vehicle.svg',
+  './assets/icons/gas-pump.svg',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

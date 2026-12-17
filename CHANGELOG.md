@@ -8,8 +8,8 @@ Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer 
 - Email opens a separate sign-in screen ("Welcome back"). A link switches the same form to **Create account** ("Start tracking"), where the password field asks for at least 6 characters. Password show/hide button, **Forgot?** link, and Google repeated under the form. A back arrow returns to the welcome screen.
 - "Check your inbox" screen for unverified email users keeps its three actions (I've verified, Resend, Sign out); sign-out returns to the welcome screen.
 - Errors and confirmations show in one amber message box at the bottom of the sheet.
-- Dev mode shows a "Dev mode" tag and a single **Enter dev mode** button (no email form), as before.
-- No logo tile on the login screens: just the "Fuel Tracker" name.
+- Dev mode shows a ""Local data" tag and a single **Enter dev mode** button (no email form), as before.
+- Login header: the filled gas pump from the icon library and the title "Fuel Tracker PRO" (production deploy) or "Fuel Tracker DEV" (preview, local, and `?mode=dev`). The build script now also writes `self.APP_ENV` into `firebase-config.js` for this.
 - Removed the "Authorized Access Only" line, which stopped being true when sign-in opened to any Google user.
 - No change to sign-in logic, error messages or verification handling. New glyphs: eye, eye off, mail, back arrow.
 - Not yet redesigned: the "forgot password" flow still sends the reset link from whatever is in the email field and reports the result in the message box (the mockup has separate reset screens).
