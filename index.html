@@ -164,6 +164,8 @@
         .date-tile-day { font-size: 18px; font-weight: 600; line-height: 1; text-box: trim-both cap alphabetic; }
         #timelineSearch::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
         /* Add entry sheet: pump display */
+        .fld { width: 100%; min-width: 0; background: var(--track); border: 1px solid var(--glass-border); color: var(--text); border-radius: 12px; padding: 0.65rem 0.75rem; font-size: 14px; outline: none; }
+        .fld:focus { border-color: var(--accent); }
         .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .pump-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 14px; border-radius: 14px; text-align: left; color: #F5F7FB; cursor: text; }
@@ -399,74 +401,80 @@
             <div id="receiptBody" class="glass-sheet w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-[30px] px-5 pt-2.5 pb-7 flex flex-col gap-3.5"></div>
         </div>
 
-        <!-- VEHICLES -->
-        <section id="tab-vehicles" data-tab-panel class="hidden space-y-5">
-            <div>
-                <p class="text-xs font-bold uppercase text-gray-400 dark:text-gray-500">Vehicles</p>
-                <h2 class="text-2xl font-black text-gray-900 dark:text-white leading-tight">Garage</h2>
-            </div>
-            <div class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm space-y-4">
-                <button type="button" onclick="window.startAddVehicle()" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2"><svg class="ic" aria-hidden="true"><use href="#l-add"/></svg> Add Vehicle</button>
-                <div id="newVehicleForm"></div>
-                <div id="vehicleList" class="grid gap-4 sm:grid-cols-2"></div>
-            </div>
-        </section>
-
-        <!-- SETTINGS -->
-        <section id="tab-settings" data-tab-panel class="hidden space-y-5">
-            <div>
-                <p class="text-xs font-bold uppercase text-gray-400 dark:text-gray-500">Settings</p>
-                <h2 class="text-2xl font-black text-gray-900 dark:text-white leading-tight">Preferences</h2>
-            </div>
-            <div class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm space-y-5">
-                <div id="installAppContainer" class="hidden">
-                     <button onclick="window.installPWA()" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2">
-                        <svg class="ic" aria-hidden="true"><use href="#l-export"/></svg> Install App to Home Screen
-                    </button>
+        <!-- GARAGE (profile + cars, wallet style) -->
+        <section id="tab-vehicles" data-tab-panel class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="lbl">Wallet</p>
+                    <h2 class="text-2xl font-bold leading-tight">Garage</h2>
                 </div>
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-sm font-bold text-gray-800 dark:text-white">Theme</p>
-                        <p class="text-xs text-gray-400">Auto follows your phone's setting.</p>
+                <button type="button" onclick="window.toggleThemeQuick()" class="glass w-11 h-11 rounded-full flex items-center justify-center" aria-label="Switch theme"><img src="assets/icons/theme.svg" alt="" class="w-6 h-6"></button>
+            </div>
+            <div id="garageCarousel" class="relative flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4" style="scroll-padding-inline:16px"></div>
+            <div id="garageDots" class="flex justify-center gap-1.5"></div>
+            <div id="garageTabs" class="glass rounded-full p-1 flex gap-1"></div>
+
+            <div id="newVehicleForm"></div>
+
+            <!-- Profile: Preferences -->
+            <div data-gpanel="prefs" class="hidden space-y-3">
+                <div id="installAppContainer" class="hidden">
+                    <button onclick="window.installPWA()" class="glass w-full rounded-2xl p-3.5 text-sm font-semibold flex items-center justify-center gap-2"><img src="assets/icons/install.svg" alt="" class="w-6 h-6"> Install app to Home Screen</button>
+                </div>
+                <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[15px] font-semibold">Theme</p>
+                        <p class="text-xs text-muted">Auto follows your phone.</p>
                     </div>
-                    <div role="radiogroup" aria-label="Theme" class="flex items-center gap-1 p-1 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                    <div role="radiogroup" aria-label="Theme" class="flex items-center gap-1 p-1 rounded-full" style="background:var(--track)">
                         <button type="button" role="radio" data-theme-option="auto" onclick="window.setThemePreference('auto')" class="h-8 px-3 rounded-full text-xs font-bold">Auto</button>
                         <button type="button" role="radio" data-theme-option="dark" onclick="window.setThemePreference('dark')" class="h-8 px-3 rounded-full text-xs font-bold">Dark</button>
                         <button type="button" role="radio" data-theme-option="light" onclick="window.setThemePreference('light')" class="h-8 px-3 rounded-full text-xs font-bold">Light</button>
                     </div>
                 </div>
-                <div class="bg-blue-50 dark:bg-gray-800 p-4 rounded-lg text-center border border-blue-100 dark:border-gray-700">
-                    <p id="userStatus" class="text-xs text-gray-500 dark:text-gray-400 mb-2 font-bold"></p>
-                    <button id="logoutBtn" onclick="window.appService.logout()" class="w-full bg-white dark:bg-gray-700 text-red-500 font-bold py-2 px-4 rounded shadow border dark:border-gray-600 hover:bg-red-50 dark:hover:bg-gray-600">Sign Out</button>
-                </div>
-                <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
-                    <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">Data Actions</h4>
-                    <!-- JSON backup/restore: primary user only (see updateBackupAvailability). CSV export stays for everyone. -->
-                    <div id="backupRestoreActions" class="hidden grid grid-cols-2 gap-3">
-                        <button onclick="window.exportData()" class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-3 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-300"><svg class="ic mr-1" aria-hidden="true"><use href="#l-export"/></svg> JSON Backup</button>
-                        <label for="fileInput" class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-3 rounded-lg text-sm font-bold text-center cursor-pointer text-gray-700 dark:text-gray-300"><svg class="ic mr-1" aria-hidden="true"><use href="#l-upload"/></svg> JSON Restore</label>
-                    </div>
-                    <button onclick="window.exportCSV()" class="w-full bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800 p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2"><svg class="ic" aria-hidden="true"><use href="#l-export"/></svg> Export to Excel / CSV</button>
-                    <input type="file" id="fileInput" class="hidden" onchange="window.importData(this)" accept=".json">
-                </div>
-                <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
-                    <div class="flex items-center justify-between gap-3">
-                        <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">Default Reminders</h4>
-                    </div>
-                    <div id="reminderList" class="space-y-2"></div>
-                </div>
-                <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
-                    <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">Notifications</h4>
-                    <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-sm font-bold text-gray-800 dark:text-white">Push Notifications</p>
-                            <p id="pushStatus" class="text-xs text-gray-400 mt-1">Available in production with Firebase Messaging.</p>
+                <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="assets/icons/alert.svg" alt="" class="w-9 h-9 shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-[15px] font-semibold">Push notifications</p>
+                            <p id="pushStatus" class="text-xs text-muted">Available in production with Firebase Messaging.</p>
                         </div>
-                        <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
+                    <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v3.0.0-beta.5 &bull; 2026</p></div>
             </div>
+
+            <!-- Profile: Data -->
+            <div data-gpanel="data" class="hidden space-y-3">
+                <div id="backupRestoreActions" class="hidden grid grid-cols-2 gap-3">
+                    <button onclick="window.exportData()" class="glass rounded-2xl p-4 text-sm font-semibold flex flex-col items-center gap-2"><img src="assets/icons/backup.svg" alt="" class="w-9 h-9">JSON backup</button>
+                    <label for="fileInput" class="glass rounded-2xl p-4 text-sm font-semibold flex flex-col items-center gap-2 cursor-pointer"><img src="assets/icons/export.svg" alt="" class="w-9 h-9">JSON restore</label>
+                </div>
+                <button onclick="window.exportCSV()" class="glass w-full rounded-2xl p-4 flex items-center gap-3 text-left">
+                    <img src="assets/icons/spend.svg" alt="" class="w-9 h-9 shrink-0">
+                    <span class="flex-1 min-w-0"><span class="block text-[15px] font-semibold">Export to Excel / CSV</span><span class="block text-xs text-muted">Every fuel and service entry, all cars.</span></span>
+                </button>
+                <input type="file" id="fileInput" class="hidden" onchange="window.importData(this)" accept=".json">
+            </div>
+
+            <!-- Profile: Account -->
+            <div data-gpanel="account" class="hidden space-y-3">
+                <div class="glass rounded-2xl p-4 flex items-center gap-3">
+                    <img src="assets/icons/profile.svg" alt="" class="w-9 h-9 shrink-0">
+                    <p id="userStatus" class="text-sm font-semibold min-w-0 break-words"></p>
+                </div>
+                <button id="logoutBtn" onclick="window.appService.logout()" class="glass w-full rounded-2xl p-4 text-sm font-semibold flex items-center justify-center gap-2" style="color:#FF6B6B"><img src="assets/icons/sign-out.svg" alt="" class="w-6 h-6"> Sign out</button>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.0-beta.6 &bull; 2026</p>
+            </div>
+
+            <!-- Car: Service -->
+            <div data-gpanel="svc" class="hidden space-y-2">
+                <div id="reminderList" class="glass rounded-2xl px-4"></div>
+                <p class="text-xs text-muted text-center">Tap a reminder to edit it or log the service.</p>
+            </div>
+
+            <!-- Car: Details -->
+            <div data-gpanel="det" id="garageDetails" class="hidden space-y-3"></div>
         </section>
     </main>
 
@@ -485,11 +493,11 @@
                 <span class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm"><svg class="ic text-lg" aria-hidden="true"><use href="#l-add"/></svg></span>
                 <span class="text-[10px]">Add</span>
             </button>
-            <button type="button" data-nav="vehicles" onclick="window.switchTab('vehicles')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
+            <button type="button" data-nav="vehicles" onclick="window.openGarage('car')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
                 <svg class="ic text-lg" aria-hidden="true"><use href="#l-vehicle"/></svg>
                 <span class="text-[10px]">Garage</span>
             </button>
-            <button type="button" data-nav="settings" onclick="window.switchTab('settings')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
+            <button type="button" data-nav="settings" onclick="window.openGarage('profile','prefs')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
                 <svg class="ic text-lg" aria-hidden="true"><use href="#l-settings"/></svg>
                 <span class="text-[10px]">Settings</span>
             </button>
@@ -655,7 +663,6 @@
         let timelineAdvancedOpen = false;
         let receiptEntryId = '';
         let receiptDeleteArmed = false;
-        let openVehicleMenuId = '';
         let editingVehicleId = '';
         let addingVehicle = false;
         let promptedFirstVehicle = false;
@@ -1354,8 +1361,7 @@
         function promptFirstVehicle() {
             if (promptedFirstVehicle || !currentUser) return;
             promptedFirstVehicle = true;
-            window.switchTab('vehicles');
-            window.startAddVehicle();
+            window.openGarage('add');
         }
 
         function getVehicleLogs(vehicleId = appState.activeVehicle) {
@@ -1559,17 +1565,12 @@
             }
 
             if (t !== 'timeline') window.closeReceipt();
+            if (t === 'settings') { window.openGarage('profile', 'prefs'); return; }
             currentTab = t;
             document.querySelectorAll('[data-tab-panel]').forEach(panel => {
                 panel.classList.toggle('hidden', panel.id !== `tab-${t}`);
             });
-            document.querySelectorAll('[data-nav]').forEach(button => {
-                const isActive = button.dataset.nav === t;
-                button.classList.toggle('text-blue-700', isActive);
-                button.classList.toggle('dark:text-blue-300', isActive);
-                button.classList.toggle('text-gray-400', !isActive);
-                button.classList.toggle('dark:text-gray-500', !isActive);
-            });
+            highlightNav();
             if (t === 'dashboard') setTimeout(() => renderMainChart(getCalculatedHistory(appState.logs.filter(l => l.vehicleId === appState.activeVehicle))), 0);
         };
 
@@ -1807,15 +1808,10 @@
             window.setLogType('fuel');
         };
         window.deleteCurrentEntry = async() => { if(confirm("Delete?")) { await Service.deleteLog(document.getElementById('entryId').value); window.closeAddLog(); } };
-        window.startAddVehicle = async() => {
-            addingVehicle = true;
-            editingVehicleId = '';
-            await loadVehicleMakes();
-            window.render();
-        };
+        window.startAddVehicle = () => window.openGarage('add');
         window.cancelAddVehicle = () => {
-            addingVehicle = false;
-            window.render();
+            const back = getActiveVehicles().some(v => v.id === appState.activeVehicle) ? appState.activeVehicle : 'profile';
+            window.openGarage(back);
         };
         window.addVehicle = async(nameOverride) => {
             if (nameOverride && String(nameOverride).trim()) {
@@ -1835,15 +1831,14 @@
             }
             await window.saveVehicleProfile('new');
         };
-        window.toggleVehicleMenu = (id) => {
-            openVehicleMenuId = openVehicleMenuId === id ? '' : id;
-            window.render();
+        window.startEditVehicle = async(id) => {
+            await loadVehicleMakes();
+            editingVehicleId = id;
+            await window.openGarage(id, 'det');
         };
         window.editVehicleProfile = (id) => {
             editingVehicleId = editingVehicleId === id ? '' : id;
-            openVehicleMenuId = '';
-            if (editingVehicleId) loadVehicleMakes().then(() => window.render());
-            window.render();
+            renderGarage();
         };
         window.deleteVehicle = async(id) => {
             const vehicle = appState.vehicles.find(v => v.id === id);
@@ -1919,7 +1914,8 @@
             }
             editingVehicleId = '';
             addingVehicle = false;
-            if (isNew) window.switchVehicle(savedVehicle.id);
+            if (isNew) { garageCard = savedVehicle.id; garageTab = 'svc'; garageScrollTo = true; window.switchVehicle(savedVehicle.id); }
+            else renderGarage();
         };
         window.copyVin = async(id) => {
             const vehicle = appState.vehicles.find(v => v.id === id);
@@ -1934,7 +1930,7 @@
         window.onVehicleMakeYearChange = async(formId) => {
             await loadVehicleModels(formId);
         };
-        window.switchVehicle = (id) => { appState.activeVehicle=id; localStorage.setItem('lastActiveVehicle', id); window.render(); };
+        window.switchVehicle = (id) => { if (garageGroup(garageCard) !== 'profile') garageCard = id; appState.activeVehicle=id; localStorage.setItem('lastActiveVehicle', id); window.render(); };
         window.toggleAlerts = () => document.getElementById('alertsModal').classList.toggle('hidden');
         window.toggleReminder = async (id) => {
             const reminder = appState.reminders.find(item => item.id === id);
@@ -2283,46 +2279,56 @@
             return styles[level] || styles.scheduled;
         }
 
+        function getReminderProgress(reminder, logs, latestOdometer) {
+            const match = findMatchingServiceLog(logs, reminder);
+            const interval = toFiniteNumber(reminder.intervalValue);
+            if (!match || interval <= 0) return 0;
+            const used = reminder.frequencyType === 'months'
+                ? daysBetweenLocalDates(match.date) / (interval * 30.44)
+                : (latestOdometer - toFiniteNumber(match.odometer)) / interval;
+            return Math.min(1, Math.max(0, used));
+        }
+
         function renderReminderEditor(reminder, editorId) {
             const frequencyType = reminder.frequencyType || 'miles';
             const options = frequencyType === 'months' ? DATE_REMIND_OPTIONS : MILE_REMIND_OPTIONS;
             const beforeValue = options.some(option => String(option.value) === String(reminder.remindBeforeValue)) ? reminder.remindBeforeValue : options[0].value;
             const intervalUnit = frequencyType === 'months' ? 'months' : 'miles';
             const intervalHint = frequencyType === 'months' ? 'Repeats by calendar time from the latest matching service date.' : 'Repeats by odometer from the latest matching service entry.';
-            return `<div class="mt-3 rounded-lg border border-blue-100 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-3 space-y-3">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-sm font-black text-gray-900 dark:text-white">${escapeHTML(reminder.name)}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Calculated from service entries with this exact service type.</p>
-                    </div>
-                    <button type="button" onclick="window.cancelReminderEditor()" class="w-8 h-8 rounded-md text-gray-500 hover:bg-white/70 dark:hover:bg-gray-800" aria-label="Close reminder editor"><svg class="ic" aria-hidden="true"><use href="#l-close"/></svg></button>
+            const on = reminder.enabled !== false;
+            const eid = escapeEventArg(editorId);
+            return `<div class="pb-4 space-y-3" onclick="event.stopPropagation()">
+                <p class="text-xs text-muted">Calculated from service entries with this exact service type.</p>
+                <div class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5" style="background:var(--track)">
+                    <span class="text-sm font-semibold">Reminder on</span>
+                    <button type="button" onclick="window.toggleReminder('${eid}')" class="${on ? 'accent-fill' : ''} relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors" style="${on ? '' : 'background:var(--glass-border)'}" role="switch" aria-checked="${on}" aria-label="${on ? 'Disable' : 'Enable'} ${escapeHTML(reminder.name)}"><span class="${on ? 'translate-x-6' : 'translate-x-1'} inline-block h-4 w-4 rounded-full bg-white shadow transition-transform"></span></button>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Repeat frequency</label>
-                        <select id="reminderFrequencyType-${editorId}" onchange="window.updateReminderEditorFields('${escapeEventArg(editorId)}')" class="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 text-sm text-gray-900 dark:text-white">
+                        <label class="lbl block mb-1">Repeat by</label>
+                        <select id="reminderFrequencyType-${editorId}" onchange="window.updateReminderEditorFields('${eid}')" class="fld">
                             <option value="miles" ${frequencyType === 'miles' ? 'selected' : ''}>Miles</option>
                             <option value="months" ${frequencyType === 'months' ? 'selected' : ''}>Months</option>
                         </select>
                     </div>
                     <div>
-                        <label id="reminderIntervalLabel-${editorId}" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">${frequencyType === 'months' ? 'Repeat every months' : 'Repeat every miles'}</label>
+                        <label id="reminderIntervalLabel-${editorId}" class="lbl block mb-1">${frequencyType === 'months' ? 'Every months' : 'Every miles'}</label>
                         <div class="relative">
-                            <input type="number" id="reminderIntervalValue-${editorId}" value="${escapeHTML(reminder.intervalValue || '')}" placeholder="${frequencyType === 'months' ? '6' : '5000'}" inputmode="numeric" class="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg py-3 pl-3 pr-16 text-sm text-gray-900 dark:text-white">
-                            <span id="reminderIntervalUnit-${editorId}" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-md bg-gray-100 dark:bg-gray-700 px-2 py-1 text-[10px] font-black uppercase text-gray-500 dark:text-gray-300">${intervalUnit}</span>
+                            <input type="number" id="reminderIntervalValue-${editorId}" value="${escapeHTML(reminder.intervalValue || '')}" placeholder="${frequencyType === 'months' ? '6' : '5000'}" inputmode="numeric" class="fld" style="padding-right:4.5rem">
+                            <span id="reminderIntervalUnit-${editorId}" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[10px] font-black uppercase text-muted" style="background:var(--glass)">${intervalUnit}</span>
                         </div>
                     </div>
                 </div>
-                <p id="reminderIntervalHint-${editorId}" class="text-xs text-blue-700 dark:text-blue-300">${intervalHint}</p>
+                <p id="reminderIntervalHint-${editorId}" class="text-xs text-muted">${intervalHint}</p>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Remind before</label>
-                    <select id="reminderBeforeValue-${editorId}" class="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 text-sm text-gray-900 dark:text-white">
+                    <label class="lbl block mb-1">Remind before</label>
+                    <select id="reminderBeforeValue-${editorId}" class="fld">
                         ${options.map(option => `<option value="${option.value}" ${String(option.value) === String(beforeValue) ? 'selected' : ''}>${option.label}</option>`).join('')}
                     </select>
                 </div>
-                <div class="flex gap-2">
-                    <button type="button" onclick="window.saveReminderRule('${escapeEventArg(editorId)}')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg text-sm font-bold">Save</button>
-                    <button type="button" onclick="window.cancelReminderEditor()" class="flex-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 p-3 rounded-lg text-sm font-bold">Cancel</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="window.saveReminderRule('${eid}')" class="accent-fill rounded-xl p-3 text-sm font-bold">Save</button>
+                    <button type="button" onclick="window.logReminderService('${eid}')" class="glass rounded-xl p-3 text-sm font-bold flex items-center justify-center gap-1.5"><img src="assets/icons/inspection.svg" alt="" class="w-5 h-5">Log service</button>
                 </div>
             </div>`;
         }
@@ -2332,37 +2338,38 @@
             if (!list) return;
             const reminders = getVehicleReminders();
             const latestOdometer = getLatestOdometer(logs);
-            let visibleReminders = reminders;
-            if (!visibleReminders.length) {
-                list.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">No reminders yet.</p>';
+            if (!reminders.length) {
+                list.innerHTML = '<p class="text-xs text-muted text-center py-4">No reminders yet.</p>';
                 return;
             }
-            list.innerHTML = visibleReminders.map(reminder => {
-                const editorId = reminder.id;
-                const isEditing = editingReminderId === editorId;
+            const tone = {
+                overdue: { c: '#FF6B6B', chip: 'background:rgba(255,107,107,0.16);color:#FF6B6B' },
+                due: { c: 'var(--warn)', chip: 'background:rgba(255,193,94,0.16);color:var(--warn)' },
+                soon: { c: 'var(--warn)', chip: 'background:rgba(255,193,94,0.16);color:var(--warn)' },
+                ok: { c: 'var(--good)', chip: 'background:rgba(34,195,174,0.16);color:var(--good)' },
+                scheduled: { c: 'var(--accent)', chip: 'background:rgba(76,141,255,0.16);color:var(--accent)' },
+                off: { c: 'var(--muted)', chip: 'background:var(--track);color:var(--muted)' }
+            };
+            const C = 2 * Math.PI * 15;
+            list.innerHTML = reminders.map((reminder, index) => {
+                const isEditing = editingReminderId === reminder.id;
                 const status = getReminderStatus(reminder, logs, latestOdometer);
-                const style = getReminderStyle(status.level);
-                const cadence = reminder.frequencyType === 'months'
-                    ? `Every ${toFiniteNumber(reminder.intervalValue)} mo`
-                    : `Every ${toFiniteNumber(reminder.intervalValue).toLocaleString()} mi`;
-                return `<div class="border rounded-lg p-3 ${style.card}">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <p class="text-sm font-black text-gray-900 dark:text-white truncate">${escapeHTML(reminder.name)}</p>
-                                <span class="${style.chip} text-[10px] font-black px-2 py-0.5 rounded-full">${status.label}</span>
-                            </div>
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">${escapeHTML(status.detail)}${cadence ? ` - ${escapeHTML(cadence)}` : ''}</p>
-                        </div>
-                        <div class="shrink-0 flex items-center gap-3 pl-2">
-                            <button type="button" onclick="window.toggleReminder('${escapeEventArg(reminder.id)}')" class="${reminder.enabled === false ? 'bg-gray-300 dark:bg-gray-700' : 'bg-blue-600'} relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900" aria-label="${reminder.enabled === false ? 'Enable' : 'Disable'} ${escapeHTML(reminder.name)}"><span class="${reminder.enabled === false ? 'translate-x-1' : 'translate-x-6'} inline-block h-4 w-4 rounded-full bg-white shadow transition-transform"></span></button>
-                            <div class="flex items-center gap-1 border-l border-gray-200 dark:border-gray-700 pl-3">
-                                <button type="button" onclick="window.logReminderService('${escapeEventArg(reminder.id)}')" class="w-8 h-8 rounded-md text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30" aria-label="Log service for ${escapeHTML(reminder.name)}"><svg class="ic text-xs" aria-hidden="true"><use href="#l-inspection"/></svg></button>
-                                <button type="button" onclick="window.openReminderEditor('${escapeEventArg(editorId)}')" class="w-8 h-8 rounded-md text-gray-500 hover:bg-white/70 dark:hover:bg-gray-700" aria-label="Edit ${escapeHTML(reminder.name)}"><svg class="ic text-xs" aria-hidden="true"><use href="#l-edit"/></svg></button>
-                            </div>
-                        </div>
+                const t = tone[status.level] || tone.scheduled;
+                const progress = status.level === 'overdue' || status.level === 'due' ? 1 : (status.level === 'off' ? 0 : getReminderProgress(reminder, logs, latestOdometer));
+                const detail = status.dueAt && status.short
+                    ? (status.level === 'overdue' ? `${status.short} \u00b7 ${status.dueAt.toLowerCase()}` : `${status.short} left \u00b7 ${status.dueAt.toLowerCase()}`)
+                    : status.detail;
+                const eid = escapeEventArg(reminder.id);
+                return `<div ${index < reminders.length - 1 ? 'style="border-bottom:1px solid var(--glass-border)"' : ''}>
+                    <div role="button" tabindex="0" onclick="window.${isEditing ? 'cancelReminderEditor' : 'openReminderEditor'}(${isEditing ? '' : `'${eid}'`})" class="flex items-center gap-3 py-3 cursor-pointer">
+                        <span class="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                            <svg viewBox="0 0 36 36" class="absolute inset-0 w-full h-full -rotate-90"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--track)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="${t.c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C * progress).toFixed(1)} ${C.toFixed(1)}"/></svg>
+                            <img src="assets/icons/${getReminderIconName(reminder)}.svg" alt="" class="w-6 h-6 relative" style="${reminder.enabled === false ? 'opacity:.45' : ''}">
+                        </span>
+                        <div class="flex-1 min-w-0"><p class="text-[15px] font-semibold truncate">${escapeHTML(reminder.name)}</p><p class="text-xs text-muted truncate">${escapeHTML(detail)}</p></div>
+                        <span class="text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full shrink-0" style="${t.chip}">${escapeHTML(status.label.toUpperCase())}</span>
                     </div>
-                    ${isEditing ? renderReminderEditor(reminder, editorId) : ''}
+                    ${isEditing ? renderReminderEditor(reminder, reminder.id) : ''}
                 </div>`;
             }).join('');
         }
@@ -2525,7 +2532,7 @@
         let homeFirstRunMode = 'vehicle';
 
         window.homeFirstRunAction = () => {
-            if (homeFirstRunMode === 'vehicle') { window.switchTab('vehicles'); window.startAddVehicle(); }
+            if (homeFirstRunMode === 'vehicle') { window.openGarage('add'); }
             else window.openAddLog();
         };
 
@@ -2637,7 +2644,7 @@
                 list.innerHTML = `<div class="flex items-center gap-3 py-3.5">
                     <img src="assets/icons/reminder.svg" alt="" class="w-10 h-10 shrink-0">
                     <div class="flex-1 min-w-0"><p class="text-[15px] font-semibold">No service coming up</p><p class="text-xs text-muted">Turn on a reminder and log a matching service to track it here.</p></div>
-                    <button type="button" onclick="window.switchTab('settings')" class="text-xs font-semibold text-accent">Set up</button>
+                    <button type="button" onclick="window.openGarage('car', 'svc')" class="text-xs font-semibold text-accent">Set up</button>
                 </div>`;
                 return;
             }
@@ -2654,10 +2661,183 @@
             </div>`).join('');
         }
 
+        // --- Garage (profile card + car cards + add card) ---
+        let garageCard = '';   // 'profile' | vehicle id | 'add'
+        let garageTab = '';
+        let garageScrollTo = false;
+        const GARAGE_TABS = {
+            profile: [['prefs', 'Preferences'], ['data', 'Data'], ['account', 'Account']],
+            car: [['svc', 'Service'], ['det', 'Details']]
+        };
+        const FLD = 'fld';
+        function garageGroup(card) { return card === 'profile' ? 'profile' : card === 'add' ? 'add' : 'car'; }
+        function garageAtLimit() { return !isUnlimitedUser() && appState.vehicles.length >= SLOT_LIMITS.vehicles.count; }
+        function highlightNav() {
+            const key = currentTab === 'vehicles' && garageCard === 'profile' ? 'settings' : currentTab;
+            document.querySelectorAll('[data-nav]').forEach(button => {
+                const isActive = button.dataset.nav === key;
+                button.classList.toggle('text-blue-700', isActive);
+                button.classList.toggle('dark:text-blue-300', isActive);
+                button.classList.toggle('text-gray-400', !isActive);
+                button.classList.toggle('dark:text-gray-500', !isActive);
+            });
+        }
+        window.toggleThemeQuick = () => window.setThemePreference(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+
+        function renderProfileCard() {
+            const u = currentUser || {};
+            const name = u.displayName || (u.email ? u.email.split('@')[0] : 'Driver');
+            const initials = name.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'D';
+            const provider = IS_DEV_MODE ? 'Local data on this device' : (u.providerData && u.providerData[0] && u.providerData[0].providerId === 'google.com' ? 'Signed in with Google' : 'Signed in with email');
+            const created = u.metadata && u.metadata.creationTime ? new Date(u.metadata.creationTime) : null;
+            const since = created && !isNaN(created) ? `${String(created.getMonth() + 1).padStart(2, '0')}/${String(created.getFullYear()).slice(-2)}` : '';
+            const selected = garageCard === 'profile';
+            return `<button type="button" data-gcard="profile" onclick="window.selectGarageCard('profile')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 text-left text-white flex flex-col justify-between relative overflow-hidden ${selected ? 'ring-2 ring-[var(--accent)]' : ''}" style="background:linear-gradient(145deg,#1E3A7A 0%,#0F1D45 55%,#0A1230 100%);border:1px solid rgba(255,255,255,0.14)">
+                <div class="flex items-start justify-between"><div><p class="text-[11px] font-semibold tracking-[0.1em] uppercase" style="color:#9DB4DD">Driver</p><p class="text-sm font-semibold">Fuel Tracker</p></div><img src="assets/icons/gas-pump.svg" alt="" class="w-9 h-9 opacity-90"></div>
+                <div class="flex items-center gap-3"><span class="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold accent-fill shrink-0">${escapeHTML(initials)}</span><div class="min-w-0"><p class="text-lg font-bold leading-tight truncate">${escapeHTML(name)}</p><p class="text-xs truncate" style="color:#9DB4DD">${escapeHTML(u.email || '')}</p></div></div>
+                <div class="flex items-end justify-between"><p class="text-xs" style="color:#9DB4DD">${escapeHTML(provider)}</p>${since ? `<div class="text-right"><p class="text-[9px] tracking-[0.1em]" style="color:#7C93C2">SINCE</p><p class="num text-sm font-semibold">${since}</p></div>` : ''}</div>
+            </button>`;
+        }
+
+        function renderCarCard(v) {
+            const selected = garageCard === v.id;
+            const isActive = v.id === appState.activeVehicle;
+            const sub = [v.make, v.year].filter(Boolean).join(' \u00b7 ') || 'Details not set';
+            return `<div data-gcard="${escapeHTML(v.id)}" role="button" tabindex="0" onclick="window.selectGarageCard('${escapeEventArg(v.id)}')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 text-white flex flex-col justify-between relative overflow-hidden cursor-pointer ${selected ? 'ring-2 ring-[var(--accent)]' : ''}" style="background:linear-gradient(150deg,#1B3C86 0%,#0E1D48 60%,#091128 100%);border:1px solid rgba(255,255,255,0.14)">
+                <div class="flex items-start justify-between relative z-10">
+                    ${isActive ? '<span class="text-[10px] font-bold tracking-[0.1em] px-2.5 py-1 rounded-full accent-fill">ACTIVE</span>' : '<span></span>'}
+                    <button type="button" onclick="event.stopPropagation(); window.startEditVehicle('${escapeEventArg(v.id)}')" class="w-9 h-9 rounded-full flex items-center justify-center" style="background:rgba(255,255,255,0.14)" aria-label="Edit ${escapeHTML(v.name)}"><img src="assets/icons/edit.svg" alt="" class="w-5 h-5"></button>
+                </div>
+                <img src="assets/illustrations/car-card.svg" alt="" class="absolute left-1/2 -translate-x-1/2 top-7 w-[78%] pointer-events-none">
+                <div class="relative z-10 flex items-end justify-between gap-2">
+                    <div class="min-w-0"><p class="text-lg font-bold leading-tight truncate">${escapeHTML(v.name)}</p><p class="text-xs truncate" style="color:#9DB4DD">${escapeHTML(sub)}</p></div>
+                    ${v.licensePlate ? `<span class="num text-xs font-semibold px-2.5 py-1 rounded-lg shrink-0" style="background:rgba(255,255,255,0.14)">${escapeHTML(v.licensePlate)}</span>` : ''}
+                </div>
+            </div>`;
+        }
+
+        function renderAddCard() {
+            const selected = garageCard === 'add';
+            const limited = garageAtLimit();
+            const used = appState.vehicles.length;
+            const note = isUnlimitedUser() ? 'Add a car to start tracking' : `${used} of ${SLOT_LIMITS.vehicles.count} used`;
+            return `<button type="button" data-gcard="add" onclick="window.selectGarageCard('add')" class="snap-center shrink-0 w-[86%] max-w-[318px] h-[196px] rounded-[22px] p-5 flex flex-col items-center justify-center gap-2 text-center ${selected ? 'ring-2 ring-[var(--accent)]' : ''}" style="border:1.5px dashed var(--glass-border);background:var(--track)">
+                <img src="assets/icons/add.svg" alt="" class="w-12 h-12">
+                <p class="text-[15px] font-semibold">${limited ? 'Car limit reached' : 'Add a car'}</p>
+                <p class="text-xs text-muted">${note}</p>
+            </button>`;
+        }
+
+        function renderGarageDetails(v) {
+            if (!v) return '';
+            if (editingVehicleId === v.id) return renderVehicleProfileForm(v, v.id, false);
+            const logCount = appState.logs.filter(log => log.vehicleId === v.id).length;
+            const reminderCount = appState.reminders.filter(r => r.vehicleId === v.id && r.enabled !== false).length;
+            const row = (label, value, extra = '') => `<div class="flex items-center justify-between gap-3 py-3"><span class="text-sm text-muted">${label}</span><span class="text-sm font-semibold text-right min-w-0 break-words flex items-center gap-2">${value}${extra}</span></div>`;
+            const dash = '<span class="text-muted">--</span>';
+            const rows = [
+                row('Vehicle', escapeHTML([v.year, v.make, v.model].filter(Boolean).join(' ')) || dash),
+                row('Fuel type', escapeHTML(v.fuelType || '') || dash),
+                row('Plate', v.licensePlate ? `<span class="num">${escapeHTML(maskSensitive(v.licensePlate))}</span>` : dash),
+                row('VIN', v.vin ? `<span class="num">${escapeHTML(maskSensitive(v.vin))}</span>` : dash, v.vin ? `<button type="button" onclick="window.copyVin('${escapeEventArg(v.id)}')" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--track)" aria-label="Copy VIN"><svg class="ic text-xs" aria-hidden="true"><use href="#l-copy"/></svg></button>` : ''),
+                row('Start odometer', v.startingOdometer ? `<span class="num">${toFiniteNumber(v.startingOdometer).toLocaleString()} mi</span>` : dash),
+                row('Entries', `<span class="num">${logCount}</span>`),
+                row('Active reminders', `<span class="num">${reminderCount}</span>`)
+            ];
+            if (v.notes) rows.push(`<div class="py-3"><p class="text-sm text-muted mb-1">Notes</p><p class="text-sm whitespace-pre-wrap break-words">${escapeHTML(v.notes)}</p></div>`);
+            return `<div class="glass rounded-2xl px-4">${rows.map((r, i) => i ? r.replace('<div class="', '<div style="border-top:1px solid var(--glass-border)" class="') : r).join('')}</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="window.startEditVehicle('${escapeEventArg(v.id)}')" class="accent-fill rounded-2xl p-3.5 text-sm font-bold flex items-center justify-center gap-2"><img src="assets/icons/edit.svg" alt="" class="w-5 h-5">Edit</button>
+                    <button type="button" onclick="window.deleteVehicle('${escapeEventArg(v.id)}')" class="glass rounded-2xl p-3.5 text-sm font-bold flex items-center justify-center gap-2" style="color:#FF6B6B"><img src="assets/icons/delete.svg" alt="" class="w-5 h-5">Delete</button>
+                </div>`;
+        }
+
+        function renderGarage() {
+            const root = document.getElementById('garageCarousel');
+            if (!root) return;
+            const vehicles = getActiveVehicles();
+            const keys = ['profile', ...vehicles.map(v => v.id), 'add'];
+            if (!keys.includes(garageCard)) garageCard = keys.includes(appState.activeVehicle) ? appState.activeVehicle : (vehicles[0] ? vehicles[0].id : 'profile');
+            addingVehicle = garageCard === 'add';
+            if (editingVehicleId && editingVehicleId !== garageCard) editingVehicleId = '';
+            const group = garageGroup(garageCard);
+            const prevLeft = root.scrollLeft;
+            root.innerHTML = renderProfileCard() + vehicles.map(renderCarCard).join('') + renderAddCard();
+            root.scrollLeft = prevLeft;
+            if (garageScrollTo && currentTab === 'vehicles') {
+                const el = root.querySelector(`[data-gcard="${CSS.escape(garageCard)}"]`);
+                if (el) root.scrollTo({ left: Math.max(0, el.offsetLeft - (root.clientWidth - el.offsetWidth) / 2), behavior: 'smooth' });
+                garageScrollTo = false;
+            }
+            document.getElementById('garageDots').innerHTML = keys.map(k => `<span class="h-1.5 rounded-full transition-all" style="width:${k === garageCard ? 18 : 6}px;background:${k === garageCard ? 'var(--accent)' : 'var(--track)'}"></span>`).join('');
+            const tabs = GARAGE_TABS[group] || [];
+            if (!tabs.some(t => t[0] === garageTab)) garageTab = tabs[0] ? tabs[0][0] : '';
+            const tabBar = document.getElementById('garageTabs');
+            tabBar.classList.toggle('hidden', !tabs.length);
+            tabBar.innerHTML = tabs.map(([key, label]) => `<button type="button" onclick="window.setGarageTab('${key}')" class="flex-1 h-9 rounded-full text-xs font-semibold ${key === garageTab ? 'accent-fill' : 'text-muted'}">${label}</button>`).join('');
+            document.querySelectorAll('[data-gpanel]').forEach(p => p.classList.toggle('hidden', group === 'add' || p.dataset.gpanel !== garageTab));
+            const vehicle = vehicles.find(v => v.id === garageCard);
+            document.getElementById('garageDetails').innerHTML = group === 'car' ? renderGarageDetails(vehicle) : '';
+            const form = document.getElementById('newVehicleForm');
+            if (group === 'add') {
+                form.innerHTML = garageAtLimit()
+                    ? `<div class="glass rounded-2xl p-4 text-sm text-muted">${escapeHTML(getLimitMessage('vehicles'))}</div>`
+                    : renderVehicleProfileForm({ id: 'new', name: '', year: '', make: '', model: '', fuelType: 'Gasoline' }, 'new', true);
+                if (!garageAtLimit()) setTimeout(() => loadVehicleModels('new'), 0);
+            } else form.innerHTML = '';
+            if (editingVehicleId && group === 'car') setTimeout(() => loadVehicleModels(editingVehicleId), 0);
+            highlightNav();
+        }
+        window.setGarageTab = (tab) => { garageTab = tab; renderGarage(); };
+        window.selectGarageCard = async (key, fromScroll = false) => {
+            if (key === garageCard) {
+                if (!fromScroll) { garageScrollTo = true; renderGarage(); }
+                return;
+            }
+            if (editingVehicleId !== key) editingVehicleId = '';
+            garageCard = key;
+            garageScrollTo = !fromScroll;
+            if (key === 'add' && !garageAtLimit()) await loadVehicleMakes();
+            if (garageGroup(key) === 'car' && key !== appState.activeVehicle) window.switchVehicle(key);
+            else renderGarage();
+        };
+        window.openGarage = async (card, tab) => {
+            if (card === 'car') card = getActiveVehicles().some(v => v.id === appState.activeVehicle) ? appState.activeVehicle : 'profile';
+            if (card === 'add' && !garageAtLimit()) await loadVehicleMakes();
+            if (editingVehicleId !== card) editingVehicleId = '';
+            garageCard = card;
+            if (tab) garageTab = tab;
+            garageScrollTo = true;
+            if (garageGroup(card) === 'car' && card !== appState.activeVehicle) {
+                appState.activeVehicle = card;
+                localStorage.setItem('lastActiveVehicle', card);
+                window.render();
+            }
+            window.switchTab('vehicles');
+            renderGarage();
+        };
+        (function watchGarageScroll() {
+            const root = document.getElementById('garageCarousel');
+            let timer = null;
+            root.addEventListener('scroll', () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    if (currentTab !== 'vehicles') return;
+                    const mid = root.scrollLeft + root.clientWidth / 2;
+                    let best = null, bestDist = Infinity;
+                    root.querySelectorAll('[data-gcard]').forEach(el => {
+                        const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+                        if (d < bestDist) { bestDist = d; best = el; }
+                    });
+                    if (best && best.dataset.gcard !== garageCard) window.selectGarageCard(best.dataset.gcard, true);
+                }, 140);
+            }, { passive: true });
+        })();
+
         window.render = () => {
             const select = document.getElementById('vehicleSelect');
             select.innerHTML = getActiveVehicles().map(v => `<option value="${escapeHTML(v.id)}" ${v.id === appState.activeVehicle ? 'selected' : ''}>${escapeHTML(v.name)}</option>`).join('');
-            renderVehicleList();
+            renderGarage();
             const activeVehicle = appState.vehicles.find(v => v.id === appState.activeVehicle);
             const logs = appState.logs.filter(l => l.vehicleId === appState.activeVehicle);
             // Calculate stats
@@ -2696,65 +2876,6 @@
             window.switchTab(currentTab);
         };
 
-        function renderVehicleList() {
-            const vehicleList = document.getElementById('vehicleList');
-            if (!vehicleList) return;
-            const newVehicleForm = document.getElementById('newVehicleForm');
-            if (newVehicleForm) {
-                newVehicleForm.innerHTML = addingVehicle ? renderVehicleProfileForm({ id: 'new', name: '', year: '', make: '', model: '', fuelType: 'Gasoline' }, 'new', true) : '';
-                if (addingVehicle) setTimeout(() => loadVehicleModels('new'), 0);
-            }
-
-            const vehicles = getActiveVehicles();
-            if (vehicles.length === 0) {
-                vehicleList.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">No vehicles yet.</p>';
-            } else {
-                vehicleList.innerHTML = vehicles.map(v => renderVehicleCard(v)).join('');
-            }
-            if (editingVehicleId) setTimeout(() => loadVehicleModels(editingVehicleId), 0);
-        }
-
-        function renderVehicleCard(v) {
-            const isActive = v.id === appState.activeVehicle;
-            const logCount = appState.logs.filter(log => log.vehicleId === v.id).length;
-            const reminderCount = appState.reminders.filter(reminder => reminder.vehicleId === v.id && reminder.enabled !== false).length;
-            const summary = [v.year, v.make, v.model].filter(Boolean).join(' ') || 'Profile details not set';
-            const detailLine = [v.fuelType || 'Fuel type --', v.startingOdometer ? `${toFiniteNumber(v.startingOdometer).toLocaleString()} start odo` : 'Start odo --'].join(' / ');
-            const isMenuOpen = openVehicleMenuId === v.id;
-            const isEditing = editingVehicleId === v.id;
-            return `<article class="${isActive ? 'border-blue-300 dark:border-blue-700 ring-2 ring-blue-100 dark:ring-blue-900/40' : 'border-gray-200 dark:border-gray-700'} overflow-hidden border rounded-xl bg-white dark:bg-gray-900 shadow-sm">
-                <div class="relative h-36 bg-gray-100 dark:bg-gray-800">
-                    <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-900 via-gray-900 to-gray-950"><img src="assets/icons/vehicle.svg" alt="" class="w-20 h-20 -mt-6 opacity-90"></div>
-                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
-                        <button type="button" onclick="window.switchVehicle('${escapeEventArg(v.id)}')" class="text-left">
-                            <p class="text-lg font-black text-white leading-tight">${escapeHTML(v.name)}</p>
-                            <p class="text-xs text-white/80">${escapeHTML(summary)}</p>
-                        </button>
-                    </div>
-                    <div class="absolute top-2 right-2">
-                        <button type="button" onclick="event.stopPropagation(); window.toggleVehicleMenu('${escapeEventArg(v.id)}')" class="w-9 h-9 rounded-full bg-white/90 dark:bg-gray-950/90 text-gray-700 dark:text-gray-200 shadow" aria-label="Vehicle actions"><svg class="ic text-sm" aria-hidden="true"><use href="#l-more"/></svg></button>
-                        <div class="${isMenuOpen ? '' : 'hidden'} absolute right-0 mt-2 w-36 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl p-1 z-20">
-                            <button type="button" onclick="window.editVehicleProfile('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"><svg class="ic mr-2 text-xs" aria-hidden="true"><use href="#l-edit"/></svg>Edit</button>
-                            <button type="button" onclick="window.deleteVehicle('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"><svg class="ic mr-2 text-xs" aria-hidden="true"><use href="#l-delete"/></svg>Delete</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="p-3 space-y-3">
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-2"><p class="text-[10px] uppercase font-bold text-gray-400">Entries</p><p class="text-sm font-black text-gray-900 dark:text-white">${logCount}</p></div>
-                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-2"><p class="text-[10px] uppercase font-bold text-gray-400">Reminders</p><p class="text-sm font-black text-gray-900 dark:text-white">${reminderCount}</p></div>
-                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-2"><p class="text-[10px] uppercase font-bold text-gray-400">Status</p><p class="text-sm font-black text-blue-700 dark:text-blue-300">${isActive ? 'Active' : 'Ready'}</p></div>
-                    </div>
-                    <div class="space-y-1 text-xs text-gray-500 dark:text-gray-400">
-                        <p><span class="font-bold text-gray-700 dark:text-gray-200">Mode:</span> ${escapeHTML(detailLine)}</p>
-                        <p><span class="font-bold text-gray-700 dark:text-gray-200">Plate:</span> ${escapeHTML(maskSensitive(v.licensePlate))}</p>
-                        <p class="flex items-center gap-2"><span><span class="font-bold text-gray-700 dark:text-gray-200">VIN:</span> ${escapeHTML(maskSensitive(v.vin))}</span><button type="button" onclick="window.copyVin('${escapeEventArg(v.id)}')" class="w-7 h-7 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300" aria-label="Copy VIN"><svg class="ic text-[10px]" aria-hidden="true"><use href="#l-copy"/></svg></button></p>
-                    </div>
-                    ${isEditing ? renderVehicleProfileForm(v, v.id, false) : ''}
-                </div>
-            </article>`;
-        }
-
         function renderVehicleProfileForm(v, formId, isNew) {
             const makes = vpicState.makes.length ? vpicState.makes : FALLBACK_MAKES;
             const selectedMake = v.make || '';
@@ -2766,29 +2887,28 @@
             const modelOptions = [''].concat(models);
             if (v.model && !modelOptions.includes(v.model)) modelOptions.push(v.model);
             const yearOptions = getVehicleYearOptions(selectedYear);
-            return `<div class="${isNew ? 'rounded-xl border border-green-100 dark:border-green-800 bg-green-50 dark:bg-green-900/10 p-3' : 'pt-3 border-t border-gray-100 dark:border-gray-800'} grid grid-cols-2 gap-2">
-                <input id="vehicleName-${escapeHTML(formId)}" value="${escapeHTML(v.name || '')}" placeholder="Profile name" class="col-span-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">
-                <select id="vehicleYear-${escapeHTML(formId)}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">
+            const id = escapeHTML(formId);
+            return `<div class="glass rounded-2xl p-4 grid grid-cols-2 gap-2.5">
+                <p class="col-span-2 text-[15px] font-semibold">${isNew ? 'New car' : 'Edit car'}</p>
+                <input id="vehicleName-${id}" value="${escapeHTML(v.name || '')}" placeholder="Name (e.g. Daily)" class="fld col-span-2">
+                <select id="vehicleYear-${id}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="fld">
                     <option value="">Year</option>${yearOptions.map(year => `<option value="${escapeHTML(year)}" ${year === selectedYear ? 'selected' : ''}>${escapeHTML(year)}</option>`).join('')}
                 </select>
-                <select id="vehicleMake-${escapeHTML(formId)}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">
+                <select id="vehicleMake-${id}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="fld">
                     <option value="">Make</option>${makeOptions.filter(Boolean).map(make => `<option value="${escapeHTML(make)}" ${make === selectedMake ? 'selected' : ''}>${escapeHTML(make)}</option>`).join('')}
                 </select>
-                <select id="vehicleModel-${escapeHTML(formId)}" data-current="${escapeHTML(v.model || '')}" class="col-span-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">
+                <select id="vehicleModel-${id}" data-current="${escapeHTML(v.model || '')}" class="fld col-span-2">
                     <option value="">Model</option>${modelOptions.filter(Boolean).map(model => `<option value="${escapeHTML(model)}" ${model === v.model ? 'selected' : ''}>${escapeHTML(model)}</option>`).join('')}
                 </select>
-                <select id="vehicleFuel-${escapeHTML(formId)}" class="col-span-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">
+                <select id="vehicleFuel-${id}" class="fld col-span-2">
                     <option value="">Fuel type</option>${FUEL_TYPE_OPTIONS.map(type => `<option value="${escapeHTML(type)}" ${type === v.fuelType ? 'selected' : ''}>${escapeHTML(type)}</option>`).join('')}
                 </select>
-                <input id="vehiclePlate-${escapeHTML(formId)}" value="${escapeHTML(v.licensePlate || '')}" placeholder="License plate" maxlength="10" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white uppercase">
-                <input id="vehicleStartOdo-${escapeHTML(formId)}" value="${escapeHTML(v.startingOdometer || '')}" placeholder="Starting odometer" inputmode="numeric" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">
-                <div class="col-span-2 flex gap-1">
-                    <input id="vehicleVin-${escapeHTML(formId)}" value="${escapeHTML(v.vin || '')}" placeholder="VIN" maxlength="17" class="min-w-0 flex-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white uppercase">
-                    ${isNew ? '' : `<button type="button" onclick="window.copyVin('${escapeEventArg(v.id)}')" class="w-9 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300" aria-label="Copy VIN"><svg class="ic text-xs" aria-hidden="true"><use href="#l-copy"/></svg></button>`}
-                </div>
-                <textarea id="vehicleNotes-${escapeHTML(formId)}" rows="2" placeholder="Notes" class="col-span-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">${escapeHTML(v.notes || '')}</textarea>
-                <button type="button" onclick="window.saveVehicleProfile('${escapeEventArg(formId)}')" class="bg-blue-600 hover:bg-blue-700 text-white rounded-lg p-2 text-xs font-bold">Save Profile</button>
-                <button type="button" onclick="${isNew ? 'window.cancelAddVehicle()' : `window.editVehicleProfile('${escapeEventArg(formId)}')`}" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 rounded-lg p-2 text-xs font-bold">Cancel</button>
+                <input id="vehiclePlate-${id}" value="${escapeHTML(v.licensePlate || '')}" placeholder="License plate" maxlength="10" class="fld uppercase">
+                <input id="vehicleStartOdo-${id}" value="${escapeHTML(v.startingOdometer || '')}" placeholder="Starting odometer" inputmode="numeric" class="fld">
+                <input id="vehicleVin-${id}" value="${escapeHTML(v.vin || '')}" placeholder="VIN" maxlength="17" class="fld col-span-2 uppercase">
+                <textarea id="vehicleNotes-${id}" rows="2" placeholder="Notes" class="fld col-span-2">${escapeHTML(v.notes || '')}</textarea>
+                <button type="button" onclick="window.saveVehicleProfile('${escapeEventArg(formId)}')" class="accent-fill rounded-xl p-3 text-sm font-bold">${isNew ? 'Add car' : 'Save'}</button>
+                <button type="button" onclick="${isNew ? 'window.cancelAddVehicle()' : `window.editVehicleProfile('${escapeEventArg(formId)}')`}" class="glass rounded-xl p-3 text-sm font-bold">Cancel</button>
             </div>`;
         }
 
