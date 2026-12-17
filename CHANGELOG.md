@@ -5,9 +5,9 @@ Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer 
 
 ## 3.0.0-beta.5 (Add entry)
 - New glass sheet for adding and editing entries, with a Fuel / Service switch (hidden when editing) and a date pill.
-- **Fuel** uses the pump display: odometer digit tiles with a "+N mi since last entry" chip, TOTAL / GALLONS / PRICE readout, built-in keypad (a physical keyboard works too), Full tank / Partial buttons, and a live est. tank MPG. Type any two of total, gallons and price and the third is filled in (marked AUTO). A computed price is stored with up to 3 decimals.
+- **Fuel** uses the pump display: odometer field with a "+N mi since last entry" chip, TOTAL / GALLONS / PRICE readout typed with the device keyboard (tapping a field selects it), Full tank / Partial buttons, and a live est. tank MPG. Type any two of total, gallons and price and the third is filled in (marked AUTO). A computed price is stored with up to 3 decimals.
 - **Service** uses a scrolling row of service chips, odometer and cost fields, and a note. When an enabled reminder matches the chosen service, the sheet says it will reset it and when it is next due.
-- The save button shows the amount and stays visible while the sheet scrolls. Validation and the odometer-order warnings are unchanged, so is the log schema (no rules change).
+- The sheet is only as tall as its content. The title and Fuel/Service switch stay put while the form, including the save button, scrolls when it does not fit (scrollbar hidden). The save button shows the amount. The date pill opens the date picker. Validation and the odometer-order warnings are unchanged, so is the log schema (no rules change).
 - Not in this release, as agreed: receipt scanning and station fields.
 
 ## 3.0.0-beta.4 (Timeline)

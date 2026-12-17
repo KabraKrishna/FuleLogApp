@@ -159,19 +159,18 @@
         ::-webkit-scrollbar { width: 0px; background: transparent; }
         .loader { border: 3px solid var(--track); border-top: 3px solid var(--accent); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        /* Add entry sheet: pump display and keypad */
-        .kp { height: 46px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--track); font: 600 22px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; transition: transform .08s; }
-        .kp:active { transform: scale(0.95); }
-        .odo-tile { width: 38px; height: 50px; border-radius: 10px; background: linear-gradient(180deg,#0A0F1D,#151C30 50%,#0A0F1D); border: 1px solid rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 600; color: #F5F7FB; box-shadow: inset 0 6px 8px rgba(0,0,0,0.5), inset 0 -6px 8px rgba(0,0,0,0.5); }
-        .pump-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 9px 14px; border-radius: 14px; text-align: left; color: #F5F7FB; }
-        .pump-row.is-focus { background: rgba(76,141,255,0.14); box-shadow: inset 0 0 0 1px rgba(76,141,255,0.55); }
-        .pump-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #A3ABC2; display: flex; align-items: center; gap: 6px; }
-        .pump-row.is-focus .pump-lbl { color: #7DB2FF; }
+        /* Add entry sheet: pump display */
+        .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .pump-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 14px; border-radius: 14px; text-align: left; color: #F5F7FB; cursor: text; }
+        .pump-row:focus-within { background: rgba(76,141,255,0.14); box-shadow: inset 0 0 0 1px rgba(76,141,255,0.55); }
+        .pump-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #A3ABC2; display: flex; align-items: center; gap: 6px; flex: none; }
+        .pump-row:focus-within .pump-lbl { color: #7DB2FF; }
         .pump-tag { height: 16px; padding: 0 5px; border-radius: 5px; background: rgba(76,141,255,0.16); color: #7DB2FF; font-size: 9px; font-weight: 700; letter-spacing: 0.04em; display: inline-flex; align-items: center; }
         .pump-tag.hidden { display: none; }
-        .pump-cursor { display: inline-block; width: 2px; height: 20px; background: #7DB2FF; margin-left: 3px; vertical-align: middle; animation: pumpBlink 1s steps(1) infinite; }
-        @keyframes pumpBlink { 50% { opacity: 0; } }
-        @media (prefers-reduced-motion: reduce) { .pump-cursor { animation: none; } }
+        .pump-val { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; min-width: 0; flex: 1; color: #A3ABC2; font-size: 13px; }
+        .pump-input { background: transparent; outline: none; border: 0; min-width: 0; width: 100%; text-align: right; color: #F5F7FB; font-weight: 600; font-family: 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums; }
+        .pump-input::placeholder { color: rgba(163,171,194,0.4); }
         .fill-btn { flex: 1; height: 46px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--track); color: var(--muted); font: 600 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .fill-btn.is-on { border-color: rgba(76,141,255,0.6); background: rgba(76,141,255,0.14); color: var(--text); }
         .svc-chip { height: 40px; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; gap: 6px; font: 600 13px Inter, sans-serif; border: 1px solid var(--glass-border); background: var(--track); white-space: nowrap; flex: none; }
@@ -493,7 +492,8 @@
 
     <!-- Entry Form Sheet -->
     <div id="entrySheetWrapper" class="fixed inset-0 z-50 invisible bg-black/60 transition-all duration-300 flex items-end" onclick="if(event.target === this) window.closeAddLog()">
-        <div id="entrySheet" class="glass-sheet w-full max-w-md mx-auto rounded-t-[30px] px-5 pt-2.5 pb-7 transform translate-y-full transition-transform duration-300 ease-out max-h-[96vh] overflow-y-auto flex flex-col gap-3.5">
+        <div id="entrySheet" class="glass-sheet w-full max-w-md mx-auto rounded-t-[30px] pt-2.5 transform translate-y-full transition-transform duration-300 ease-out max-h-[96vh] flex flex-col overflow-hidden">
+            <div class="flex flex-col gap-3.5 px-5 shrink-0">
             <span class="self-center w-10 h-[5px] rounded-full shrink-0" style="background:var(--track)"></span>
             <div class="flex justify-between items-center">
                 <h2 class="text-2xl font-bold tracking-tight" id="formTitle">Fuel fill-up</h2>
@@ -503,32 +503,30 @@
                 <button type="button" onclick="window.setLogType('fuel')" id="typeBtnFuel" class="flex-1 h-[34px] rounded-[9px] text-[13px] font-semibold">Fuel</button>
                 <button type="button" onclick="window.setLogType('service')" id="typeBtnService" class="flex-1 h-[34px] rounded-[9px] text-[13px] font-semibold">Service</button>
             </div>
-            <form id="entryForm" novalidate onsubmit="window.handleFormSubmit(event)" class="flex flex-col gap-3.5">
+            </div>
+            <form id="entryForm" novalidate onsubmit="window.handleFormSubmit(event)" class="flex flex-col gap-3.5 px-5 pt-3.5 pb-7 min-h-0 overflow-y-auto no-scrollbar">
                 <input type="hidden" id="entryId">
                 <input type="hidden" id="logType" value="fuel">
                 <span id="entryHelperText" class="hidden"></span>
                 <div class="flex items-center gap-2">
                     <label class="glass relative h-9 px-3 rounded-xl flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer">
                         <svg class="ic text-sm" aria-hidden="true"><use href="#l-history"/></svg><span id="datePillText">Today</span>
-                        <input type="date" id="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <input type="date" id="date" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     </label>
                     <span class="flex-1"></span>
                     <span id="entryKindBadge" class="h-5 px-2 rounded-full text-[11px] font-bold tracking-wide inline-flex items-center" style="background:rgba(76,141,255,0.16);color:var(--accent-sheen)">FUEL</span>
                 </div>
 
-                <!-- Fuel: pump display and keypad -->
+                <!-- Fuel: pump display -->
                 <div id="fuelFields" class="flex flex-col gap-3.5">
-                    <div class="flex items-center justify-between">
-                        <button type="button" onclick="window.pumpFocus('odo')" class="flex flex-col gap-1.5 text-left" aria-label="Edit odometer">
-                            <span class="lbl text-muted">Odometer</span>
-                            <span id="pumpOdoTiles" class="flex gap-1"></span>
-                        </button>
-                        <span id="pumpOdoDelta" class="num px-2.5 py-1.5 rounded-[10px] text-[13px] font-semibold hidden" style="background:rgba(94,234,212,0.12);color:var(--good)"></span>
+                    <div class="flex items-end justify-between gap-3">
+                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="lbl text-muted">Odometer</span><span class="field-box"><input type="text" id="odoFuel" inputmode="decimal" autocomplete="off" placeholder="48240" class="num"><span class="text-[13px] text-muted">mi</span></span></label>
+                        <span id="pumpOdoDelta" class="num px-2.5 h-[54px] rounded-2xl text-[13px] font-semibold hidden items-center" style="background:rgba(94,234,212,0.12);color:var(--good)"></span>
                     </div>
                     <div class="p-1.5 rounded-[22px]" style="background:#04070F;border:1px solid rgba(125,178,255,0.22);box-shadow:inset 0 2px 20px rgba(0,0,0,0.6),0 0 40px rgba(76,141,255,0.10)">
-                        <button type="button" class="pump-row" data-pump="total" onclick="window.pumpFocus('total')"><span class="pump-lbl">TOTAL<span class="pump-tag hidden" data-auto="total">AUTO</span></span><span class="num text-[34px] font-semibold" id="pumpTotal">$0.00</span></button>
-                        <button type="button" class="pump-row" data-pump="gallons" onclick="window.pumpFocus('gallons')"><span class="pump-lbl">GALLONS<span class="pump-tag hidden" data-auto="gallons">AUTO</span></span><span class="num text-2xl font-semibold" id="pumpGallons">0<span class="text-[13px] text-[#A3ABC2] ml-1">gal</span></span></button>
-                        <button type="button" class="pump-row" data-pump="price" onclick="window.pumpFocus('price')"><span class="pump-lbl">PRICE<span class="pump-tag hidden" data-auto="price">AUTO</span></span><span class="num text-2xl font-semibold" id="pumpPrice">0<span class="text-[13px] text-[#A3ABC2] ml-1">/gal</span></span></button>
+                        <label class="pump-row" data-pump="total"><span class="pump-lbl">TOTAL ($)<span class="pump-tag hidden" data-auto="total">AUTO</span></span><span class="pump-val"><input type="text" id="pumpTotalIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-[34px]"></span></label>
+                        <label class="pump-row" data-pump="gallons"><span class="pump-lbl">GALLONS<span class="pump-tag hidden" data-auto="gallons">AUTO</span></span><span class="pump-val"><input type="text" id="pumpGallonsIn" inputmode="decimal" autocomplete="off" placeholder="0" class="pump-input text-2xl"><span>gal</span></span></label>
+                        <label class="pump-row" data-pump="price"><span class="pump-lbl">PRICE ($)<span class="pump-tag hidden" data-auto="price">AUTO</span></span><span class="pump-val"><input type="text" id="pumpPriceIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-2xl"><span>/gal</span></span></label>
                         <div class="flex justify-between items-center px-3.5 pt-2 pb-1.5 mt-1" style="border-top:1px dashed rgba(255,255,255,0.08)"><span class="text-xs text-[#A3ABC2]">Est. tank MPG</span><span class="num text-[15px] font-semibold" id="pumpMpg" style="color:var(--good)">--</span></div>
                     </div>
                     <div id="partialContainer" class="flex gap-2">
@@ -536,7 +534,6 @@
                         <button type="button" id="fillPartial" class="fill-btn" onclick="window.setPartial(true)"><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><path d="M3 14a10 10 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3" stroke-linecap="round"/><path d="M3 14a10 10 0 0 1 10 -10" fill="none" stroke="#7DB2FF" stroke-width="3" stroke-linecap="round"/></svg>Partial</button>
                         <input type="checkbox" id="isPartial" class="hidden">
                     </div>
-                    <div class="grid grid-cols-3 gap-2" id="pumpKeypad"><button type="button" class="kp" onclick="window.pumpKey('1')">1</button><button type="button" class="kp" onclick="window.pumpKey('2')">2</button><button type="button" class="kp" onclick="window.pumpKey('3')">3</button><button type="button" class="kp" onclick="window.pumpKey('4')">4</button><button type="button" class="kp" onclick="window.pumpKey('5')">5</button><button type="button" class="kp" onclick="window.pumpKey('6')">6</button><button type="button" class="kp" onclick="window.pumpKey('7')">7</button><button type="button" class="kp" onclick="window.pumpKey('8')">8</button><button type="button" class="kp" onclick="window.pumpKey('9')">9</button><button type="button" class="kp" onclick="window.pumpKey('.')">.</button><button type="button" class="kp" onclick="window.pumpKey('0')">0</button><button type="button" class="kp" aria-label="Delete digit" onclick="window.pumpKey('del')"><svg class="ic text-2xl" aria-hidden="true"><use href="#l-chevron-left"/></svg></button></div>
                     <input type="number" id="gallons" class="hidden" tabindex="-1" aria-hidden="true">
                     <input type="number" id="price" class="hidden" tabindex="-1" aria-hidden="true">
                 </div>
@@ -561,7 +558,7 @@
                     <p class="lbl text-warn">Review</p>
                     <p id="entryValidationText" class="text-sm font-semibold mt-1">--</p>
                 </div>
-                <div class="flex gap-2.5 sticky bottom-0 -mx-5 px-5 pt-3 -mb-7 pb-7" style="background:linear-gradient(180deg,transparent,var(--bg) 35%)">
+                <div class="flex gap-2.5 mt-1">
                     <button type="button" id="deleteBtn" onclick="window.deleteCurrentEntry()" class="hidden h-14 px-5 rounded-[18px] font-semibold text-[15px]" style="border:1px solid rgba(224,83,63,0.35);color:#E0533F">Delete</button>
                     <button type="submit" id="submitBtn" class="accent-fill flex-1 h-14 rounded-[18px] font-bold text-base flex justify-center items-center" style="box-shadow:inset 0 1px 0 rgba(255,255,255,0.35)"><span id="submitBtnText">Save</span></button>
                 </div>
@@ -1589,10 +1586,11 @@
             updateEntryAssistiveState(false);
         };
 
-        // --- Fuel pump display + keypad ---
+        // --- Fuel pump display ---
         // Any two of total / gallons / price define the third. "touched" keeps the order they were typed in.
-        const pump = { focus: 'odo', fresh: true, touched: [], raw: { odo: '', total: '', gallons: '', price: '' } };
+        const pump = { touched: [], raw: { odo: '', total: '', gallons: '', price: '' } };
         const PUMP_DECIMALS = { odo: 1, total: 2, gallons: 3, price: 3 };
+        const PUMP_INPUT_IDS = { total: 'pumpTotalIn', gallons: 'pumpGallonsIn', price: 'pumpPriceIn' };
 
         function pumpFormat(value, min, max) {
             let text = value.toFixed(max);
@@ -1623,7 +1621,7 @@
             document.getElementById('price').value = parseFloat(pump.raw.price) > 0 ? pump.raw.price : '';
         }
 
-        function syncPumpFromInputs(focus = 'odo') {
+        function syncPumpFromInputs() {
             const gallons = document.getElementById('gallons').value;
             const price = document.getElementById('price').value;
             pump.raw.odo = document.getElementById('odometer').value;
@@ -1633,24 +1631,18 @@
             pump.touched = [];
             if (gallons) pump.touched.push('gallons');
             if (price) pump.touched.push('price');
-            pump.focus = focus;
-            pump.fresh = true;
         }
 
-        window.pumpFocus = (field) => { pump.focus = field; pump.fresh = true; renderPump(); };
+        function pumpClean(value, decimals) {
+            let text = value.replace(/[^0-9.]/g, '');
+            const dot = text.indexOf('.');
+            if (dot >= 0) text = text.slice(0, dot + 1) + text.slice(dot + 1).replace(/\./g, '').slice(0, decimals);
+            return text;
+        }
 
-        window.pumpKey = (key) => {
-            const field = pump.focus;
-            let text = pump.fresh ? '' : pump.raw[field];
-            if (key === 'del') text = pump.fresh ? '' : text.slice(0, -1);
-            else if (key === '.') { if (!text.includes('.')) text = (text || '0') + '.'; }
-            else {
-                const [, frac = ''] = text.split('.');
-                if (text.includes('.') && frac.length >= PUMP_DECIMALS[field]) return;
-                if ((text.replace('.', '').length) >= (field === 'odo' ? 8 : 7)) return;
-                text = text === '0' ? key : text + key;
-            }
-            pump.fresh = false;
+        function onPumpInput(field, element) {
+            const text = pumpClean(element.value, PUMP_DECIMALS[field]);
+            element.value = text;
             pump.raw[field] = text;
             if (field !== 'odo') {
                 pump.touched = pump.touched.filter(item => item !== field).concat(field);
@@ -1658,40 +1650,29 @@
             }
             pumpWriteInputs();
             updateEntryAssistiveState(false);
-        };
+        }
 
         window.setPartial = (partial) => {
             document.getElementById('isPartial').checked = partial;
             updateEntryAssistiveState(false);
         };
 
-        document.addEventListener('keydown', (event) => {
-            if (document.getElementById('entrySheetWrapper').classList.contains('invisible')) return;
-            if (document.getElementById('logType').value !== 'fuel') return;
-            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-            if (event.ctrlKey || event.metaKey || event.altKey) return;
-            if (/^[0-9.]$/.test(event.key)) { window.pumpKey(event.key); event.preventDefault(); }
-            else if (event.key === 'Backspace') { window.pumpKey('del'); event.preventDefault(); }
-        });
-
         function renderPump(entry) {
             entry = entry || getEntryFormData();
-            const tiles = pump.raw.odo.replace(/[^0-9.]/g, '').split('');
-            const filled = tiles.length ? tiles : ['–', '–', '–', '–', '–'];
-            document.getElementById('pumpOdoTiles').innerHTML = filled.map(ch => `<span class="odo-tile ${tiles.length ? '' : 'opacity-40'}">${ch}</span>`).join('') + (pump.focus === 'odo' ? '<span class="pump-cursor self-center"></span>' : '');
+            const odoInput = document.getElementById('odoFuel');
+            if (document.activeElement !== odoInput) odoInput.value = pump.raw.odo;
+            Object.entries(PUMP_INPUT_IDS).forEach(([field, id]) => {
+                const input = document.getElementById(id);
+                if (document.activeElement !== input) input.value = pump.raw[field];
+            });
             const { lastLog } = getFormHints(entry);
             const delta = document.getElementById('pumpOdoDelta');
             const miles = lastLog && Number.isFinite(entry.odometer) ? entry.odometer - toFiniteNumber(lastLog.odometer) : NaN;
             delta.classList.toggle('hidden', !(miles > 0));
+            delta.classList.toggle('flex', miles > 0);
             if (miles > 0) delta.textContent = `+${Math.round(miles).toLocaleString()} mi`;
-            const cursor = field => pump.focus === field ? '<span class="pump-cursor"></span>' : '';
-            const show = (field, fallback) => pump.raw[field] ? pump.raw[field] : `<span class="opacity-40">${fallback}</span>`;
-            document.getElementById('pumpTotal').innerHTML = `${pump.raw.total ? '$' + pump.raw.total : '<span class="opacity-40">$0.00</span>'}${cursor('total')}`;
-            document.getElementById('pumpGallons').innerHTML = `${show('gallons', '0')}<span class="text-[13px] text-[#A3ABC2] ml-1">gal</span>${cursor('gallons')}`;
-            document.getElementById('pumpPrice').innerHTML = `${show('price', '0')}<span class="text-[13px] text-[#A3ABC2] ml-1">/gal</span>${cursor('price')}`;
             const set = pump.touched.slice(-2);
             const auto = set.length === 2 ? ['total', 'gallons', 'price'].find(field => !set.includes(field)) : '';
-            document.querySelectorAll('[data-pump]').forEach(row => row.classList.toggle('is-focus', row.dataset.pump === pump.focus));
             document.querySelectorAll('[data-auto]').forEach(tag => tag.classList.toggle('hidden', tag.dataset.auto !== auto || !pump.raw[auto]));
             const partial = document.getElementById('isPartial').checked;
             document.getElementById('fillFull').classList.toggle('is-on', !partial);
@@ -1702,6 +1683,16 @@
             else if (previousFuel && entry.gallons > 0 && entry.odometer > toFiniteNumber(previousFuel.odometer)) mpgEl.textContent = ((entry.odometer - toFiniteNumber(previousFuel.odometer)) / entry.gallons).toFixed(1);
             else mpgEl.textContent = '--';
         }
+
+        // Focusing a field selects its text so the next keystroke replaces it. The mouseup guard stops the click from clearing that selection.
+        ['odoFuel', ...Object.values(PUMP_INPUT_IDS)].forEach(id => {
+            const el = document.getElementById(id);
+            let justFocused = false;
+            el.addEventListener('focus', () => { el.select(); justFocused = true; });
+            el.addEventListener('mouseup', (event) => { if (justFocused) event.preventDefault(); justFocused = false; });
+        });
+        document.getElementById('odoFuel').addEventListener('input', (event) => onPumpInput('odo', event.target));
+        Object.entries(PUMP_INPUT_IDS).forEach(([field, id]) => document.getElementById(id).addEventListener('input', (event) => onPumpInput(field, event.target)));
 
         window.setServiceType = (name) => {
             document.getElementById('serviceType').value = name;
@@ -1738,7 +1729,8 @@
             const total = entry.type === 'fuel' ? parseFloat(pump.raw.total) : entry.serviceCost;
             const amount = total > 0 ? ` · ${formatCurrency(total)}` : '';
             document.getElementById('submitBtnText').textContent = (editing ? 'Update' : entry.type === 'fuel' ? 'Save' : 'Save service') + amount;
-            if (entry.type === 'fuel') renderPump(entry); else renderServiceForm(entry);
+            if (entry.type === 'fuel') renderPump(entry);
+            else { pump.raw.odo = document.getElementById('odometer').value; renderServiceForm(entry); }
         }
 
         window.handleFormSubmit = async(e)=>{
@@ -1795,7 +1787,7 @@
                 document.getElementById('price').value=l.price;
                 document.getElementById('isPartial').checked=!!l.isPartial;
             }
-            syncPumpFromInputs('gallons');
+            syncPumpFromInputs();
             updateEntryAssistiveState(false);
             window.openAddLog(true);
         };
@@ -1805,7 +1797,7 @@
             document.getElementById('date').value=getLocalDateInputValue();
             document.getElementById('isPartial').checked=false;
             applyLastValueAutofill();
-            syncPumpFromInputs('odo');
+            syncPumpFromInputs();
             window.setLogType('fuel');
         };
         window.deleteCurrentEntry = async() => { if(confirm("Delete?")) { await Service.deleteLog(document.getElementById('entryId').value); window.closeAddLog(); } };
