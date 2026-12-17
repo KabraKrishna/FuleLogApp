@@ -13,6 +13,8 @@ const OPTIONAL_ASSETS = [
   'assets/illustrations/refueling-log.svg',
   'assets/illustrations/no-results.svg',
   'assets/icons/edit.svg',
+  'assets/icons/alert.svg',
+  'assets/icons/search.svg',
   'assets/icons/vehicle.svg',
   'assets/icons/reminder.svg',
   'assets/icons/oil-change.svg',

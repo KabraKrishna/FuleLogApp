@@ -159,6 +159,9 @@
         ::-webkit-scrollbar { width: 0px; background: transparent; }
         .loader { border: 3px solid var(--track); border-top: 3px solid var(--accent); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .date-tile { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+        .date-tile-mon { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding-left: 0.08em; line-height: 1; text-box: trim-both cap alphabetic; }
+        .date-tile-day { font-size: 18px; font-weight: 600; line-height: 1; text-box: trim-both cap alphabetic; }
         /* Add entry sheet: pump display */
         .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -284,7 +287,7 @@
                     <span id="syncStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full opacity-0 transition-opacity" style="background:rgba(76,141,255,0.16);color:var(--accent)">Saved</span>
                 </h1>
                 <button id="alertsButton" type="button" onclick="window.toggleAlerts()" title="Open alerts" aria-label="Open alerts" class="glass relative w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center">
-                    <svg class="ic text-xl" aria-hidden="true"><use href="#l-alert"/></svg>
+                    <img src="assets/icons/alert.svg" alt="" class="w-8 h-8">
                     <span id="alertBadge" class="hidden absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black items-center justify-center" style="background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 2px var(--bg)">0</span>
                 </button>
             </div>
@@ -373,11 +376,12 @@
                     <span id="timelineCount" class="lbl text-muted truncate">--</span>
                     <h2 class="text-[28px] font-bold tracking-tight leading-tight">Timeline</h2>
                 </div>
-                <button type="button" id="timelineAdvancedButton" onclick="window.toggleTimelineSearch()" title="Search entries" aria-label="Search entries" class="glass w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center text-lg"><svg class="ic" aria-hidden="true"><use href="#l-search"/></svg></button>
+                <button type="button" id="timelineAdvancedButton" onclick="window.toggleTimelineSearch()" title="Search entries" aria-label="Search entries" class="glass w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center"><img src="assets/icons/search.svg" alt="" class="w-8 h-8"></button>
             </header>
             <div id="timelineAdvancedPanel" class="hidden relative">
-                <svg class="ic absolute left-4 top-1/2 -translate-y-1/2 text-muted text-base pointer-events-none" aria-hidden="true"><use href="#l-search"/></svg>
+                
                 <input type="search" id="timelineSearch" placeholder="Search date, service, odometer, cost, notes" class="glass w-full h-12 rounded-2xl pl-11 pr-4 text-sm bg-transparent outline-none focus:ring-2 focus:ring-[var(--accent)]">
+                <img src="assets/icons/search.svg" alt="" class="absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 pointer-events-none">
             </div>
             <div id="timelineChips" class="flex gap-2"></div>
             <div id="historyList" class="space-y-1"></div>
@@ -2798,7 +2802,8 @@
             document.getElementById('timelineAdvancedPanel').classList.toggle('hidden', !timelineAdvancedOpen);
             const button = document.getElementById('timelineAdvancedButton');
             const active = timelineAdvancedOpen || Boolean(timelineSearch.trim());
-            button.classList.toggle('text-accent', active);
+            button.classList.toggle('ring-2', active);
+            button.classList.toggle('ring-[var(--accent)]', active);
         }
 
         function getTimelineAverageMpg(history) {
@@ -2819,6 +2824,12 @@
                 badgeStyle = !avgMpg || item.mpg >= avgMpg * 0.95 ? 'background:rgba(94,234,212,0.14);color:var(--good)' : 'background:rgba(255,193,94,0.14);color:var(--warn)';
             }
             return { title, tile: 'rgba(76,141,255,0.14)', tileText: 'var(--accent)', badge, badgeStyle, amount: toFiniteNumber(item.cost) };
+        }
+
+        // Date tile: month over day, trimmed to cap height so the ink is centred both ways (letter-spacing is balanced with equal left padding).
+        function renderDateTile(date, background, color) {
+            const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+            return `<span class="date-tile" style="background:${background}"><span class="date-tile-mon" style="color:${color}">${month}</span><span class="date-tile-day num">${date.getDate()}</span></span>`;
         }
 
         function renderTimelineChips(allItems) {
@@ -2867,9 +2878,8 @@
                 const rows = group.items.map((item, index) => {
                     const parts = getTimelineRowParts(item, avgMpg);
                     const date = new Date(item.date + 'T12:00:00');
-                    const mon = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
                     return `<button type="button" onclick="window.openReceipt('${escapeEventArg(item.id)}')" class="w-full flex items-center gap-3 min-h-[64px] px-3.5 py-2.5 text-left" ${index < group.items.length - 1 ? 'style="border-bottom:1px solid var(--glass-border)"' : ''}>
-                        <span class="w-11 h-11 shrink-0 rounded-xl flex flex-col items-center justify-center leading-none" style="background:${parts.tile}"><span class="text-[9px] font-bold tracking-widest" style="color:${parts.tileText}">${mon}</span><span class="num text-lg font-semibold mt-0.5">${date.getDate()}</span></span>
+                        ${renderDateTile(date, parts.tile, parts.tileText)}
                         <span class="flex-1 min-w-0 text-base font-semibold truncate ${item.type !== 'service' ? 'text-muted' : ''}">${escapeHTML(parts.title)}</span>
                         <span class="flex flex-col items-end gap-1"><span class="num text-[17px] font-semibold">${formatCurrency(parts.amount)}</span><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></span>
                     </button>`;
@@ -2887,7 +2897,6 @@
             const stats = getTimelineAverageMpg(history);
             const parts = getTimelineRowParts(item, stats.avg);
             const date = new Date(item.date + 'T12:00:00');
-            const mon = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
             const longDate = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
             const isService = item.type === 'service';
             const subtitle = isService ? longDate : `${parts.title} · ${toFiniteNumber(item.gallons).toFixed(2)} gal`;
@@ -2916,7 +2925,7 @@
             document.getElementById('receiptBody').innerHTML = `
                 <span class="self-center w-10 h-[5px] rounded-full" style="background:var(--track)"></span>
                 <div class="flex items-center gap-3">
-                    <span class="w-11 h-11 shrink-0 rounded-xl flex flex-col items-center justify-center leading-none" style="background:${parts.tile}"><span class="text-[9px] font-bold tracking-widest" style="color:${parts.tileText}">${mon}</span><span class="num text-lg font-semibold mt-0.5">${date.getDate()}</span></span>
+                    ${renderDateTile(date, parts.tile, parts.tileText)}
                     <div class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-xl font-bold truncate">${escapeHTML(isService ? parts.title : parts.title)}</span><span class="text-[13px] text-muted truncate">${escapeHTML(subtitle)}</span></div>
                     <span class="num text-[26px] font-semibold">${formatCurrency(parts.amount)}</span>
                 </div>
