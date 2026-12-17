@@ -7,7 +7,20 @@
     
     <!-- PWA Manifest & Meta -->
     <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
-    <meta name="theme-color" content="#2563EB">
+    <meta name="theme-color" content="#060A16">
+    <!-- Theme before first paint: Auto / Dark / Light, default Dark (3.0.0). Kept in sync by applyTheme() in the app script. -->
+    <script>
+        (function () {
+            var pref = localStorage.getItem('themePreference');
+            if (!pref) {
+                var legacy = localStorage.getItem('theme');
+                pref = legacy === 'light' || legacy === 'dark' ? legacy : 'dark';
+            }
+            var dark = pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.classList.toggle('dark', dark);
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#060A16' : '#EEF1F8');
+        })();
+    </script>
     <link rel="apple-touch-icon" href="icon-192.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,33 +32,124 @@
     <script>
         tailwind.config = {
             darkMode: 'class',
-            theme: { extend: {} }
+            theme: {
+                extend: {
+                    // 3.0.0 palette: Tailwind's gray and blue are remapped to the navy and electric-blue scales,
+                    // so existing gray-*/blue-* classes pick up the new look until each screen is rebuilt.
+                    colors: {
+                        gray: { 50: '#F5F7FB', 100: '#EEF1F8', 200: '#DDE2EE', 300: '#C3CADB', 400: '#A3ABC2', 500: '#7A839C', 600: '#545C73', 700: '#2A3150', 800: '#1A2038', 900: '#10162A', 950: '#060A16' },
+                        blue: { 50: '#EEF4FF', 100: '#DCE8FF', 200: '#BBD3FF', 300: '#7DB2FF', 400: '#6AA2FF', 500: '#4C8DFF', 600: '#3570E0', 700: '#2B5FC4', 800: '#1F4BA3', 900: '#173A7D', 950: '#0E2450' },
+                        slate: { 800: '#0F1424' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        num: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
         }
     </script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Fonts: Inter (text) and Space Grotesk (numbers). Optional: the app falls back to system fonts if they fail. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap">
     <style>
         body { -webkit-tap-highlight-color: transparent; }
         html { scroll-behavior: smooth; }
-        .edit-mode { border: 2px solid #f59e0b; background-color: #fffbeb; }
+        /* --- 3.0.0 design tokens (light first, .dark overrides) --- */
+        :root {
+            --bg: #EEF1F8;
+            --text: #0F1424;
+            --muted: #545C73;
+            --glass: rgba(255, 255, 255, 0.62);
+            --glass-strong: rgba(255, 255, 255, 0.86);
+            --glass-border: rgba(15, 20, 36, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.9);
+            --track: rgba(15, 20, 36, 0.08);
+            --accent: #4C8DFF;
+            --accent-sheen: #7DB2FF;
+            --on-accent: #06142E;
+            --good: #0F766E;
+            --warn: #B45309;
+            --service: #6D4AE0;
+            --glow-1: rgba(120, 128, 255, 0.16);
+            --glow-2: rgba(76, 141, 255, 0.10);
+            --glow-3: rgba(45, 212, 191, 0.16);
+        }
+        .dark {
+            --bg: #060A16;
+            --text: #F5F7FB;
+            --muted: #A3ABC2;
+            --glass: rgba(22, 27, 45, 0.55);
+            --glass-strong: rgba(16, 22, 42, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.10);
+            --glass-highlight: rgba(255, 255, 255, 0.08);
+            --track: rgba(255, 255, 255, 0.09);
+            --good: #5EEAD4;
+            --warn: #FFC15E;
+            --service: #B4A2FF;
+            --glow-1: rgba(60, 110, 255, 0.20);
+            --glow-2: rgba(255, 255, 255, 0.03);
+            --glow-3: rgba(45, 212, 191, 0.06);
+        }
+        html { background-color: var(--bg); }
+        body {
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(120% 60% at 0% 0%, var(--glow-1) 0%, transparent 60%),
+                radial-gradient(90% 50% at 100% 8%, var(--glow-2) 0%, transparent 60%),
+                radial-gradient(100% 50% at 50% 100%, var(--glow-3) 0%, transparent 70%);
+            background-attachment: fixed;
+            color: var(--text);
+        }
+        /* Glass surfaces: chrome and cards (.glass), bottom sheets and dialogs (.glass-sheet). */
+        .glass, .glass-sheet {
+            border: 1px solid var(--glass-border);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            backdrop-filter: blur(24px) saturate(160%);
+            box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 30px rgba(0, 0, 0, 0.18);
+        }
+        .glass { background: var(--glass); }
+        .glass-sheet { background: var(--glass-strong); }
+        /* Accent: the one gradient, for primary actions, gauges and active states. */
+        .accent-fill { background: linear-gradient(180deg, var(--accent-sheen) 0%, var(--accent) 100%); color: var(--on-accent); }
+        .text-accent { color: var(--accent); }
+        .text-muted { color: var(--muted); }
+        .text-good { color: var(--good); }
+        .text-warn { color: var(--warn); }
+        .text-service { color: var(--service); }
+        /* Numbers and labels */
+        .num { font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+        .lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+        /* Line glyphs (assets/fuel-icons-line.svg, inlined below). Sized by font-size like the old icon font. */
+        .ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em; flex: none; }
+        .edit-mode { border: 2px solid var(--warn); background-color: rgba(255, 193, 94, 0.12); }
         body { overscroll-behavior-y: none; }
         body.scroll-locked { overflow: hidden; }
         ::-webkit-scrollbar { width: 0px; background: transparent; }
-        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #3498db; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
+        .loader { border: 3px solid var(--track); border-top: 3px solid var(--accent); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .toggle-checkbox:checked { right: 0; border-color: #2563EB; }
-        .toggle-checkbox:checked + .toggle-label { background-color: #2563EB; }
+        .toggle-checkbox:checked { right: 0; border-color: var(--accent); }
+        .toggle-checkbox:checked + .toggle-label { background-color: var(--accent); }
     </style>
 </head>
-<body class="bg-gray-100 dark:bg-gray-950 text-slate-800 dark:text-gray-100 font-sans min-h-screen pb-28 transition-colors duration-200">
+<body class="font-sans min-h-screen pb-28 transition-colors duration-200">
+    <!-- Icon sprite: copy of assets/fuel-icons-line.svg. Keep the two in sync. -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false">
+<!-- Fuel Tracker line glyphs (16-24px UI). Use: <svg width="24" height="24"><use href="#l-gas-pump"/></svg>, colour via currentColor. -->
+<symbol id="l-gas-pump" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="16" rx="2"/><rect x="6.5" y="7" width="5" height="4" rx="1"/><path d="M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></g></symbol><symbol id="l-nozzle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-5 3 3-5 7z"/><path d="M15 9l3-3M17 4l3 3M7 14l-3 7M10 15l-3 6"/><path d="M19 14c0 1.5 1 2.5 1 3.5a1 1 0 0 1-2 0c0-1 1-2 1-3.5z"/></g></symbol><symbol id="l-fuel-gauge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.2"/><path d="M6 17h1M17 17h1"/></g></symbol><symbol id="l-odometer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7.5 7v10M12 7v10M16.5 7v10"/><path d="M5.2 11v2M9.7 10.5h1v3M14.2 11v2M18.7 11v2"/></g></symbol><symbol id="l-station-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><rect x="9.5" y="6.5" width="4" height="6" rx="0.8"/><path d="M13.5 8.5h1v3"/></g></symbol><symbol id="l-receipt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></g></symbol><symbol id="l-expenses" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h5M6 6l9-3 1.5 3"/><circle cx="16.5" cy="12.5" r="0.6"/></g></symbol><symbol id="l-vehicle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h16v-2.5a2 2 0 0 0-1.4-1.9L17.5 10l-1-2.2A2 2 0 0 0 14.7 6.5H9.3a2 2 0 0 0-1.8 1.3L6.5 10l-1.1 1.6A2 2 0 0 0 4 13.5z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/><path d="M6.5 10h11"/></g></symbol><symbol id="l-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></g></symbol><symbol id="l-fuel-cost" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 10.5a6 6 0 0 1-12 0C6 10 9 7 12 3z"/><path d="M13.6 11.3c-.4-.6-1-.8-1.6-.8-1 0-1.6.5-1.6 1.2 0 1.6 3.4.8 3.4 2.5 0 .8-.8 1.3-1.8 1.3-.7 0-1.4-.3-1.8-.9M12 9.6v1M12 15.5v1"/></g></symbol><symbol id="l-scan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="7" y="6" width="10" height="12" rx="1"/><path d="M3 12h18"/></g></symbol><symbol id="l-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol><symbol id="l-mpg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 16l3.5-6"/><circle cx="12" cy="16" r="1.2"/><path d="M12 4.5v2M5.3 8.2l1.4 1.4M18.7 8.2l-1.4 1.4"/></g></symbol><symbol id="l-trend-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></g></symbol><symbol id="l-consumption" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="4" y="12" width="3" height="8" rx="1"/><rect x="9" y="8" width="3" height="12" rx="1"/><rect x="14" y="14" width="3" height="6" rx="1"/><path d="M19.5 4c1 1.5 2 2.5 2 3.7a2 2 0 0 1-4 0c0-1.2 1-2.2 2-3.7z"/></g></symbol><symbol id="l-spend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="3" y="11" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/><path d="M10 12h4M17 10h4"/></g></symbol><symbol id="l-price" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/></g></symbol><symbol id="l-cost-mile" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L9 4M20 20L15 4M12 6v2M12 11v2M12 16v2"/></g></symbol><symbol id="l-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g></symbol><symbol id="l-reminder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 2.5h6M12 2.5v3"/></g></symbol><symbol id="l-maintenance" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-2.5z"/></g></symbol><symbol id="l-oil-change" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h10l4-2 4 1-4 4v5H3z"/><path d="M7 11V8h3v3M6 8h5"/><path d="M20 15c0 1.2 1 2 1 3a1 1 0 0 1-2 0c0-1 1-1.8 1-3z"/></g></symbol><symbol id="l-tire" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></g></symbol><symbol id="l-air-filter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 6l2 6-2 6M11 6l2 6-2 6M15 6l2 6-2 6"/></g></symbol><symbol id="l-inspection" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 4.5-5"/></g></symbol><symbol id="l-repair" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l8-8M13.5 5.5l5 5M15 4l5 5-2 2-5-5zM11 13l2 2"/><path d="M14 18h7M17.5 14.5v7"/></g></symbol><symbol id="l-full-tank" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 16l6-4"/><circle cx="12" cy="16" r="1.2"/><path d="M18.5 7.5l.8-.8"/></g></symbol><symbol id="l-partial" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 16V9"/><circle cx="12" cy="16" r="1.2"/></g></symbol><symbol id="l-add" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g></symbol><symbol id="l-filter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></g></symbol><symbol id="l-sort" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 12h5M14 18h3"/></g></symbol><symbol id="l-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></symbol><symbol id="l-export" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14l3 3 3-3"/></g></symbol><symbol id="l-backup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v6M9.5 13.5L12 11l2.5 2.5"/></g></symbol><symbol id="l-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></g></symbol><symbol id="l-delete" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></g></symbol><symbol id="l-favorite" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></g></symbol><symbol id="l-location" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></g></symbol><symbol id="l-time" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol><symbol id="l-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></g></symbol><symbol id="l-timeline" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></g></symbol><symbol id="l-garage" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-7h10v7M7 16h10"/></g></symbol><symbol id="l-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></g></symbol><symbol id="l-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></g></symbol><symbol id="l-sign-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></g></symbol><symbol id="l-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></symbol><symbol id="l-install" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M11 18h2"/></g></symbol>
+<!-- Added for 3.0.0 (replacing Font Awesome) -->
+<symbol id="l-bell-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3.9A6 6 0 0 1 18 8c0 3 .5 5 1.2 6.4M17 17H3s3-2 3-9c0-.6.1-1.2.3-1.8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18"/></g></symbol><symbol id="l-chevron-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></g></symbol><symbol id="l-check-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.7 2.7L16 9.6"/></g></symbol><symbol id="l-warning" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.2L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></g></symbol><symbol id="l-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></g></symbol><symbol id="l-more" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></g></symbol><symbol id="l-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g></symbol><symbol id="l-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5L12 12l2.5 2.5"/></g></symbol><symbol id="l-google" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></symbol>
+</svg>
+
 
     <!-- Login Overlay -->
     <div id="loginOverlay" class="fixed inset-0 z-[60] bg-blue-600 dark:bg-gray-900 flex flex-col items-center justify-center p-6 text-white transition-opacity duration-500">
         <div class="text-center space-y-6 max-w-sm w-full">
             <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto shadow-xl">
-                <i class="fas fa-gas-pump text-4xl text-blue-600"></i>
+                <svg class="ic text-4xl text-blue-600" aria-hidden="true"><use href="#l-gas-pump"/></svg>
             </div>
             <div>
                 <h1 class="text-3xl font-bold">Fuel Tracker Pro</h1>
@@ -53,7 +157,7 @@
             </div>
             <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 shadow-lg">
                 <button onclick="window.appService.login()" class="w-full bg-white text-gray-800 font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-gray-50 flex items-center justify-center gap-3 transition transform active:scale-95">
-                    <i class="fab fa-google text-red-500 text-xl"></i>
+                    <svg class="ic text-red-500 text-xl" aria-hidden="true"><use href="#l-google"/></svg>
                     <span id="loginBtnText">Sign in with Google</span>
                 </button>
                 <!-- Email/Password sign-in (hidden in dev mode) -->
@@ -87,13 +191,13 @@
         <div class="max-w-5xl mx-auto flex flex-col gap-3">
             <div class="flex justify-between items-center">
                 <h1 class="text-lg font-bold flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center"><i class="fas fa-gas-pump text-sm"></i></span>
+                    <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center"><svg class="ic text-sm" aria-hidden="true"><use href="#l-gas-pump"/></svg></span>
                     Tracker Pro
                     <span id="syncStatus" class="text-[10px] bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-800 px-2 py-0.5 rounded-full opacity-0 transition-opacity">Saved</span>
                 </h1>
                 <div class="flex items-center gap-2">
                     <button id="alertsButton" type="button" onclick="window.toggleAlerts()" title="Open alerts" aria-label="Open alerts" class="relative w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition text-gray-600 dark:text-gray-300">
-                        <i class="fas fa-bell"></i>
+                        <svg class="ic" aria-hidden="true"><use href="#l-alert"/></svg>
                         <span id="alertBadge" class="hidden absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-black items-center justify-center border-2 border-white dark:border-gray-900">0</span>
                     </button>
                 </div>
@@ -103,7 +207,7 @@
                     class="w-full bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 text-sm rounded-lg p-2.5 focus:ring-blue-500 focus:border-blue-500 font-semibold appearance-none transition-colors">
                 </select>
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 dark:text-gray-300">
-                    <i class="fas fa-chevron-down text-xs"></i>
+                    <svg class="ic text-xs" aria-hidden="true"><use href="#l-chevron-down"/></svg>
                 </div>
             </div>
         </div>
@@ -159,19 +263,19 @@
                         </div>
                         <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg border border-gray-200 dark:border-gray-700" aria-label="Chart mode">
                             <button type="button" onclick="window.switchChart('mpg')" id="btn-chart-mpg" title="MPG trend" aria-label="MPG trend" class="w-8 h-8 rounded-md bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-sm">
-                                <i class="fas fa-gauge-high text-xs"></i>
+                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-mpg"/></svg>
                             </button>
                             <button type="button" onclick="window.switchChart('price')" id="btn-chart-price" title="Fuel price trend" aria-label="Fuel price trend" class="w-8 h-8 rounded-md text-gray-500 dark:text-gray-400">
-                                <i class="fas fa-gas-pump text-xs"></i>
+                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-gas-pump"/></svg>
                             </button>
                             <button type="button" onclick="window.switchChart('cpm')" id="btn-chart-cpm" title="Cost per mile trend" aria-label="Cost per mile trend" class="w-8 h-8 rounded-md text-gray-500 dark:text-gray-400">
-                                <i class="fas fa-route text-xs"></i>
+                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-cost-mile"/></svg>
                             </button>
                             <button type="button" onclick="window.switchChart('monthly')" id="btn-chart-monthly" title="Monthly spend trend" aria-label="Monthly spend trend" class="w-8 h-8 rounded-md text-gray-500 dark:text-gray-400">
-                                <i class="fas fa-calendar-days text-xs"></i>
+                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-history"/></svg>
                             </button>
                             <button type="button" onclick="window.switchChart('split')" id="btn-chart-split" title="Fuel vs service split" aria-label="Fuel vs service split" class="w-8 h-8 rounded-md text-gray-500 dark:text-gray-400">
-                                <i class="fas fa-chart-pie text-xs"></i>
+                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-spend"/></svg>
                             </button>
                         </div>
                     </div>
@@ -315,18 +419,18 @@
                 <div class="flex items-center gap-2 shrink-0 pt-1">
                     <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg border border-gray-200 dark:border-gray-700" aria-label="Timeline type filter">
                         <button type="button" id="timelineFilterAll" onclick="window.setTimelineFilter('all')" title="Show all entries" aria-label="Show all entries" class="w-9 h-9 rounded-md bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-sm">
-                            <i class="fas fa-layer-group text-sm"></i>
+                            <svg class="ic text-sm" aria-hidden="true"><use href="#l-timeline"/></svg>
                         </button>
                         <button type="button" id="timelineFilterFuel" onclick="window.setTimelineFilter('fuel')" title="Show fuel entries" aria-label="Show fuel entries" class="w-9 h-9 rounded-md text-gray-500 dark:text-gray-400">
-                            <i class="fas fa-gas-pump text-sm"></i>
+                            <svg class="ic text-sm" aria-hidden="true"><use href="#l-gas-pump"/></svg>
                         </button>
                         <button type="button" id="timelineFilterService" onclick="window.setTimelineFilter('service')" title="Show service entries" aria-label="Show service entries" class="w-9 h-9 rounded-md text-gray-500 dark:text-gray-400">
-                            <i class="fas fa-wrench text-sm"></i>
+                            <svg class="ic text-sm" aria-hidden="true"><use href="#l-maintenance"/></svg>
                         </button>
                     </div>
                     <div class="relative">
                         <button type="button" id="timelineSortButton" onclick="event.stopPropagation(); window.toggleTimelineSortMenu()" title="Sort timeline" aria-label="Sort timeline" class="w-11 h-11 rounded-lg bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800">
-                            <i class="fas fa-arrow-down-wide-short text-sm"></i>
+                            <svg class="ic text-sm" aria-hidden="true"><use href="#l-sort"/></svg>
                         </button>
                         <div id="timelineSortMenu" class="hidden absolute right-0 top-12 z-30 w-44 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-1">
                             <button type="button" id="sortOptionNewest" onclick="window.setTimelineSort('newest')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Newest first</button>
@@ -338,13 +442,13 @@
                         </div>
                     </div>
                     <button type="button" id="timelineAdvancedButton" onclick="window.toggleTimelineAdvancedPanel()" title="Search and date filters" aria-label="Search and date filters" class="w-11 h-11 rounded-lg bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800">
-                        <i class="fas fa-sliders text-sm"></i>
+                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-filter"/></svg>
                     </button>
                 </div>
             </div>
             <div id="timelineAdvancedPanel" class="hidden bg-white dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-800 shadow-sm space-y-3">
                 <div class="relative">
-                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm"></i>
+                    <svg class="ic absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm" aria-hidden="true"><use href="#l-search"/></svg>
                     <input type="search" id="timelineSearch" placeholder="Search notes, service, date, odo, cost" class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg py-3 pl-9 pr-3 text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -362,7 +466,7 @@
             <div>
                 <div id="historyList" class="space-y-3"></div>
                 <div id="emptyState" class="hidden text-center py-10 text-gray-400 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
-                    <i class="fas fa-clipboard-list text-4xl mb-2 opacity-50"></i>
+                    <svg class="ic text-4xl mb-2 opacity-50" aria-hidden="true"><use href="#l-receipt"/></svg>
                     <p id="emptyStateMessage">No logs found for this vehicle.</p>
                 </div>
             </div>
@@ -375,7 +479,7 @@
                 <h2 class="text-2xl font-black text-gray-900 dark:text-white leading-tight">Garage</h2>
             </div>
             <div class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm space-y-4">
-                <button type="button" onclick="window.startAddVehicle()" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2"><i class="fas fa-plus"></i> Add Vehicle</button>
+                <button type="button" onclick="window.startAddVehicle()" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2"><svg class="ic" aria-hidden="true"><use href="#l-add"/></svg> Add Vehicle</button>
                 <div id="newVehicleForm"></div>
                 <div id="vehicleList" class="grid gap-4 sm:grid-cols-2"></div>
             </div>
@@ -390,15 +494,19 @@
             <div class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm space-y-5">
                 <div id="installAppContainer" class="hidden">
                      <button onclick="window.installPWA()" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2">
-                        <i class="fas fa-download"></i> Install App to Home Screen
+                        <svg class="ic" aria-hidden="true"><use href="#l-export"/></svg> Install App to Home Screen
                     </button>
                 </div>
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-3">
                     <div>
-                        <p class="text-sm font-bold text-gray-800 dark:text-white">Dark Mode</p>
-                        <p class="text-xs text-gray-400">Use the app with a darker interface.</p>
+                        <p class="text-sm font-bold text-gray-800 dark:text-white">Theme</p>
+                        <p class="text-xs text-gray-400">Auto follows your phone's setting.</p>
                     </div>
-                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"><input type="checkbox" id="darkModeToggle" onchange="window.toggleDarkMode()" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300"/><label for="darkModeToggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label></div>
+                    <div role="radiogroup" aria-label="Theme" class="flex items-center gap-1 p-1 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <button type="button" role="radio" data-theme-option="auto" onclick="window.setThemePreference('auto')" class="h-8 px-3 rounded-full text-xs font-bold">Auto</button>
+                        <button type="button" role="radio" data-theme-option="dark" onclick="window.setThemePreference('dark')" class="h-8 px-3 rounded-full text-xs font-bold">Dark</button>
+                        <button type="button" role="radio" data-theme-option="light" onclick="window.setThemePreference('light')" class="h-8 px-3 rounded-full text-xs font-bold">Light</button>
+                    </div>
                 </div>
                 <div class="bg-blue-50 dark:bg-gray-800 p-4 rounded-lg text-center border border-blue-100 dark:border-gray-700">
                     <p id="userStatus" class="text-xs text-gray-500 dark:text-gray-400 mb-2 font-bold"></p>
@@ -408,10 +516,10 @@
                     <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">Data Actions</h4>
                     <!-- JSON backup/restore: primary user only (see updateBackupAvailability). CSV export stays for everyone. -->
                     <div id="backupRestoreActions" class="hidden grid grid-cols-2 gap-3">
-                        <button onclick="window.exportData()" class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-3 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-300"><i class="fas fa-download mr-1"></i> JSON Backup</button>
-                        <label for="fileInput" class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-3 rounded-lg text-sm font-bold text-center cursor-pointer text-gray-700 dark:text-gray-300"><i class="fas fa-upload mr-1"></i> JSON Restore</label>
+                        <button onclick="window.exportData()" class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-3 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-300"><svg class="ic mr-1" aria-hidden="true"><use href="#l-export"/></svg> JSON Backup</button>
+                        <label for="fileInput" class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 p-3 rounded-lg text-sm font-bold text-center cursor-pointer text-gray-700 dark:text-gray-300"><svg class="ic mr-1" aria-hidden="true"><use href="#l-upload"/></svg> JSON Restore</label>
                     </div>
-                    <button onclick="window.exportCSV()" class="w-full bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800 p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2"><i class="fas fa-file-csv"></i> Export to Excel / CSV</button>
+                    <button onclick="window.exportCSV()" class="w-full bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800 p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2"><svg class="ic" aria-hidden="true"><use href="#l-export"/></svg> Export to Excel / CSV</button>
                     <input type="file" id="fileInput" class="hidden" onchange="window.importData(this)" accept=".json">
                 </div>
                 <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
@@ -430,7 +538,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v2.9.11 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v3.0.0-beta.1 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -439,23 +547,23 @@
     <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-gray-900/95 border-t border-gray-200 dark:border-gray-800 backdrop-blur px-2 pb-[env(safe-area-inset-bottom)]">
         <div class="max-w-5xl mx-auto grid grid-cols-5 h-20">
             <button type="button" data-nav="dashboard" onclick="window.switchTab('dashboard')" class="nav-btn flex flex-col items-center justify-center gap-1 text-blue-700 dark:text-blue-300 font-bold">
-                <i class="fas fa-gauge-high text-lg"></i>
+                <svg class="ic text-lg" aria-hidden="true"><use href="#l-mpg"/></svg>
                 <span class="text-[10px]">Home</span>
             </button>
             <button type="button" data-nav="timeline" onclick="window.switchTab('timeline')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
-                <i class="fas fa-list-ul text-lg"></i>
+                <svg class="ic text-lg" aria-hidden="true"><use href="#l-timeline"/></svg>
                 <span class="text-[10px]">Timeline</span>
             </button>
             <button type="button" data-nav="add" onclick="window.switchTab('add')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 dark:text-gray-400 font-bold">
-                <span class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm"><i class="fas fa-plus text-lg"></i></span>
+                <span class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm"><svg class="ic text-lg" aria-hidden="true"><use href="#l-add"/></svg></span>
                 <span class="text-[10px]">Add</span>
             </button>
             <button type="button" data-nav="vehicles" onclick="window.switchTab('vehicles')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
-                <i class="fas fa-car-side text-lg"></i>
+                <svg class="ic text-lg" aria-hidden="true"><use href="#l-vehicle"/></svg>
                 <span class="text-[10px]">Garage</span>
             </button>
             <button type="button" data-nav="settings" onclick="window.switchTab('settings')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 font-bold">
-                <i class="fas fa-cog text-lg"></i>
+                <svg class="ic text-lg" aria-hidden="true"><use href="#l-settings"/></svg>
                 <span class="text-[10px]">Settings</span>
             </button>
         </div>
@@ -466,7 +574,7 @@
         <div id="entrySheet" class="w-full bg-white dark:bg-gray-900 rounded-t-2xl p-6 transform translate-y-full transition-transform duration-300 ease-out max-w-3xl mx-auto max-h-[90vh] overflow-y-auto border-t border-gray-200 dark:border-gray-800">
             <div class="flex justify-between items-center mb-6">
                 <h2 class="text-xl font-bold text-gray-800 dark:text-white" id="formTitle">New Entry</h2>
-                <button onclick="window.closeAddLog()" class="p-2 bg-gray-100 dark:bg-gray-800 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400"><i class="fas fa-times"></i></button>
+                <button onclick="window.closeAddLog()" class="p-2 bg-gray-100 dark:bg-gray-800 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400"><svg class="ic" aria-hidden="true"><use href="#l-close"/></svg></button>
             </div>
             <!-- Type Switcher -->
             <div class="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-lg mb-6">
@@ -517,7 +625,7 @@
         <div class="bg-white dark:bg-gray-900 w-full max-w-sm rounded-t-xl sm:rounded-xl shadow-2xl p-6 space-y-6 cursor-auto border-t border-gray-200 dark:border-gray-800">
             <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-800 pb-3">
                 <h3 class="text-lg font-bold text-gray-800 dark:text-white">Alerts</h3>
-                <button onclick="window.toggleAlerts()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"><i class="fas fa-times text-xl"></i></button>
+                <button onclick="window.toggleAlerts()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"><svg class="ic text-xl" aria-hidden="true"><use href="#l-close"/></svg></button>
             </div>
             <div id="alertsList" class="space-y-3"></div>
         </div>
@@ -634,6 +742,12 @@
         const FUEL_TYPE_OPTIONS = ['Gasoline', 'Diesel', 'Hybrid', 'Plug-in Hybrid', 'Electric', 'Flex Fuel', 'Other'];
         const FALLBACK_MAKES = ['Toyota', 'Honda', 'Ford', 'Chevrolet', 'Nissan', 'Hyundai', 'Kia', 'Subaru', 'Volkswagen', 'BMW', 'Mercedes-Benz', 'Tesla'];
         const vpicState = { makes: [], models: {}, loadingMakes: false };
+
+        // Line glyph from the inline sprite (#l-*). Replaces Font Awesome as of 3.0.0.
+        function icon(name, extraClass = '') {
+            const safeName = String(name || '').replace(/[^a-z0-9-]/g, '');
+            return `<svg class="ic ${extraClass}" aria-hidden="true"><use href="#l-${safeName}"/></svg>`;
+        }
 
         function escapeHTML(value) {
             return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -934,9 +1048,40 @@
             return normalized;
         }
 
-        // Theme Init
-        window.toggleDarkMode = function() { const isDark = document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', isDark ? 'dark' : 'light'); window.render(); };
-        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) { document.documentElement.classList.add('dark'); document.getElementById('darkModeToggle').checked = true; }
+        // Theme: Auto / Dark / Light, default Dark. The <head> script applies it before first paint.
+        const THEME_COLORS = { dark: '#060A16', light: '#EEF1F8' };
+        const themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        function getThemePreference() {
+            const stored = localStorage.getItem('themePreference');
+            if (['auto', 'dark', 'light'].includes(stored)) return stored;
+            const legacy = localStorage.getItem('theme'); // set by 2.x's dark mode switch
+            return legacy === 'light' || legacy === 'dark' ? legacy : 'dark';
+        }
+        function applyTheme() {
+            const preference = getThemePreference();
+            const isDark = preference === 'dark' || (preference === 'auto' && themeMediaQuery.matches);
+            const changed = document.documentElement.classList.contains('dark') !== isDark;
+            document.documentElement.classList.toggle('dark', isDark);
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? THEME_COLORS.dark : THEME_COLORS.light);
+            document.querySelectorAll('[data-theme-option]').forEach(button => {
+                const active = button.dataset.themeOption === preference;
+                button.setAttribute('aria-checked', String(active));
+                button.classList.toggle('accent-fill', active);
+                button.classList.toggle('text-gray-500', !active);
+                button.classList.toggle('dark:text-gray-400', !active);
+            });
+            return changed;
+        }
+        window.setThemePreference = function(preference) {
+            if (!['auto', 'dark', 'light'].includes(preference)) return;
+            localStorage.setItem('themePreference', preference);
+            localStorage.removeItem('theme');
+            if (applyTheme()) window.render(); // re-render so the chart picks up the new colours
+        };
+        themeMediaQuery.addEventListener('change', () => {
+            if (getThemePreference() === 'auto' && applyTheme()) window.render();
+        });
+        applyTheme();
 
         // --- SERVICES ---
         const MockService = {
@@ -1993,7 +2138,7 @@
             notesEl.innerHTML = notes.map(note => `
                 <div class="flex items-start gap-3 rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
                     <span class="w-8 h-8 rounded-lg ${note.accent} flex items-center justify-center shrink-0">
-                        <i class="${note.icon} text-xs"></i>
+                        ${icon(note.icon, 'text-xs')}
                     </span>
                     <p class="text-sm font-semibold text-gray-700 dark:text-gray-200 leading-snug">${escapeHTML(note.text)}</p>
                 </div>
@@ -2002,32 +2147,32 @@
 
         function getInsightsNotes(logs, history, overallMpg, lastEntry, monthlySummary, totalFuelSpent, totalService, totalSpent) {
             if (!logs.length) {
-                return [{ icon: 'fas fa-clipboard-list', accent: 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300', text: 'Add fuel or service entries to unlock spending and efficiency insights.' }];
+                return [{ icon: 'receipt', accent: 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300', text: 'Add fuel or service entries to unlock spending and efficiency insights.' }];
             }
 
             const notes = [];
             const validMpgEntries = history.filter(item => item.type === 'fuel' && item.mpg > 0);
             if (validMpgEntries.length < 3) {
-                notes.push({ icon: 'fas fa-gas-pump', accent: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300', text: 'Add a few more full-tank cycles to make MPG comparisons more reliable.' });
+                notes.push({ icon: 'gas-pump', accent: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300', text: 'Add a few more full-tank cycles to make MPG comparisons more reliable.' });
             } else {
-                notes.push({ icon: 'fas fa-gauge-high', accent: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300', text: getEfficiencySignal(overallMpg, lastEntry) + '.' });
+                notes.push({ icon: 'mpg', accent: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300', text: getEfficiencySignal(overallMpg, lastEntry) + '.' });
             }
 
             if (monthlySummary.current > 0) {
                 const monthlyText = monthlySummary.pastAverage
                     ? `This month is ${getMonthlyPace(monthlySummary).toLowerCase()}.`
                     : `This month totals ${formatCurrency(monthlySummary.current, true)} so far.`;
-                notes.push({ icon: 'fas fa-calendar-days', accent: 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300', text: monthlyText });
+                notes.push({ icon: 'history', accent: 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300', text: monthlyText });
             }
 
             if (totalSpent > 0) {
                 const fuelShare = totalFuelSpent / totalSpent;
                 if (fuelShare >= 0.65) {
-                    notes.push({ icon: 'fas fa-chart-pie', accent: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300', text: 'Fuel is the largest cost bucket, so price and MPG changes will move the budget fastest.' });
+                    notes.push({ icon: 'spend', accent: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300', text: 'Fuel is the largest cost bucket, so price and MPG changes will move the budget fastest.' });
                 } else if (totalService > totalFuelSpent) {
-                    notes.push({ icon: 'fas fa-wrench', accent: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300', text: 'Service is outpacing fuel spend for this vehicle.' });
+                    notes.push({ icon: 'maintenance', accent: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300', text: 'Service is outpacing fuel spend for this vehicle.' });
                 } else {
-                    notes.push({ icon: 'fas fa-chart-pie', accent: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300', text: getFuelShare(totalFuelSpent, totalSpent) + '.' });
+                    notes.push({ icon: 'spend', accent: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300', text: getFuelShare(totalFuelSpent, totalSpent) + '.' });
                 }
             }
 
@@ -2141,12 +2286,12 @@
 
         function getReminderStyle(level) {
             const styles = {
-                overdue: { chip: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300', card: 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10', icon: 'fas fa-circle-exclamation' },
-                due: { chip: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300', card: 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10', icon: 'fas fa-bell' },
-                soon: { chip: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300', card: 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10', icon: 'fas fa-clock' },
-                scheduled: { chip: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300', card: 'border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/10', icon: 'fas fa-calendar-check' },
-                off: { chip: 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300', card: 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800', icon: 'fas fa-bell-slash' },
-                ok: { chip: 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300', card: 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800', icon: 'fas fa-circle-check' }
+                overdue: { chip: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300', card: 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10', icon: 'warning' },
+                due: { chip: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300', card: 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10', icon: 'alert' },
+                soon: { chip: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300', card: 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10', icon: 'time' },
+                scheduled: { chip: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300', card: 'border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/10', icon: 'history' },
+                off: { chip: 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300', card: 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800', icon: 'bell-off' },
+                ok: { chip: 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300', card: 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800', icon: 'check-circle' }
             };
             return styles[level] || styles.scheduled;
         }
@@ -2163,7 +2308,7 @@
                         <p class="text-sm font-black text-gray-900 dark:text-white">${escapeHTML(reminder.name)}</p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">Calculated from service entries with this exact service type.</p>
                     </div>
-                    <button type="button" onclick="window.cancelReminderEditor()" class="w-8 h-8 rounded-md text-gray-500 hover:bg-white/70 dark:hover:bg-gray-800" aria-label="Close reminder editor"><i class="fas fa-times"></i></button>
+                    <button type="button" onclick="window.cancelReminderEditor()" class="w-8 h-8 rounded-md text-gray-500 hover:bg-white/70 dark:hover:bg-gray-800" aria-label="Close reminder editor"><svg class="ic" aria-hidden="true"><use href="#l-close"/></svg></button>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -2225,8 +2370,8 @@
                         <div class="shrink-0 flex items-center gap-3 pl-2">
                             <button type="button" onclick="window.toggleReminder('${escapeEventArg(reminder.id)}')" class="${reminder.enabled === false ? 'bg-gray-300 dark:bg-gray-700' : 'bg-blue-600'} relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900" aria-label="${reminder.enabled === false ? 'Enable' : 'Disable'} ${escapeHTML(reminder.name)}"><span class="${reminder.enabled === false ? 'translate-x-1' : 'translate-x-6'} inline-block h-4 w-4 rounded-full bg-white shadow transition-transform"></span></button>
                             <div class="flex items-center gap-1 border-l border-gray-200 dark:border-gray-700 pl-3">
-                                <button type="button" onclick="window.logReminderService('${escapeEventArg(reminder.id)}')" class="w-8 h-8 rounded-md text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30" aria-label="Log service for ${escapeHTML(reminder.name)}"><i class="fas fa-clipboard-check text-xs"></i></button>
-                                <button type="button" onclick="window.openReminderEditor('${escapeEventArg(editorId)}')" class="w-8 h-8 rounded-md text-gray-500 hover:bg-white/70 dark:hover:bg-gray-700" aria-label="Edit ${escapeHTML(reminder.name)}"><i class="fas fa-pen text-xs"></i></button>
+                                <button type="button" onclick="window.logReminderService('${escapeEventArg(reminder.id)}')" class="w-8 h-8 rounded-md text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30" aria-label="Log service for ${escapeHTML(reminder.name)}"><svg class="ic text-xs" aria-hidden="true"><use href="#l-inspection"/></svg></button>
+                                <button type="button" onclick="window.openReminderEditor('${escapeEventArg(editorId)}')" class="w-8 h-8 rounded-md text-gray-500 hover:bg-white/70 dark:hover:bg-gray-700" aria-label="Edit ${escapeHTML(reminder.name)}"><svg class="ic text-xs" aria-hidden="true"><use href="#l-edit"/></svg></button>
                             </div>
                         </div>
                     </div>
@@ -2236,8 +2381,8 @@
         }
 
         function getVehicleAlerts(logs, monthlySummary) {
-            if (!appState.activeVehicle) return [{ level: 'info', icon: 'fas fa-car-side', title: 'Add a vehicle', text: 'Create or select a vehicle to start tracking alerts.' }];
-            if (logs.length === 0) return [{ level: 'info', icon: 'fas fa-clipboard-list', title: 'No entries yet', text: 'Add a fuel or service entry to unlock vehicle alerts.' }];
+            if (!appState.activeVehicle) return [{ level: 'info', icon: 'vehicle', title: 'Add a vehicle', text: 'Create or select a vehicle to start tracking alerts.' }];
+            if (logs.length === 0) return [{ level: 'info', icon: 'receipt', title: 'No entries yet', text: 'Add a fuel or service entry to unlock vehicle alerts.' }];
 
             const alerts = [];
             const sortedLogs = [...logs].sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer));
@@ -2256,18 +2401,18 @@
             if (lastFuel) {
                 const idleDays = daysBetweenLocalDates(lastFuel.date);
                 if (idleDays >= 14) {
-                    alerts.push({ level: 'warning', icon: 'fas fa-gas-pump', title: 'Fuel log stale', text: `Last fuel entry was ${idleDays} days ago.` });
+                    alerts.push({ level: 'warning', icon: 'gas-pump', title: 'Fuel log stale', text: `Last fuel entry was ${idleDays} days ago.` });
                 }
                 if (trailingPartial) {
-                    alerts.push({ level: 'info', icon: 'fas fa-circle-half-stroke', title: 'Open partial fill', text: 'Next full tank will complete the MPG cycle.' });
+                    alerts.push({ level: 'info', icon: 'partial', title: 'Open partial fill', text: 'Next full tank will complete the MPG cycle.' });
                 }
             }
 
             if (monthlySummary.pastAverage && monthlySummary.current > monthlySummary.pastAverage * 1.2) {
-                alerts.push({ level: 'warning', icon: 'fas fa-chart-line', title: 'Spend pace high', text: `This month is above the recent average by ${formatCurrency(monthlySummary.current - monthlySummary.pastAverage, true)}.` });
+                alerts.push({ level: 'warning', icon: 'trend-up', title: 'Spend pace high', text: `This month is above the recent average by ${formatCurrency(monthlySummary.current - monthlySummary.pastAverage, true)}.` });
             }
 
-            return alerts.length ? alerts.slice(0, 4) : [{ level: 'ok', icon: 'fas fa-circle-check', title: 'All clear', text: 'No active vehicle alerts right now.' }];
+            return alerts.length ? alerts.slice(0, 4) : [{ level: 'ok', icon: 'check-circle', title: 'All clear', text: 'No active vehicle alerts right now.' }];
         }
 
         function renderAlerts(logs, monthlySummary) {
@@ -2289,7 +2434,7 @@
             const list = document.getElementById('alertsList');
             if (!list) return;
             list.innerHTML = alerts.map(alert => `<div class="border rounded-lg p-3 flex items-start gap-3 ${levelStyles[alert.level] || levelStyles.info}">
-                <div class="w-9 h-9 rounded-lg bg-white/70 dark:bg-gray-950/30 flex items-center justify-center shrink-0"><i class="${alert.icon}"></i></div>
+                <div class="w-9 h-9 rounded-lg bg-white/70 dark:bg-gray-950/30 flex items-center justify-center shrink-0">${icon(alert.icon)}</div>
                 <div>
                     <p class="text-sm font-black text-gray-900 dark:text-white">${escapeHTML(alert.title)}</p>
                     <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">${escapeHTML(alert.text)}</p>
@@ -2485,7 +2630,7 @@
             const isEditing = editingVehicleId === v.id;
             return `<article class="${isActive ? 'border-blue-300 dark:border-blue-700 ring-2 ring-blue-100 dark:ring-blue-900/40' : 'border-gray-200 dark:border-gray-700'} overflow-hidden border rounded-xl bg-white dark:bg-gray-900 shadow-sm">
                 <div class="relative h-36 bg-gray-100 dark:bg-gray-800">
-                    <img src="car-profile.png" alt="" class="w-full h-full object-cover">
+                    <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-900 via-gray-900 to-gray-950"><img src="assets/icons/vehicle.svg" alt="" class="w-20 h-20 -mt-6 opacity-90"></div>
                     <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
                         <button type="button" onclick="window.switchVehicle('${escapeEventArg(v.id)}')" class="text-left">
                             <p class="text-lg font-black text-white leading-tight">${escapeHTML(v.name)}</p>
@@ -2493,10 +2638,10 @@
                         </button>
                     </div>
                     <div class="absolute top-2 right-2">
-                        <button type="button" onclick="event.stopPropagation(); window.toggleVehicleMenu('${escapeEventArg(v.id)}')" class="w-9 h-9 rounded-full bg-white/90 dark:bg-gray-950/90 text-gray-700 dark:text-gray-200 shadow" aria-label="Vehicle actions"><i class="fas fa-ellipsis-vertical text-sm"></i></button>
+                        <button type="button" onclick="event.stopPropagation(); window.toggleVehicleMenu('${escapeEventArg(v.id)}')" class="w-9 h-9 rounded-full bg-white/90 dark:bg-gray-950/90 text-gray-700 dark:text-gray-200 shadow" aria-label="Vehicle actions"><svg class="ic text-sm" aria-hidden="true"><use href="#l-more"/></svg></button>
                         <div class="${isMenuOpen ? '' : 'hidden'} absolute right-0 mt-2 w-36 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl p-1 z-20">
-                            <button type="button" onclick="window.editVehicleProfile('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"><i class="fas fa-pen mr-2 text-xs"></i>Edit</button>
-                            <button type="button" onclick="window.deleteVehicle('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"><i class="fas fa-trash-alt mr-2 text-xs"></i>Delete</button>
+                            <button type="button" onclick="window.editVehicleProfile('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"><svg class="ic mr-2 text-xs" aria-hidden="true"><use href="#l-edit"/></svg>Edit</button>
+                            <button type="button" onclick="window.deleteVehicle('${escapeEventArg(v.id)}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"><svg class="ic mr-2 text-xs" aria-hidden="true"><use href="#l-delete"/></svg>Delete</button>
                         </div>
                     </div>
                 </div>
@@ -2509,7 +2654,7 @@
                     <div class="space-y-1 text-xs text-gray-500 dark:text-gray-400">
                         <p><span class="font-bold text-gray-700 dark:text-gray-200">Mode:</span> ${escapeHTML(detailLine)}</p>
                         <p><span class="font-bold text-gray-700 dark:text-gray-200">Plate:</span> ${escapeHTML(maskSensitive(v.licensePlate))}</p>
-                        <p class="flex items-center gap-2"><span><span class="font-bold text-gray-700 dark:text-gray-200">VIN:</span> ${escapeHTML(maskSensitive(v.vin))}</span><button type="button" onclick="window.copyVin('${escapeEventArg(v.id)}')" class="w-7 h-7 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300" aria-label="Copy VIN"><i class="fas fa-copy text-[10px]"></i></button></p>
+                        <p class="flex items-center gap-2"><span><span class="font-bold text-gray-700 dark:text-gray-200">VIN:</span> ${escapeHTML(maskSensitive(v.vin))}</span><button type="button" onclick="window.copyVin('${escapeEventArg(v.id)}')" class="w-7 h-7 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300" aria-label="Copy VIN"><svg class="ic text-[10px]" aria-hidden="true"><use href="#l-copy"/></svg></button></p>
                     </div>
                     ${isEditing ? renderVehicleProfileForm(v, v.id, false) : ''}
                 </div>
@@ -2545,7 +2690,7 @@
                 <input id="vehicleStartOdo-${escapeHTML(formId)}" value="${escapeHTML(v.startingOdometer || '')}" placeholder="Starting odometer" inputmode="numeric" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">
                 <div class="col-span-2 flex gap-1">
                     <input id="vehicleVin-${escapeHTML(formId)}" value="${escapeHTML(v.vin || '')}" placeholder="VIN" maxlength="17" class="min-w-0 flex-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white uppercase">
-                    ${isNew ? '' : `<button type="button" onclick="window.copyVin('${escapeEventArg(v.id)}')" class="w-9 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300" aria-label="Copy VIN"><i class="fas fa-copy text-xs"></i></button>`}
+                    ${isNew ? '' : `<button type="button" onclick="window.copyVin('${escapeEventArg(v.id)}')" class="w-9 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300" aria-label="Copy VIN"><svg class="ic text-xs" aria-hidden="true"><use href="#l-copy"/></svg></button>`}
                 </div>
                 <textarea id="vehicleNotes-${escapeHTML(formId)}" rows="2" placeholder="Notes" class="col-span-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs text-gray-900 dark:text-white">${escapeHTML(v.notes || '')}</textarea>
                 <button type="button" onclick="window.saveVehicleProfile('${escapeEventArg(formId)}')" class="bg-blue-600 hover:bg-blue-700 text-white rounded-lg p-2 text-xs font-bold">Save Profile</button>
@@ -2722,10 +2867,10 @@
                 const date = new Date(item.date + 'T12:00:00');
                 const d = date.getDate(), m = date.toLocaleString('en-US',{month:'short'});
                 if(item.type==='service') {
-                    return `<div onclick="window.editEntry('${escapeEventArg(item.id)}')" class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border-l-4 border-purple-500 dark:border-purple-600 active:scale-[0.98] transition-transform cursor-pointer flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-2 text-center min-w-[50px]"><div class="text-xs text-purple-400 font-bold uppercase">${m}</div><div class="text-xl font-black text-purple-700 dark:text-purple-400 leading-none">${d}</div></div><div><div class="text-sm font-bold text-gray-800 dark:text-white mb-1">${escapeHTML(item.serviceType)}</div><div class="text-[10px] text-gray-400 font-mono">ODO: ${toFiniteNumber(item.odometer).toLocaleString()}</div></div></div><div class="text-right"><span class="block text-sm font-black text-gray-700 dark:text-gray-200">$${toFiniteNumber(item.serviceCost).toFixed(2)}</span><span class="text-[9px] text-purple-400 uppercase font-bold"><i class="fas fa-wrench"></i> Service</span></div></div>`;
+                    return `<div onclick="window.editEntry('${escapeEventArg(item.id)}')" class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border-l-4 border-purple-500 dark:border-purple-600 active:scale-[0.98] transition-transform cursor-pointer flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-2 text-center min-w-[50px]"><div class="text-xs text-purple-400 font-bold uppercase">${m}</div><div class="text-xl font-black text-purple-700 dark:text-purple-400 leading-none">${d}</div></div><div><div class="text-sm font-bold text-gray-800 dark:text-white mb-1">${escapeHTML(item.serviceType)}</div><div class="text-[10px] text-gray-400 font-mono">ODO: ${toFiniteNumber(item.odometer).toLocaleString()}</div></div></div><div class="text-right"><span class="block text-sm font-black text-gray-700 dark:text-gray-200">$${toFiniteNumber(item.serviceCost).toFixed(2)}</span><span class="text-[9px] text-purple-400 uppercase font-bold"><svg class="ic" aria-hidden="true"><use href="#l-maintenance"/></svg> Service</span></div></div>`;
                 } else {
                     let mpgBadge = item.isStart ? `<span class="bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 text-[10px] font-bold px-2 py-1 rounded">START</span>` : item.isPartialLog ? `<span class="bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-[10px] font-bold px-2 py-1 rounded">PARTIAL</span>` : `<span class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-black px-2 py-1 rounded">${item.mpg.toFixed(1)} <span class="text-[9px] font-normal opacity-75">MPG</span></span>`;
-                    return `<div onclick="window.editEntry('${escapeEventArg(item.id)}')" class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-50 dark:border-gray-700 active:scale-[0.98] transition-transform cursor-pointer flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-2 text-center min-w-[50px]"><div class="text-xs text-gray-400 font-bold uppercase">${m}</div><div class="text-xl font-black text-gray-700 dark:text-gray-200 leading-none">${d}</div></div><div><div class="flex items-center gap-3 text-sm font-medium text-gray-600 dark:text-gray-300 mb-1"><span class="flex items-center gap-1"><i class="fas fa-road text-gray-300 dark:text-gray-500 text-xs"></i> ${item.isStart ? '0' : toFiniteNumber(item.miles).toLocaleString()}</span><span class="flex items-center gap-1"><i class="fas fa-gas-pump text-gray-300 dark:text-gray-500 text-xs"></i> ${toFiniteNumber(item.gallons).toLocaleString()}</span><span class="flex items-center gap-1 text-green-600 dark:text-green-400 font-bold"><i class="fas fa-dollar-sign text-[10px]"></i> ${toFiniteNumber(item.cost).toFixed(2)}</span></div><div class="text-[10px] text-gray-400 font-mono">ODO: ${toFiniteNumber(item.odometer).toLocaleString()}</div></div></div><div>${mpgBadge}</div></div>`;
+                    return `<div onclick="window.editEntry('${escapeEventArg(item.id)}')" class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-50 dark:border-gray-700 active:scale-[0.98] transition-transform cursor-pointer flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-2 text-center min-w-[50px]"><div class="text-xs text-gray-400 font-bold uppercase">${m}</div><div class="text-xl font-black text-gray-700 dark:text-gray-200 leading-none">${d}</div></div><div><div class="flex items-center gap-3 text-sm font-medium text-gray-600 dark:text-gray-300 mb-1"><span class="flex items-center gap-1"><svg class="ic text-gray-300 dark:text-gray-500 text-xs" aria-hidden="true"><use href="#l-cost-mile"/></svg> ${item.isStart ? '0' : toFiniteNumber(item.miles).toLocaleString()}</span><span class="flex items-center gap-1"><svg class="ic text-gray-300 dark:text-gray-500 text-xs" aria-hidden="true"><use href="#l-gas-pump"/></svg> ${toFiniteNumber(item.gallons).toLocaleString()}</span><span class="flex items-center gap-1 text-green-600 dark:text-green-400 font-bold"><svg class="ic text-[10px]" aria-hidden="true"><use href="#l-price"/></svg> ${toFiniteNumber(item.cost).toFixed(2)}</span></div><div class="text-[10px] text-gray-400 font-mono">ODO: ${toFiniteNumber(item.odometer).toLocaleString()}</div></div></div><div>${mpgBadge}</div></div>`;
                 }
             }).join('');
         }
@@ -2841,8 +2986,8 @@
         }
 
         function getChartOptions(config, isDark) {
-            const gridColor = isDark ? '#374151' : '#E5E7EB';
-            const textColor = isDark ? '#9CA3AF' : '#6B7280';
+            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,20,36,0.08)';
+            const textColor = isDark ? '#A3ABC2' : '#545C73';
             const currencyMode = config.mode === 'monthly' || config.mode === 'split';
             return {
                 responsive: true,

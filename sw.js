@@ -1,9 +1,9 @@
-const CACHE_NAME = 'fuel-tracker-v2.9.11';
+const CACHE_NAME = 'fuel-tracker-v3.0.0-beta.1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './firebase-messaging-sw.js',
-  './car-profile.png',
+  './assets/icons/vehicle.svg',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -11,7 +11,7 @@ const CORE_ASSETS = [
 const OPTIONAL_ASSETS = [
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/chart.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap',
   'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js',
   'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js',
   'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js',

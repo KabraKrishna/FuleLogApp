@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v2.9.11`
+**Version:** `v3.0.0-beta.1`
 
 ## Key Features
 
@@ -63,7 +63,9 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 | `manifest.json` | PWA metadata |
 | `icon-192.png` | PWA icon |
 | `icon-512.png` | PWA icon |
-| `car-profile.png` | Generic vehicle profile image used in Garage cards |
+| `assets/fuel-icons-line.svg` | Line glyph sprite (16-24px UI icons); inlined in `index.html`, keep both in sync |
+| `assets/fuel-icons.svg`, `assets/icons/` | Filled 48px icons (sprite and single files) |
+| `assets/illustrations/` | Night-drive illustrations for empty and success states |
 
 ## Running Locally
 
@@ -107,7 +109,7 @@ Copy these files to the UAT branch/repo:
 - `index.html`
 - `sw.js`
 - `firebase-messaging-sw.js`
-- `car-profile.png`
+- `assets/`
 - `manifest.json`
 - `icon-192.png`
 - `icon-512.png`
@@ -117,13 +119,13 @@ After deployment:
 1. Open UAT in a fresh browser session.
 2. Sign in.
 3. Add a vehicle profile.
-4. Confirm Garage card image loads.
+4. Confirm the Garage card shows the vehicle icon.
 5. Edit and save a vehicle profile.
 6. Add fuel and service entries.
 7. Confirm reminder and alert updates.
 8. Test the Air Filter alert by logging the suggested service entry.
 9. Export and restore a backup.
-10. Confirm the service worker cache version is `fuel-tracker-v2.9.11`.
+10. Confirm the service worker cache version is `fuel-tracker-v3.0.0-beta.1`.
 
 ## Data Privacy Notes
 
