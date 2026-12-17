@@ -8,6 +8,7 @@ Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer 
 - Home rebuilt: MPG gauge with a "above/below your average" pill, Last tank / Cost per mile / Odometer, a "Spent this month" card (fuel + service, average month, segmented bar), Trends card and a "Service coming up" list (top 3 reminders).
 - First-run states: no vehicle, no entries yet, and only-one-fill-up, each with a single call to action.
 - Trends chart cut to three views: MPG (last 10 tanks), Spend (last 6 months, fuel + service stacked) and Price per gallon (last 10 fills). Cost per mile and Split charts are gone.
+- Uses the filled icon and illustration library: empty-garage and refueling-log art on the first-run cards, filled service icons and reminder icon in Service coming up, vehicle icon in the header pill.
 - Removed from Home: Decision Cues, Notes, Monthly Summary with its month selector, Total Ownership Cost, Usage and the duplicate bars. The navigation bar is unchanged until item 7.
 
 ## 3.0.0-beta.2 (Login)

@@ -9,6 +9,16 @@ const CORE_ASSETS = [
   './icon-512.png'
 ];
 const OPTIONAL_ASSETS = [
+  'assets/illustrations/empty-garage.svg',
+  'assets/illustrations/refueling-log.svg',
+  'assets/icons/vehicle.svg',
+  'assets/icons/reminder.svg',
+  'assets/icons/oil-change.svg',
+  'assets/icons/tire.svg',
+  'assets/icons/air-filter.svg',
+  'assets/icons/inspection.svg',
+  'assets/icons/maintenance.svg',
+  'assets/icons/gas-pump.svg',
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/chart.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap',
