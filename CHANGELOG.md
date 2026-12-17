@@ -5,10 +5,11 @@ Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer 
 
 ## 3.0.0-beta.6 (Garage)
 - Garage and Settings are now one screen without the app header. The top shows your avatar, name and email, with a Sign out button on the right.
-- A swipeable row of car cards (name, make and year, plate, ACTIVE badge, edit button) followed by an "Add a car" card (an illustration and "Add your first car" when you have none; capped accounts see "N of M used"). The selected card has an inset outline so it is never clipped. Swiping to a car makes it the active car; the Home picker stays in sync.
-- One scrollable tab row below the cards: **Preferences** (install app, theme Auto/Dark/Light, push), **Data** (CSV export; JSON backup and restore for the primary user only), **Service** (reminders as rows with a progress ring, due text and an OK / SOON / DUE / OVERDUE / OFF chip; tap a row to edit it, switch it on or off, or log the service) and **Details** (year/make/model, fuel, plate, VIN with copy, start odometer, counts, notes, Edit and Delete for the selected car). Swiping cards does not change the tab.
-- The bottom nav still has five buttons. Garage opens the Service tab, Settings opens Preferences. Adding the first car, "Set up" on Home and the first-run prompt open the right place. The separate Settings screen and the old vehicle list are gone.
-- New asset `assets/illustrations/car-card.svg`. No data, schema or rules changes.
+- A swipeable row of car cards (name, make and year, plate, ACTIVE badge, info button) followed by an "Add a car" card (an illustration and "Add your first car" when you have none; capped accounts see "N of M used"). The selected card has an inset outline so it is never clipped. Swiping to a car makes it the active car; the Home picker stays in sync.
+- The info button opens a sheet for that car: year/make/model, fuel, plate, VIN with copy, start odometer, counts, notes, and Edit and Delete. The Add card opens the same sheet with the new-car form.
+- One scrollable tab row below the cards: **Preferences** (install app, theme Auto/Dark/Light, push), **Data** (CSV export; JSON backup and restore for the primary user only) and **Service** (reminders as rows with a progress ring, due text and an OK / SOON / DUE / OVERDUE / OFF chip; tap a row to edit it, switch it on or off, or log the service). Swiping cards does not change the tab.
+- The bottom nav still has five buttons. Garage opens Service, Settings opens Preferences. Adding the first car, "Set up" on Home and the first-run prompt open the right place. The separate Settings screen and the old vehicle list are gone.
+- New asset `assets/illustrations/car-card.svg` and an `info` line glyph. No data, schema or rules changes.
 
 ## 3.0.0-beta.5 (Add entry)
 - New glass sheet for adding and editing entries, with a Fuel / Service switch (hidden when editing) and a date pill.
