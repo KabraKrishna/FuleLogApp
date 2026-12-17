@@ -3,6 +3,17 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.0-beta.1 (Foundation)
+First step of the 3.0.0 redesign. Shared styles only; each screen is rebuilt in its own later beta.
+- New palette: deep navy base with soft glows, electric blue accent, amber kept for warnings and violet for service. Tailwind's gray and blue scales are remapped to it, so every current screen already picks up the new colours.
+- Inter for text and Space Grotesk for numbers, from Google Fonts, cached by the service worker as optional assets (system fonts if they fail).
+- Glass card and sheet styles, accent fill, number and label styles, as shared classes for the screen rebuilds.
+- Theme switch in Settings is now Auto / Dark / Light, default Dark. It is applied before first paint, so there is no light flash. Anyone who had picked light mode in 2.x keeps it. The browser bar colour (`theme-color`) and the manifest follow the new base colour.
+- Font Awesome removed. Icons come from the project's own line glyph set, inlined as an SVG sprite. Nine glyphs were added to cover what Font Awesome provided (close, chevron, check, warning, copy, more, upload, bell off, Google mark).
+- Icon library committed under `assets/`: 46 filled icons, the line sprite and 8 illustrations, with embedded provenance metadata stripped to keep files small.
+- `car-profile.png` (1.6 MB, precached on every install) removed. Garage cards show the vehicle icon instead until the Garage rebuild.
+- Chart grid and label colours updated for the new palette.
+
 ## 2.9.11
 - No more auto-created "My Car" vehicle. A user with no vehicles is taken to the Vehicles tab with the Add Vehicle form open (once per sign-in) and creates their own profile.
 - Default reminders are still seeded, in `rem0`..`rem3`, once the user's first vehicle exists.

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google or Email/Password Auth + Firestore) cloud sync. Current release is in `CHANGELOG.md`; stay on 2.9.x (patch bump per change) until enhancement work starts, even though the branch is `dev-3.0.0`.
+Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google or Email/Password Auth + Firestore) cloud sync. Current release is in `CHANGELOG.md`. 3.0.0 is the redesign: each screen ships as its own commit and pull request into `dev-3.0.0` versioned `3.0.0-beta.N` (bump `CACHE_NAME` every time), and the last one is plain `3.0.0`.
 
 ## Working rules from the owner
 
@@ -52,8 +52,16 @@ Almost all logic lives in one file, `index.html` (~2,700 lines): markup, Tailwin
 
 **Backup/restore** is primary-user only (`canUseBackupRestore()`), because backups use random ids that the caps reject. **Restore** (`restoreFirebaseData`) deletes docs not in the backup and writes the rest in chunks of 450 batched ops. It is not atomic across chunks.
 
+## Design system (3.0.0)
+
+- Colours are CSS variables in the `<style>` block (`:root` light, `.dark` dark): navy base `#060A16`, electric blue accent `#4C8DFF`/`#7DB2FF`, amber only for warnings, violet for service. Tailwind's `gray` and `blue` scales are remapped to match in `tailwind.config`, so old `gray-*`/`blue-*` classes follow the palette until each screen is rebuilt.
+- Utilities: `.glass` (cards, chrome), `.glass-sheet` (sheets, dialogs), `.accent-fill` (primary action, active state), `.num` (Space Grotesk tabular numbers), `.lbl` (small caps label), `.ic` (icon sized by font-size).
+- Theme: `themePreference` in localStorage = `auto|dark|light`, default `dark`. A `<head>` script applies it before paint; `applyTheme()` keeps the class, `theme-color` meta and the Settings switch in sync.
+- Icons: no icon font. `icon(name, classes)` returns `<svg class="ic"><use href="#l-name"/></svg>` from the line sprite inlined at the top of `<body>` (copy of `assets/fuel-icons-line.svg`). Add a glyph to both.
+
 ## Duplicated values to keep in sync
 
+- Icon sprite: `assets/fuel-icons-line.svg` and its inline copy in `index.html`.
 - Release version: `sw.js` `CACHE_NAME` (`fuel-tracker-vX.Y.Z`), the footer text in `index.html`, `README.md`, and a `CHANGELOG.md` entry. Bump `CACHE_NAME` on every release, or installed PWAs keep serving old assets.
 - Firebase SDK version (`11.6.1`): imports in `index.html`, `importScripts` in both service workers, and `OPTIONAL_ASSETS` in `sw.js`.
 

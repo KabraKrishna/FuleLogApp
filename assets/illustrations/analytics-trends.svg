@@ -1,0 +1,44 @@
+<svg viewBox="0 0 400 300" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="ilSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1430"/><stop offset="0.7" stop-color="#070C1E"/><stop offset="1" stop-color="#050814"/></linearGradient>
+<radialGradient id="ilGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#4C8DFF" stop-opacity="0.55"/><stop offset="1" stop-color="#4C8DFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ilGlowT" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#22C3AE" stop-opacity="0.5"/><stop offset="1" stop-color="#22C3AE" stop-opacity="0"/></radialGradient>
+<radialGradient id="ilGlowV" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#8E74FF" stop-opacity="0.5"/><stop offset="1" stop-color="#8E74FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="ilBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B5D3FF"/><stop offset="0.35" stop-color="#5A97FF"/><stop offset="0.75" stop-color="#2E62D9"/><stop offset="1" stop-color="#1A3A8F"/></linearGradient>
+<linearGradient id="ilBodyV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2D9FF"/><stop offset="0.4" stop-color="#9F88FF"/><stop offset="1" stop-color="#4B30B8"/></linearGradient>
+<linearGradient id="ilGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A4280"/><stop offset="0.5" stop-color="#101C3E"/><stop offset="1" stop-color="#0A1330"/></linearGradient>
+<linearGradient id="ilPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2B58" stop-opacity="0.95"/><stop offset="1" stop-color="#0C1532" stop-opacity="0.95"/></linearGradient>
+<linearGradient id="ilEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD8FF" stop-opacity="0.9"/><stop offset="0.5" stop-color="#4C8DFF" stop-opacity="0.35"/><stop offset="1" stop-color="#4C8DFF" stop-opacity="0.1"/></linearGradient>
+<linearGradient id="ilCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE2FF" stop-opacity="0.45"/><stop offset="1" stop-color="#CFE2FF" stop-opacity="0"/></linearGradient>
+<linearGradient id="ilBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E6F4FF" stop-opacity="0.55"/><stop offset="1" stop-color="#E6F4FF" stop-opacity="0"/></linearGradient>
+<linearGradient id="ilScan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9AF3FF" stop-opacity="0"/><stop offset="1" stop-color="#9AF3FF" stop-opacity="0.45"/></linearGradient>
+<linearGradient id="ilArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DFF" stop-opacity="0.6"/><stop offset="1" stop-color="#4C8DFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="ilAccent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9CC4FF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient>
+<linearGradient id="ilTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8FFF2"/><stop offset="1" stop-color="#22C3AE"/></linearGradient>
+<linearGradient id="ilAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A8"/><stop offset="1" stop-color="#FFAE3A"/></linearGradient>
+<linearGradient id="ilFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A3A"/><stop offset="1" stop-color="#060A16"/></linearGradient>
+<linearGradient id="ilPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE7FB"/></linearGradient>
+<linearGradient id="ilFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="ilFadeUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="ilRefl"><rect x="-130" y="-80" width="260" height="90" fill="url(#ilFadeUp)"/></mask>
+<filter id="ilBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="ilBlurS" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+<pattern id="ilGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#4C8DFF" stroke-opacity="0.08"/></pattern>
+</defs><rect width="400" height="300" fill="url(#ilSky)"/><rect width="400" height="300" fill="url(#ilGrid)"/>
+<ellipse cx="220" cy="140" rx="190" ry="120" fill="url(#ilGlow)" opacity="0.7"/>
+<g transform="translate(20 30)"><rect width="200" height="150" rx="18" fill="url(#ilPanel)" stroke="url(#ilEdge)" stroke-width="1.4"/>
+<g fill="#4C8DFF"><circle cx="18" cy="18" r="3.5"/><circle cx="30" cy="18" r="3.5" opacity="0.6"/><circle cx="42" cy="18" r="3.5" opacity="0.3"/></g>
+<rect x="18" y="32" width="70" height="5" rx="2.5" fill="#A3ABC2" opacity="0.5"/><rect x="18" y="42" width="44" height="5" rx="2.5" fill="#A3ABC2" opacity="0.3"/>
+<g transform="translate(-18 -2)"><rect x="36" y="116" width="13" height="34" rx="3" fill="url(#ilAccent)" opacity="0.45"/><rect x="58" y="98" width="13" height="52" rx="3" fill="url(#ilAccent)" opacity="0.52"/><rect x="80" y="110" width="13" height="40" rx="3" fill="url(#ilAccent)" opacity="0.59"/><rect x="102" y="84" width="13" height="66" rx="3" fill="url(#ilAccent)" opacity="0.66"/><rect x="124" y="92" width="13" height="58" rx="3" fill="url(#ilAccent)" opacity="0.73"/><rect x="146" y="70" width="13" height="80" rx="3" fill="url(#ilAccent)" opacity="0.80"/><rect x="168" y="58" width="13" height="92" rx="3" fill="url(#ilAccent)" opacity="0.87"/></g></g>
+<g transform="translate(120 70)"><rect width="230" height="150" rx="18" fill="url(#ilPanel)" stroke="url(#ilEdge)" stroke-width="1.4"/><rect x="1" y="1" width="228" height="40" rx="17" fill="#fff" opacity="0.04"/>
+<text x="18" y="26" font-family="Inter,Arial" font-size="9" font-weight="700" letter-spacing="1" fill="#A3ABC2">MPG · 6 MONTHS</text>
+<text x="18" y="50" font-family="Space Grotesk,Arial" font-size="22" font-weight="700" fill="#F5F7FB">34.2</text><text x="68" y="50" font-family="Inter,Arial" font-size="10" font-weight="700" fill="#5EEAD4">▲ 6%</text>
+<path d="M18 122L52 104L84 112L116 86L150 92L184 66L212 58V140H18Z" fill="url(#ilArea)"/>
+<path d="M18 122L52 104L84 112L116 86L150 92L184 66L212 58" fill="none" stroke="#CFE2FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 122L52 104L84 112L116 86L150 92L184 66L212 58" fill="none" stroke="#4C8DFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" filter="url(#ilBlurS)"/>
+<circle cx="52" cy="104" r="4.5" fill="#060A16" stroke="#9AF3FF" stroke-width="2.4"/><circle cx="116" cy="86" r="4.5" fill="#060A16" stroke="#9AF3FF" stroke-width="2.4"/><circle cx="184" cy="66" r="4.5" fill="#060A16" stroke="#9AF3FF" stroke-width="2.4"/>
+<circle cx="212" cy="58" r="7" fill="#9AF3FF" opacity="0.35"/><circle cx="212" cy="58" r="4" fill="#fff"/></g>
+<g transform="translate(36 200)"><rect width="120" height="80" rx="18" fill="#0E1A3A" stroke="url(#ilEdge)" stroke-width="1.4"/>
+<path d="M28 58a32 32 0 0 1 64 0" fill="none" stroke="#2A3352" stroke-width="8" stroke-linecap="round"/><path d="M28 58a32 32 0 0 1 54-23" fill="none" stroke="url(#ilAccent)" stroke-width="8" stroke-linecap="round"/>
+<path d="M60 58l15-16" stroke="#F5F7FB" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="58" r="4" fill="#4C8DFF"/>
+<text x="60" y="74" text-anchor="middle" font-family="Inter,Arial" font-size="7" font-weight="800" letter-spacing="1.4" fill="#A3ABC2">MPG</text></g>
+<g transform="translate(262 236)"><rect width="120" height="40" rx="12" fill="#0E1A3A" fill-opacity="0.85" stroke="url(#ilEdge)" stroke-width="1.2"/><rect x="1" y="1" width="118" height="20.0" rx="11" fill="#fff" opacity="0.04"/><circle cx="18" cy="20.0" r="9" fill="#9AF3FF" fill-opacity="0.22"/><circle cx="18" cy="20.0" r="3.4" fill="#9AF3FF"/><text x="34" y="18.0" font-family="Inter,Arial" font-size="8" font-weight="600" fill="#A3ABC2" letter-spacing="0.6">COST PER MILE</text><text x="34" y="30.0" font-family="Space Grotesk,Arial" font-size="12" font-weight="700" fill="#F5F7FB">$0.11 / mi</text></g>
+<path transform="translate(360 40) scale(0.9)" d="M0-8C1 -2 2-1 8 0 2 1 1 2 0 8-1 2-2 1-8 0-2-1-1-2 0-8z" fill="#CFE2FF" opacity="0.9"/><path transform="translate(240 30) scale(0.5)" d="M0-8C1 -2 2-1 8 0 2 1 1 2 0 8-1 2-2 1-8 0-2-1-1-2 0-8z" fill="#9AF3FF" opacity="0.9"/><path transform="translate(20 240) scale(0.5)" d="M0-8C1 -2 2-1 8 0 2 1 1 2 0 8-1 2-2 1-8 0-2-1-1-2 0-8z" fill="#CFE2FF" opacity="0.9"/></svg>
