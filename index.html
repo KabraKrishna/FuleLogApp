@@ -256,28 +256,25 @@
     </div>
 
     <!-- Top Nav -->
-    <nav class="bg-white/95 dark:bg-gray-900/95 text-gray-900 dark:text-white p-3 sticky top-0 z-40 shadow-sm border-b border-gray-200 dark:border-gray-800 backdrop-blur transition-colors duration-200">
+    <nav class="glass sticky top-0 z-40 px-4 pt-4 pb-3 transition-colors duration-200" style="border-radius:0 0 26px 26px;border-top:0">
         <div class="max-w-5xl mx-auto flex flex-col gap-3">
-            <div class="flex justify-between items-center">
-                <h1 class="text-lg font-bold flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center"><svg class="ic text-sm" aria-hidden="true"><use href="#l-gas-pump"/></svg></span>
-                    Tracker Pro
-                    <span id="syncStatus" class="text-[10px] bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-800 px-2 py-0.5 rounded-full opacity-0 transition-opacity">Saved</span>
+            <div class="flex justify-between items-center gap-3">
+                <h1 class="flex items-center gap-2.5 min-w-0">
+                    <img src="assets/icons/gas-pump.svg" alt="" width="32" height="32" class="w-8 h-8 shrink-0">
+                    <span id="appBrand" class="text-lg font-bold tracking-tight truncate">Fuel Tracker</span>
+                    <span id="syncStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full opacity-0 transition-opacity" style="background:rgba(76,141,255,0.16);color:var(--accent)">Saved</span>
                 </h1>
-                <div class="flex items-center gap-2">
-                    <button id="alertsButton" type="button" onclick="window.toggleAlerts()" title="Open alerts" aria-label="Open alerts" class="relative w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition text-gray-600 dark:text-gray-300">
-                        <svg class="ic" aria-hidden="true"><use href="#l-alert"/></svg>
-                        <span id="alertBadge" class="hidden absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-black items-center justify-center border-2 border-white dark:border-gray-900">0</span>
-                    </button>
-                </div>
+                <button id="alertsButton" type="button" onclick="window.toggleAlerts()" title="Open alerts" aria-label="Open alerts" class="glass relative w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center">
+                    <svg class="ic text-xl" aria-hidden="true"><use href="#l-alert"/></svg>
+                    <span id="alertBadge" class="hidden absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black items-center justify-center" style="background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 2px var(--bg)">0</span>
+                </button>
             </div>
             <div class="relative">
-                <select id="vehicleSelect" onchange="window.switchVehicle(this.value)" 
-                    class="w-full bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 text-sm rounded-lg p-2.5 focus:ring-blue-500 focus:border-blue-500 font-semibold appearance-none transition-colors">
+                <img src="assets/icons/vehicle.svg" alt="" class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full p-1" style="background:rgba(255,255,255,0.14)">
+                <select id="vehicleSelect" onchange="window.switchVehicle(this.value)" aria-label="Vehicle"
+                    class="glass w-full h-11 rounded-full pl-12 pr-10 text-base font-semibold appearance-none outline-none focus:ring-2 focus:ring-[var(--accent)]" style="color:var(--text)">
                 </select>
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 dark:text-gray-300">
-                    <svg class="ic text-xs" aria-hidden="true"><use href="#l-chevron-down"/></svg>
-                </div>
+                <svg class="ic text-base pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true"><use href="#l-chevron-down"/></svg>
             </div>
         </div>
     </nav>
@@ -286,193 +283,66 @@
     <main class="max-w-5xl mx-auto p-4 md:p-6 relative space-y-6 pb-32">
 
         <!-- HOME -->
-        <section id="tab-dashboard" data-tab-panel class="space-y-5 animate-fade-in">
-            <div class="flex items-start justify-between gap-4">
-                <div>
-                    <p class="text-xs font-bold uppercase text-gray-400 dark:text-gray-500">Home</p>
-                    <h2 id="dashboardVehicleName" class="text-2xl font-black text-gray-900 dark:text-white leading-tight">--</h2>
+        <section id="tab-dashboard" data-tab-panel class="space-y-3 animate-fade-in">
+            <!-- First run: no vehicle yet, or no entries yet -->
+            <div id="homeFirstRun" class="hidden space-y-4">
+                <div class="glass rounded-[28px] px-[22px] py-8 flex flex-col items-center gap-3.5 text-center">
+                    <img id="homeFirstRunArt" src="assets/illustrations/empty-garage.svg" alt="" class="w-full max-w-[300px] rounded-2xl">
+                    <h2 id="homeFirstRunTitle" class="text-[22px] font-bold tracking-tight">Add your vehicle</h2>
+                    <p id="homeFirstRunText" class="text-sm text-muted leading-normal max-w-[280px]">Start with a name and the current odometer. You can add the make, model and VIN later.</p>
+                    <button id="homeFirstRunBtn" type="button" onclick="window.homeFirstRunAction()" class="accent-fill w-full h-[54px] rounded-[18px] font-bold text-base mt-1.5" style="box-shadow:inset 0 1px 0 rgba(255,255,255,0.35)">Add vehicle</button>
                 </div>
+                <div id="homeSteps" class="glass rounded-3xl px-[18px] py-1.5"></div>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                    <p class="text-[10px] text-gray-400 uppercase font-bold">Average MPG</p>
-                    <div class="flex items-baseline mt-2">
-                        <p class="text-3xl font-black text-blue-700 dark:text-blue-400" id="overallMpg">--</p>
-                        <span class="text-xs ml-1 text-gray-400">mpg</span>
+            <div id="homeData" class="space-y-3">
+                <!-- Average MPG gauge -->
+                <section class="glass rounded-[28px] px-[18px] pt-[22px] pb-[18px] flex flex-col items-center">
+                    <svg width="260" height="140" viewBox="0 0 260 140" aria-hidden="true">
+                        <defs><linearGradient id="homeGaugeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7DB2FF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient></defs>
+                        <path d="M26 124 A104 104 0 0 1 234 124" fill="none" stroke="var(--track)" stroke-width="16" stroke-linecap="round"/>
+                        <path id="homeGaugeValue" d="M26 124 A104 104 0 0 1 234 124" fill="none" stroke="url(#homeGaugeGrad)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)"/>
+                        <circle id="homeGaugeDot" cx="26" cy="124" r="6" fill="var(--text)"/>
+                    </svg>
+                    <div class="flex flex-col items-center gap-0.5" style="margin-top:-64px">
+                        <span id="overallMpg" class="num text-[56px] font-semibold leading-none">--</span>
+                        <span class="lbl">Average MPG</span>
                     </div>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2" id="totalMilesDisplay">-- mi</p>
-                </div>
-                <div class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                    <p class="text-[10px] text-gray-400 uppercase font-bold">This Month</p>
-                    <p class="text-3xl font-black text-green-700 dark:text-green-400 mt-2" id="monthlySpend">--</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Fuel and service</p>
-                </div>
-                <div class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                    <p class="text-[10px] text-gray-400 uppercase font-bold">Last Tank</p>
-                    <div class="flex items-baseline mt-2">
-                        <p class="text-3xl font-black text-emerald-700 dark:text-emerald-400" id="lastMpg">--</p>
-                        <span class="text-xs ml-1 text-gray-400">mpg</span>
-                    </div>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2" id="lastFuelMeta">--</p>
-                </div>
-                <div class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                    <p class="text-[10px] text-gray-400 uppercase font-bold">Cost/Mile</p>
-                    <p class="text-3xl font-black text-orange-600 dark:text-orange-400 mt-2" id="costPerMile">--</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Tracked fuel only</p>
-                </div>
-            </div>
-
-            <div class="grid lg:grid-cols-3 gap-4">
-                <section class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-lg shadow-sm p-4 border border-gray-200 dark:border-gray-800 h-72 flex flex-col">
-                    <div class="flex justify-between items-start gap-3 mb-3 shrink-0">
-                        <div class="min-w-0">
-                            <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 uppercase">Trends</h3>
-                            <p id="chartModeHint" class="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">Tank MPG with rolling average</p>
-                        </div>
-                        <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg border border-gray-200 dark:border-gray-700" aria-label="Chart mode">
-                            <button type="button" onclick="window.switchChart('mpg')" id="btn-chart-mpg" title="MPG trend" aria-label="MPG trend" class="w-8 h-8 rounded-md bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-sm">
-                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-mpg"/></svg>
-                            </button>
-                            <button type="button" onclick="window.switchChart('price')" id="btn-chart-price" title="Fuel price trend" aria-label="Fuel price trend" class="w-8 h-8 rounded-md text-gray-500 dark:text-gray-400">
-                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-gas-pump"/></svg>
-                            </button>
-                            <button type="button" onclick="window.switchChart('cpm')" id="btn-chart-cpm" title="Cost per mile trend" aria-label="Cost per mile trend" class="w-8 h-8 rounded-md text-gray-500 dark:text-gray-400">
-                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-cost-mile"/></svg>
-                            </button>
-                            <button type="button" onclick="window.switchChart('monthly')" id="btn-chart-monthly" title="Monthly spend trend" aria-label="Monthly spend trend" class="w-8 h-8 rounded-md text-gray-500 dark:text-gray-400">
-                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-history"/></svg>
-                            </button>
-                            <button type="button" onclick="window.switchChart('split')" id="btn-chart-split" title="Fuel vs service split" aria-label="Fuel vs service split" class="w-8 h-8 rounded-md text-gray-500 dark:text-gray-400">
-                                <svg class="ic text-xs" aria-hidden="true"><use href="#l-spend"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="flex-1 min-h-0">
-                        <canvas id="mainChart" class="!w-full !h-full"></canvas>
+                    <span id="mpgDelta" class="mt-3.5 inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[13px] font-semibold bg-[var(--track)]">--</span>
+                    <div class="w-full mt-[18px] pt-4 grid grid-cols-3 gap-2 text-center" style="border-top:1px solid var(--glass-border)">
+                        <div class="flex flex-col gap-0.5"><span class="lbl">Last tank</span><span id="lastMpg" class="num text-lg font-semibold">--</span></div>
+                        <div class="flex flex-col gap-0.5"><span class="lbl">Cost / mi</span><span id="costPerMile" class="num text-lg font-semibold">--</span></div>
+                        <div class="flex flex-col gap-0.5"><span class="lbl">Odometer</span><span id="latestOdo" class="num text-lg font-semibold">--</span></div>
                     </div>
                 </section>
 
-                <section class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-4 border border-gray-200 dark:border-gray-800 min-h-[180px]">
-                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 uppercase mb-4">Decision Cues</h3>
-                    <div class="space-y-3">
-                        <div title="Last full-tank MPG compared with this vehicle's average." aria-label="Last full-tank MPG compared with this vehicle's average" class="rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-3 cursor-help">
-                            <p class="text-[10px] text-blue-500 dark:text-blue-300 uppercase font-bold">Efficiency</p>
-                            <p id="efficiencySignal" class="text-sm font-black text-blue-900 dark:text-blue-100 mt-1">--</p>
-                            <div class="flex h-2 mt-3 rounded-full overflow-hidden bg-white dark:bg-gray-800 border border-blue-100 dark:border-blue-900">
-                                <div class="relative flex-1">
-                                    <div id="efficiencyWorseBar" class="absolute right-0 top-0 h-full bg-orange-400 rounded-l-full" style="width:0%"></div>
-                                </div>
-                                <div class="w-px bg-blue-300 dark:bg-blue-700"></div>
-                                <div class="relative flex-1">
-                                    <div id="efficiencyBetterBar" class="absolute left-0 top-0 h-full bg-blue-500 rounded-r-full" style="width:0%"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div title="Current month spend compared with the average of prior tracked months." aria-label="Current month spend compared with prior tracked months" class="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800 p-3 cursor-help">
-                            <p class="text-[10px] text-green-600 dark:text-green-300 uppercase font-bold">Spend Pace</p>
-                            <p id="monthlyPace" class="text-sm font-black text-green-900 dark:text-green-100 mt-1">--</p>
-                            <div class="h-2 mt-3 rounded-full bg-white dark:bg-gray-800 border border-green-100 dark:border-green-900 overflow-hidden">
-                                <div id="monthlyPaceBar" class="h-full bg-green-500 rounded-full" style="width:0%"></div>
-                            </div>
-                        </div>
-                        <div title="Share of recorded vehicle cost that came from fuel versus service." aria-label="Recorded fuel cost share versus service cost share" class="rounded-lg bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800 p-3 cursor-help">
-                            <p class="text-[10px] text-orange-600 dark:text-orange-300 uppercase font-bold">Cost Mix</p>
-                            <p id="fuelShare" class="text-sm font-black text-orange-900 dark:text-orange-100 mt-1">--</p>
-                            <div class="flex h-2 mt-3 rounded-full overflow-hidden bg-white dark:bg-gray-800 border border-orange-100 dark:border-orange-900">
-                                <div id="fuelShareFuelBar" class="h-full bg-green-500" style="width:0%"></div>
-                                <div id="fuelShareServiceBar" class="h-full bg-purple-500" style="width:0%"></div>
-                            </div>
-                        </div>
+                <!-- Spent this month -->
+                <section class="glass rounded-3xl px-[18px] py-[18px] flex flex-col gap-3.5">
+                    <div class="flex justify-between items-end gap-2">
+                        <div class="flex flex-col gap-1"><span class="lbl">Spent this month</span><span id="monthlySpend" class="num text-[34px] font-semibold leading-none">--</span></div>
+                        <span class="text-[13px] text-muted text-right"><span id="monthlyAvg">--</span><br><span id="monthlyDelta" class="font-semibold"></span></span>
                     </div>
-                </section>
-            </div>
-
-            <section class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                <div class="flex items-center justify-between gap-3 mb-4">
-                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 uppercase">Monthly Summary</h3>
-                    <select id="monthlySummarySelect" onchange="window.setMonthlySummaryMonth(this.value)" class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-xs font-bold text-gray-700 dark:text-gray-200"></select>
-                </div>
-                <div id="monthlySummaryGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-                <p id="monthlySummaryInsight" class="text-xs text-gray-500 dark:text-gray-400 mt-3">--</p>
-            </section>
-
-            <div class="grid lg:grid-cols-2 gap-4">
-                <section class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-[10px] text-gray-400 uppercase font-bold">Total Ownership Cost</p>
-                            <p class="text-3xl font-black text-gray-900 dark:text-white mt-2" id="totalSpent">--</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[10px] text-gray-400 uppercase font-bold">Fuel Share</p>
-                            <p id="insightsFuelShareLabel" class="text-sm font-black text-orange-700 dark:text-orange-300 mt-2">--</p>
-                        </div>
-                    </div>
-                    <div class="flex h-3 my-4 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800">
-                        <div id="insightsFuelBar" class="h-full bg-green-500" style="width:0%"></div>
-                        <div id="insightsServiceBar" class="h-full bg-purple-500" style="width:0%"></div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800 p-3">
-                            <p class="text-[10px] text-green-600 dark:text-green-300 uppercase font-bold">Fuel Spend</p>
-                            <p class="text-xl font-black text-green-800 dark:text-green-100 mt-1" id="totalFuelSpent">--</p>
-                        </div>
-                        <div class="rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800 p-3">
-                            <p class="text-[10px] text-purple-600 dark:text-purple-300 uppercase font-bold">Service Spend</p>
-                            <p class="text-xl font-black text-purple-800 dark:text-purple-100 mt-1" id="totalServiceSpent">--</p>
-                        </div>
+                    <div id="monthlyBar" class="flex gap-1" aria-hidden="true"></div>
+                    <div class="flex gap-[18px] text-[13px] text-muted">
+                        <span class="flex items-center gap-1.5"><span class="accent-fill w-2.5 h-2.5 rounded-[3px]"></span><span id="monthlyFuel">Fuel --</span></span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[3px]" style="background:var(--service)"></span><span id="monthlyService">Service --</span></span>
                     </div>
                 </section>
 
-                <section class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 uppercase mb-4">This Month</h3>
-                    <div class="flex items-baseline justify-between gap-4">
-                        <p id="insightsMonthlySpend" class="text-3xl font-black text-green-700 dark:text-green-300">--</p>
-                        <p id="insightsMonthlyPace" class="text-sm font-bold text-gray-500 dark:text-gray-400 text-right">--</p>
+                <!-- Trends -->
+                <section class="glass rounded-3xl px-[18px] pt-[18px] pb-3 flex flex-col gap-2.5">
+                    <div class="flex justify-between items-center"><span class="lbl">Trends</span><span id="chartModeHint" class="text-xs text-muted">Last 10 tanks</span></div>
+                    <div role="tablist" aria-label="Chart" class="flex gap-0.5 p-[3px] rounded-xl bg-[var(--track)]">
+                        <button type="button" role="tab" id="btn-chart-mpg" onclick="window.switchChart('mpg')" class="flex-1 h-8 rounded-[9px] text-xs font-semibold">MPG</button>
+                        <button type="button" role="tab" id="btn-chart-spend" onclick="window.switchChart('spend')" class="flex-1 h-8 rounded-[9px] text-xs font-semibold">Spend</button>
+                        <button type="button" role="tab" id="btn-chart-price" onclick="window.switchChart('price')" class="flex-1 h-8 rounded-[9px] text-xs font-semibold">Price</button>
                     </div>
-                    <div class="h-2 my-4 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                        <div id="insightsMonthlyPaceBar" class="h-full bg-green-500 rounded-full" style="width:0%"></div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <p class="text-[10px] text-gray-400 uppercase font-bold">Fuel</p>
-                            <p id="insightsMonthlyFuel" class="text-lg font-black text-green-700 dark:text-green-300 mt-1">--</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] text-gray-400 uppercase font-bold">Service</p>
-                            <p id="insightsMonthlyService" class="text-lg font-black text-purple-700 dark:text-purple-300 mt-1">--</p>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <div class="grid lg:grid-cols-2 gap-4">
-                <section class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 uppercase mb-4">Usage</h3>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                            <p class="text-[10px] text-gray-400 uppercase font-bold">Miles Tracked</p>
-                            <p id="insightsMilesTracked" class="text-xl font-black text-gray-900 dark:text-white mt-1">--</p>
-                        </div>
-                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                            <p class="text-[10px] text-gray-400 uppercase font-bold">Latest Odo</p>
-                            <p id="insightsLatestOdo" class="text-xl font-black text-gray-900 dark:text-white mt-1">--</p>
-                        </div>
-                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                            <p class="text-[10px] text-gray-400 uppercase font-bold">Fuel Entries</p>
-                            <p id="insightsFuelEntries" class="text-xl font-black text-gray-900 dark:text-white mt-1">--</p>
-                        </div>
-                        <div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                            <p class="text-[10px] text-gray-400 uppercase font-bold">Service Entries</p>
-                            <p id="insightsServiceEntries" class="text-xl font-black text-gray-900 dark:text-white mt-1">--</p>
-                        </div>
-                    </div>
+                    <div class="h-[168px]"><canvas id="mainChart" class="!w-full !h-full"></canvas></div>
                 </section>
 
-                <section class="bg-white dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-800 shadow-sm">
-                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 uppercase mb-4">Notes</h3>
-                    <div id="insightsNotes" class="space-y-2"></div>
+                <!-- Service coming up -->
+                <section id="upcomingCard" class="glass rounded-3xl px-[18px] py-1">
+                    <div id="upcomingList"></div>
                 </section>
             </div>
         </section>
@@ -607,7 +477,7 @@
                         <button type="button" onclick="window.enablePushNotifications()" class="shrink-0 h-9 px-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Enable</button>
                     </div>
                 </div>
-                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v3.0.0-beta.2 &bull; 2026</p></div>
+                <div class="text-center pt-2"><p class="text-[10px] text-gray-300 dark:text-gray-600">v3.0.0-beta.3 &bull; 2026</p></div>
             </div>
         </section>
     </main>
@@ -762,11 +632,9 @@
         let mainChartInstance = null;
         let activeChartType = 'mpg';
         const CHART_MODES = {
-            mpg: { label: 'MPG', hint: 'Tank MPG with rolling average', color: '#2563EB' },
-            price: { label: 'Price', hint: 'Price per gallon over time', color: '#059669' },
-            cpm: { label: 'Cost/Mi', hint: 'Fuel cost per mile by full-tank cycle', color: '#EA580C' },
-            monthly: { label: 'Monthly', hint: 'Monthly spend with rolling average', color: '#16A34A' },
-            split: { label: 'Split', hint: 'Fuel and service spend by month', color: '#7C3AED' }
+            mpg: { label: 'MPG', hint: 'Last 10 tanks' },
+            spend: { label: 'Spend', hint: 'Last 6 months' },
+            price: { label: 'Price', hint: 'Last 10 fills' }
         };
         let currentTab = 'dashboard';
         let timelineFilter = localStorage.getItem('timelineFilter') || 'all';
@@ -777,7 +645,6 @@
         let timelineEndDate = '';
         let timelineAdvancedOpen = false;
         let timelineSortMenuOpen = false;
-        let selectedMonthlySummaryKey = '';
         let openVehicleMenuId = '';
         let editingVehicleId = '';
         let addingVehicle = false;
@@ -1196,6 +1063,8 @@
         };
         window.toggleLoginMode = function() { window.setLoginView(loginView === 'signin' ? 'create' : 'signin'); };
         window.submitAuthForm = function() { return loginView === 'create' ? window.emailSignUp() : window.emailSignIn(); };
+        // App name in the header shows the environment: PRO only on the production deploy with real Firebase, otherwise DEV.
+        document.getElementById('appBrand').textContent = `Fuel Tracker ${window.APP_ENV === 'production' && !IS_DEV_MODE ? 'PRO' : 'DEV'}`;
         window.setLoginView('welcome');
 
         // --- SERVICES ---
@@ -2030,10 +1899,6 @@
             closeTimelineSortMenu();
             window.render();
         };
-        window.setMonthlySummaryMonth = (key) => {
-            selectedMonthlySummaryKey = key;
-            window.render();
-        };
         window.toggleTimelineAdvancedPanel = () => {
             timelineAdvancedOpen = !timelineAdvancedOpen;
             renderTimelineAdvancedPanel();
@@ -2210,154 +2075,6 @@
             return { current, fuel: currentFuel, service: currentService, pastAverage };
         }
 
-        function getEfficiencySignal(overallMpg, lastEntry) {
-            if (!lastEntry || !overallMpg || overallMpg <= 0) return 'Need more full tanks';
-            const delta = lastEntry.mpg - overallMpg;
-            if (Math.abs(delta) < 1) return 'Last tank is on trend';
-            return `${Math.abs(delta).toFixed(1)} mpg ${delta > 0 ? 'better' : 'worse'} than average`;
-        }
-
-        function getMonthlyPace(summary) {
-            if (!summary.current) return 'No spend this month';
-            if (!summary.pastAverage) return `${formatCurrency(summary.current, true)} this month`;
-            const deltaPct = ((summary.current - summary.pastAverage) / summary.pastAverage) * 100;
-            if (Math.abs(deltaPct) < 5) return 'Close to typical month';
-            return `${Math.abs(deltaPct).toFixed(0)}% ${deltaPct > 0 ? 'above' : 'below'} typical month`;
-        }
-
-        function getFuelShare(totalFuelSpent, totalSpent) {
-            if (!totalSpent) return 'No cost data yet';
-            const share = (totalFuelSpent / totalSpent) * 100;
-            return `${share.toFixed(0)}% fuel / ${(100 - share).toFixed(0)}% service`;
-        }
-
-        function renderDecisionCueCharts(overallMpg, lastEntry, monthlySummary, totalFuelSpent, totalSpent) {
-            const delta = lastEntry && overallMpg > 0 ? lastEntry.mpg - overallMpg : 0;
-            const deltaWidth = Math.min(Math.abs(delta) / 5 * 100, 100);
-            setWidth('efficiencyWorseBar', delta < 0 ? deltaWidth : 0);
-            setWidth('efficiencyBetterBar', delta > 0 ? deltaWidth : 0);
-
-            const monthlyBaseline = monthlySummary.pastAverage || monthlySummary.current || 1;
-            setWidth('monthlyPaceBar', monthlySummary.current / monthlyBaseline * 100);
-
-            const fuelShare = totalSpent > 0 ? totalFuelSpent / totalSpent * 100 : 0;
-            setWidth('fuelShareFuelBar', fuelShare);
-            setWidth('fuelShareServiceBar', totalSpent > 0 ? 100 - fuelShare : 0);
-        }
-
-        function renderInsightsNotes(notes) {
-            const notesEl = document.getElementById('insightsNotes');
-            if (!notesEl) return;
-
-            notesEl.innerHTML = notes.map(note => `
-                <div class="flex items-start gap-3 rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                    <span class="w-8 h-8 rounded-lg ${note.accent} flex items-center justify-center shrink-0">
-                        ${icon(note.icon, 'text-xs')}
-                    </span>
-                    <p class="text-sm font-semibold text-gray-700 dark:text-gray-200 leading-snug">${escapeHTML(note.text)}</p>
-                </div>
-            `).join('');
-        }
-
-        function getInsightsNotes(logs, history, overallMpg, lastEntry, monthlySummary, totalFuelSpent, totalService, totalSpent) {
-            if (!logs.length) {
-                return [{ icon: 'receipt', accent: 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300', text: 'Add fuel or service entries to unlock spending and efficiency insights.' }];
-            }
-
-            const notes = [];
-            const validMpgEntries = history.filter(item => item.type === 'fuel' && item.mpg > 0);
-            if (validMpgEntries.length < 3) {
-                notes.push({ icon: 'gas-pump', accent: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300', text: 'Add a few more full-tank cycles to make MPG comparisons more reliable.' });
-            } else {
-                notes.push({ icon: 'mpg', accent: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300', text: getEfficiencySignal(overallMpg, lastEntry) + '.' });
-            }
-
-            if (monthlySummary.current > 0) {
-                const monthlyText = monthlySummary.pastAverage
-                    ? `This month is ${getMonthlyPace(monthlySummary).toLowerCase()}.`
-                    : `This month totals ${formatCurrency(monthlySummary.current, true)} so far.`;
-                notes.push({ icon: 'history', accent: 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300', text: monthlyText });
-            }
-
-            if (totalSpent > 0) {
-                const fuelShare = totalFuelSpent / totalSpent;
-                if (fuelShare >= 0.65) {
-                    notes.push({ icon: 'spend', accent: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300', text: 'Fuel is the largest cost bucket, so price and MPG changes will move the budget fastest.' });
-                } else if (totalService > totalFuelSpent) {
-                    notes.push({ icon: 'maintenance', accent: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300', text: 'Service is outpacing fuel spend for this vehicle.' });
-                } else {
-                    notes.push({ icon: 'spend', accent: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300', text: getFuelShare(totalFuelSpent, totalSpent) + '.' });
-                }
-            }
-
-            return notes.slice(0, 3);
-        }
-
-        function renderInsights(logs, history, activeVehicle, metrics) {
-            const latestOdometer = logs.reduce((max, log) => Math.max(max, toFiniteNumber(log.odometer)), 0);
-            const fuelShare = metrics.totalSpent > 0 ? metrics.totalFuelSpent / metrics.totalSpent * 100 : 0;
-            const monthlyBaseline = metrics.monthlySummary.pastAverage || metrics.monthlySummary.current || 1;
-
-            setText('insightsVehicleName', activeVehicle ? activeVehicle.name : 'No Vehicle');
-            setText('insightsFuelShareLabel', getFuelShare(metrics.totalFuelSpent, metrics.totalSpent));
-            setText('insightsAverageMpg', metrics.overallMpg > 0 ? metrics.overallMpg.toFixed(1) : '--');
-            setText('insightsLastMpg', metrics.lastEntry ? metrics.lastEntry.mpg.toFixed(1) : '--');
-            setText('insightsCostPerMile', metrics.costPerMileText);
-            setText('insightsEfficiencyNote', getEfficiencySignal(metrics.overallMpg, metrics.lastEntry));
-            setText('insightsMilesTracked', metrics.totalMiles > 0 ? metrics.totalMiles.toLocaleString() : '--');
-            setText('insightsLatestOdo', latestOdometer > 0 ? latestOdometer.toLocaleString() : '--');
-            setText('insightsFuelEntries', metrics.fuelCount.toLocaleString());
-            setText('insightsServiceEntries', metrics.serviceCount.toLocaleString());
-            setText('insightsMonthlySpend', formatCurrency(metrics.monthlySummary.current, true));
-            setText('insightsMonthlyPace', getMonthlyPace(metrics.monthlySummary));
-            setText('insightsMonthlyFuel', formatCurrency(metrics.monthlySummary.fuel, true));
-            setText('insightsMonthlyService', formatCurrency(metrics.monthlySummary.service, true));
-            setWidth('insightsFuelBar', fuelShare);
-            setWidth('insightsServiceBar', metrics.totalSpent > 0 ? 100 - fuelShare : 0);
-            setWidth('insightsMonthlyPaceBar', metrics.monthlySummary.current / monthlyBaseline * 100);
-            renderInsightsNotes(getInsightsNotes(logs, history, metrics.overallMpg, metrics.lastEntry, metrics.monthlySummary, metrics.totalFuelSpent, metrics.totalService, metrics.totalSpent));
-        }
-
-        function renderMonthlySummary(logs, history) {
-            const select = document.getElementById('monthlySummarySelect');
-            const grid = document.getElementById('monthlySummaryGrid');
-            if (!select || !grid) return;
-            const months = getMonthlySpendTimeline(history).sort((a, b) => b.key.localeCompare(a.key));
-            if (!months.length) {
-                select.innerHTML = '<option>No months</option>';
-                grid.innerHTML = '';
-                setText('monthlySummaryInsight', 'Add entries to build monthly summaries.');
-                return;
-            }
-            if (!selectedMonthlySummaryKey || !months.some(month => month.key === selectedMonthlySummaryKey)) selectedMonthlySummaryKey = months[0].key;
-            select.innerHTML = months.map(month => `<option value="${escapeHTML(month.key)}" ${month.key === selectedMonthlySummaryKey ? 'selected' : ''}>${escapeHTML(formatMonthLabel(month.key))}</option>`).join('');
-            const selected = months.find(month => month.key === selectedMonthlySummaryKey);
-            const monthLogs = logs.filter(log => getMonthKey(log.date) === selectedMonthlySummaryKey);
-            const monthFuel = monthLogs.filter(log => log.type !== 'service').sort((a, b) => toFiniteNumber(a.odometer) - toFiniteNumber(b.odometer));
-            const gallons = monthFuel.reduce((sum, log) => sum + toFiniteNumber(log.gallons), 0);
-            const miles = monthFuel.length > 1 ? toFiniteNumber(monthFuel[monthFuel.length - 1].odometer) - toFiniteNumber(monthFuel[0].odometer) : 0;
-            const total = selected.fuel + selected.service;
-            const mpg = miles > 0 && gallons > 0 ? miles / gallons : 0;
-            const cpm = miles > 0 ? selected.fuel / miles : 0;
-            grid.innerHTML = [
-                ['Total', formatCurrency(total, true)],
-                ['Fuel', formatCurrency(selected.fuel, true)],
-                ['Service', formatCurrency(selected.service, true)],
-                ['Gallons', gallons > 0 ? gallons.toFixed(1) : '--'],
-                ['Miles', miles > 0 ? miles.toLocaleString() : '--'],
-                ['Avg MPG', mpg > 0 ? mpg.toFixed(1) : '--'],
-                ['Cost/Mile', cpm > 0 ? `$${cpm.toFixed(2)}` : '--'],
-                ['Entries', monthLogs.length.toLocaleString()]
-            ].map(([label, value]) => `<div class="rounded-lg bg-gray-50 dark:bg-gray-800 p-3"><p class="text-[10px] text-gray-400 uppercase font-bold">${label}</p><p class="text-lg font-black text-gray-900 dark:text-white mt-1">${value}</p></div>`).join('');
-            const averageTotal = months.length > 1 ? months.filter(month => month.key !== selectedMonthlySummaryKey).reduce((sum, month) => sum + month.fuel + month.service, 0) / (months.length - 1) : 0;
-            const insight = selected.service > selected.fuel && selected.service > 0
-                ? 'Service-heavy month.'
-                : averageTotal && total > averageTotal * 1.2
-                    ? 'Total spend is above recent tracked months.'
-                    : mpg > 0 ? 'Month summary is ready for comparison.' : 'Fuel entries need two odometer points for miles and MPG.';
-            setText('monthlySummaryInsight', insight);
-        }
-
         function daysBetweenLocalDates(start, end = getLocalDateInputValue()) {
             if (!start) return 0;
             const startDate = new Date(start + 'T12:00:00');
@@ -2380,22 +2097,22 @@
             const checks = [];
             if (reminder.frequencyType === 'miles') {
                 const remainingMiles = toFiniteNumber(matchingLog.odometer) + toFiniteNumber(reminder.intervalValue) - latestOdometer;
-                checks.push({ type: 'miles', remaining: remainingMiles, text: remainingMiles >= 0 ? `Due in ${Math.round(remainingMiles).toLocaleString()} mi` : `Overdue by ${Math.abs(Math.round(remainingMiles)).toLocaleString()} mi` });
+                checks.push({ type: 'miles', remaining: remainingMiles, dueAt: `Due at ${(toFiniteNumber(matchingLog.odometer) + toFiniteNumber(reminder.intervalValue)).toLocaleString()} mi`, short: remainingMiles >= 0 ? `${Math.round(remainingMiles).toLocaleString()} mi` : `${Math.abs(Math.round(remainingMiles)).toLocaleString()} mi over`, text: remainingMiles >= 0 ? `Due in ${Math.round(remainingMiles).toLocaleString()} mi` : `Overdue by ${Math.abs(Math.round(remainingMiles)).toLocaleString()} mi` });
             }
             if (reminder.frequencyType === 'months') {
                 const dueDate = addMonthsToLocalDate(matchingLog.date, toFiniteNumber(reminder.intervalValue));
                 const remainingDays = -daysBetweenLocalDates(dueDate);
-                checks.push({ type: 'date', remaining: remainingDays, text: remainingDays >= 0 ? `Due ${formatDateShort(dueDate)}` : `Overdue by ${Math.abs(remainingDays)} days` });
+                checks.push({ type: 'date', remaining: remainingDays, dueAt: `Due ${formatDateShort(dueDate)}`, short: remainingDays >= 0 ? `${remainingDays} days` : `${Math.abs(remainingDays)} days over`, text: remainingDays >= 0 ? `Due ${formatDateShort(dueDate)}` : `Overdue by ${Math.abs(remainingDays)} days` });
             }
 
             const overdue = checks.find(check => check.remaining < 0);
-            if (overdue) return { level: 'overdue', label: 'Overdue', detail: overdue.text };
+            if (overdue) return { level: 'overdue', label: 'Overdue', detail: overdue.text, dueAt: overdue.dueAt, short: overdue.short, rank: overdue.type === 'date' ? overdue.remaining * 40 : overdue.remaining };
             const due = checks.find(check => check.remaining === 0);
-            if (due) return { level: 'due', label: 'Due', detail: due.text };
+            if (due) return { level: 'due', label: 'Due', detail: due.text, dueAt: due.dueAt, short: due.short, rank: 0 };
             const soon = checks.find(check => (check.type === 'miles' && check.remaining <= toFiniteNumber(reminder.remindBeforeValue)) || (check.type === 'date' && check.remaining <= toFiniteNumber(reminder.remindBeforeValue)));
-            if (soon) return { level: 'soon', label: 'Soon', detail: soon.text };
+            if (soon) return { level: 'soon', label: 'Soon', detail: soon.text, dueAt: soon.dueAt, short: soon.short, rank: soon.type === 'date' ? soon.remaining * 40 : soon.remaining };
             const nearest = checks.sort((a, b) => a.remaining - b.remaining)[0];
-            return { level: 'ok', label: 'OK', detail: nearest?.text || 'On track' };
+            return { level: 'ok', label: 'OK', detail: nearest?.text || 'On track', dueAt: nearest?.dueAt, short: nearest?.short, rank: nearest ? (nearest.type === 'date' ? nearest.remaining * 40 : nearest.remaining) : 1e9 };
         }
 
         function getReminderStyle(level) {
@@ -2647,6 +2364,140 @@
             }
         };
 
+        // --- Home (3.0.0-beta.3) ---
+        const GAUGE_MAX_MPG = 60;
+        let homeFirstRunMode = 'vehicle';
+
+        window.homeFirstRunAction = () => {
+            if (homeFirstRunMode === 'vehicle') { window.switchTab('vehicles'); window.startAddVehicle(); }
+            else window.openAddLog();
+        };
+
+        function renderHomeFirstRun(m) {
+            homeFirstRunMode = m.hasVehicle ? 'fill' : 'vehicle';
+            setText('homeFirstRunTitle', m.hasVehicle ? 'Log your first fill-up' : 'Add your vehicle');
+            setText('homeFirstRunText', m.hasVehicle
+                ? 'Fill the tank, then log the odometer and gallons. Your second full tank unlocks MPG.'
+                : 'Start with a name and the current odometer. You can add the make, model and VIN later.');
+            setText('homeFirstRunBtn', m.hasVehicle ? 'Add fill-up' : 'Add vehicle');
+            document.getElementById('homeFirstRunArt').setAttribute('src', m.hasVehicle ? 'assets/illustrations/refueling-log.svg' : 'assets/illustrations/empty-garage.svg');
+            const steps = [
+                { text: 'Add your vehicle', done: m.hasVehicle },
+                { text: 'Log a full tank', done: false },
+                { text: 'Log the next full tank to see your MPG', done: false }
+            ];
+            const firstOpen = steps.findIndex(step => !step.done);
+            document.getElementById('homeSteps').innerHTML = steps.map((step, index) => `<div class="flex items-center gap-3 py-3" ${index < steps.length - 1 ? 'style="border-bottom:1px solid var(--glass-border)"' : ''}>
+                <span class="num w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[13px] font-semibold ${step.done ? 'accent-fill' : 'bg-[var(--track)] text-muted'}">${step.done ? icon('check-circle', 'text-base') : index + 1}</span>
+                <span class="text-sm ${index === firstOpen || step.done ? '' : 'text-muted'}">${escapeHTML(step.text)}</span>
+            </div>`).join('');
+        }
+
+        function renderHome(m) {
+            const firstRun = !m.hasVehicle || m.logCount === 0;
+            document.getElementById('homeFirstRun').classList.toggle('hidden', !firstRun);
+            document.getElementById('homeData').classList.toggle('hidden', firstRun);
+            if (firstRun) return renderHomeFirstRun(m);
+
+            // Gauge: average MPG on a 0-60 scale.
+            const hasMpg = m.overallMpg > 0;
+            const fraction = hasMpg ? Math.min(1, m.overallMpg / GAUGE_MAX_MPG) : 0;
+            const angle = Math.PI * (1 - fraction);
+            document.getElementById('homeGaugeValue').setAttribute('stroke-dashoffset', String(100 - fraction * 100));
+            const dot = document.getElementById('homeGaugeDot');
+            dot.setAttribute('cx', (130 + 104 * Math.cos(angle)).toFixed(1));
+            dot.setAttribute('cy', (124 - 104 * Math.sin(angle)).toFixed(1));
+            setText('overallMpg', hasMpg ? m.overallMpg.toFixed(1) : '--');
+
+            const pill = document.getElementById('mpgDelta');
+            let pillText = 'Log your next full tank to see MPG';
+            let pillClass = 'text-muted';
+            if (hasMpg && m.lastEntry) {
+                const delta = m.lastEntry.mpg - m.overallMpg;
+                if (Math.abs(delta) < 1) pillText = 'Last tank is on trend';
+                else {
+                    pillText = `${delta > 0 ? '\u25B2' : '\u25BC'} ${Math.abs(delta).toFixed(1)} mpg ${delta > 0 ? 'above' : 'below'} your average`;
+                    pillClass = delta > 0 ? 'text-good' : 'text-warn';
+                }
+            }
+            pill.textContent = pillText;
+            pill.className = `mt-3.5 inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[13px] font-semibold bg-[var(--track)] ${pillClass}`;
+
+            setText('lastMpg', m.lastEntry ? m.lastEntry.mpg.toFixed(1) : '--');
+            setText('costPerMile', m.costPerMileText);
+            setText('latestOdo', m.latestOdometer > 0 ? m.latestOdometer.toLocaleString() : '--');
+
+            // Spent this month
+            const month = m.monthlySummary;
+            setText('monthlySpend', formatCurrency(month.current, true));
+            const avg = document.getElementById('monthlyAvg');
+            const delta = document.getElementById('monthlyDelta');
+            const bar = document.getElementById('monthlyBar');
+            if (month.pastAverage > 0) {
+                avg.textContent = `Avg month ${formatCurrency(month.pastAverage, true)}`;
+                const diff = month.pastAverage - month.current;
+                delta.textContent = `${formatCurrency(Math.abs(diff), true)} ${diff >= 0 ? 'under' : 'over'}`;
+                delta.className = `font-semibold ${diff >= 0 ? 'text-good' : 'text-warn'}`;
+                const filled = month.current > 0 ? Math.max(1, Math.min(10, Math.round(month.current / month.pastAverage * 10))) : 0;
+                let serviceSegs = month.current > 0 ? Math.round(filled * month.service / month.current) : 0;
+                if (month.service > 0 && serviceSegs === 0 && filled > 1) serviceSegs = 1;
+                const fuelSegs = filled - serviceSegs;
+                bar.classList.remove('hidden');
+                bar.innerHTML = Array.from({ length: 10 }, (_, i) => {
+                    if (i < fuelSegs) return '<div class="accent-fill flex-1 h-2.5 rounded"></div>';
+                    if (i < filled) return '<div class="flex-1 h-2.5 rounded" style="background:var(--service)"></div>';
+                    return '<div class="flex-1 h-2.5 rounded bg-[var(--track)]"></div>';
+                }).join('');
+            } else {
+                avg.textContent = 'No earlier months yet';
+                delta.textContent = '';
+                bar.classList.add('hidden');
+                bar.innerHTML = '';
+            }
+            setText('monthlyFuel', `Fuel ${formatCurrency(month.fuel, true)}`);
+            setText('monthlyService', `Service ${formatCurrency(month.service, true)}`);
+
+            renderUpcoming(m.logs, m.latestOdometer);
+        }
+
+        function getReminderIconName(reminder) {
+            const name = `${reminder.key || ''} ${reminder.name || ''}`.toLowerCase();
+            if (name.includes('oil')) return 'oil-change';
+            if (name.includes('tire')) return 'tire';
+            if (name.includes('air')) return 'air-filter';
+            if (name.includes('inspect')) return 'inspection';
+            return 'maintenance';
+        }
+
+        function renderUpcoming(logs, latestOdometer) {
+            const list = document.getElementById('upcomingList');
+            const levelOrder = { overdue: 0, due: 1, soon: 2, ok: 3 };
+            const items = getVehicleReminders()
+                .map(reminder => ({ reminder, status: getReminderStatus(reminder, logs, latestOdometer) }))
+                .filter(item => item.status.level in levelOrder && item.status.dueAt)
+                .sort((a, b) => levelOrder[a.status.level] - levelOrder[b.status.level] || a.status.rank - b.status.rank)
+                .slice(0, 3);
+            if (!items.length) {
+                list.innerHTML = `<div class="flex items-center gap-3 py-3.5">
+                    <img src="assets/icons/reminder.svg" alt="" class="w-10 h-10 shrink-0">
+                    <div class="flex-1 min-w-0"><p class="text-[15px] font-semibold">No service coming up</p><p class="text-xs text-muted">Turn on a reminder and log a matching service to track it here.</p></div>
+                    <button type="button" onclick="window.switchTab('settings')" class="text-xs font-semibold text-accent">Set up</button>
+                </div>`;
+                return;
+            }
+            const tones = {
+                overdue: { tile: 'background:rgba(255,107,107,0.16);color:#FF6B6B', value: 'color:#FF6B6B' },
+                due: { tile: 'background:rgba(255,193,94,0.16);color:var(--warn)', value: 'color:var(--warn)' },
+                soon: { tile: 'background:rgba(255,193,94,0.16);color:var(--warn)', value: 'color:var(--warn)' },
+                ok: { tile: 'background:var(--track);color:var(--muted)', value: 'color:var(--muted)' }
+            };
+            list.innerHTML = items.map(({ reminder, status }, index) => `<div class="flex items-center gap-3 py-3" ${index < items.length - 1 ? 'style="border-bottom:1px solid var(--glass-border)"' : ''}>
+                <span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style="${tones[status.level].tile}"><img src="assets/icons/${getReminderIconName(reminder)}.svg" alt="" class="w-8 h-8"></span>
+                <div class="flex-1 min-w-0"><p class="text-[15px] font-semibold truncate">${escapeHTML(reminder.name)}</p><p class="text-xs text-muted">${escapeHTML(status.dueAt)}</p></div>
+                <span class="num text-lg font-semibold whitespace-nowrap" style="${tones[status.level].value}">${escapeHTML(status.short || '')}</span>
+            </div>`).join('');
+        }
+
         window.render = () => {
             const select = document.getElementById('vehicleSelect');
             select.innerHTML = getActiveVehicles().map(v => `<option value="${escapeHTML(v.id)}" ${v.id === appState.activeVehicle ? 'selected' : ''}>${escapeHTML(v.name)}</option>`).join('');
@@ -2678,38 +2529,11 @@
             const history = getCalculatedHistory(logs);
             const lastEntry = history.find(h => h.type === 'fuel' && h.mpg > 0);
             const costPerMileText = totalMiles > 0 ? '$' + (totalFuelCost / totalMiles).toFixed(2) : '--';
-            setText('dashboardVehicleName', activeVehicle ? activeVehicle.name : 'No Vehicle');
-            setText('overallMpg', overallMpg > 0 ? overallMpg.toFixed(1) : '--');
-            setText('monthlySpend', formatCurrency(monthlySummary.current, true));
-            setText('totalSpent', formatCurrency(totalSpent, true));
-            setText('totalFuelSpent', formatCurrency(totalFuelSpent, true));
-            setText('totalServiceSpent', formatCurrency(totalService, true));
-            setText('entryCount', logs.length.toLocaleString());
-            setText('totalMilesDisplay', totalMiles > 0 ? `${totalMiles.toLocaleString()} mi tracked` : '-- mi');
-            // Also need last mpg and cpm
-            setText('lastMpg', lastEntry ? lastEntry.mpg.toFixed(1) : '--');
-            setText('lastFuelMeta', lastEntry ? `${formatDateShort(lastEntry.date)} - ${toFiniteNumber(lastEntry.miles).toLocaleString()} mi` : '--');
-            setText('costPerMile', costPerMileText);
-            setText('efficiencySignal', getEfficiencySignal(overallMpg, lastEntry));
-            setText('monthlyPace', getMonthlyPace(monthlySummary));
-            setText('fuelShare', getFuelShare(totalFuelSpent, totalSpent));
-            renderDecisionCueCharts(overallMpg, lastEntry, monthlySummary, totalFuelSpent, totalSpent);
-            renderMonthlySummary(logs, history);
+            const latestOdometer = logs.reduce((max, log) => Math.max(max, toFiniteNumber(log.odometer)), 0);
             ensureDefaultReminders(appState.activeVehicle);
             renderReminderList(logs);
             renderAlerts(logs, monthlySummary);
-            renderInsights(logs, history, activeVehicle, {
-                totalMiles,
-                totalFuelSpent,
-                totalService,
-                totalSpent,
-                overallMpg,
-                lastEntry,
-                costPerMileText,
-                monthlySummary,
-                fuelCount: fuelLogs.length,
-                serviceCount: serviceLogs.length
-            });
+            renderHome({ hasVehicle: Boolean(activeVehicle), logCount: logs.length, overallMpg, lastEntry, costPerMileText, latestOdometer, monthlySummary, logs });
 
             renderMainChart(history);
             renderList(logs);
@@ -3034,97 +2858,75 @@
             return formatCurrency(number, true);
         }
 
-        function buildChartConfig(history) {
+        function getChartPalette(isDark) {
+            return { accent: '#4C8DFF', service: isDark ? '#B4A2FF' : '#6D4AE0', muted: isDark ? '#A3ABC2' : '#545C73', grid: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,20,36,0.08)', dot: isDark ? '#FFFFFF' : '#0F1424' };
+        }
+
+        function buildChartConfig(history, isDark) {
+            const palette = getChartPalette(isDark);
             const fuel = getSortedFuelHistory(history);
+            // Line with a soft area fill; only the newest point gets a marker.
+            const lineSet = (label, values) => ({
+                label, data: values, borderColor: palette.accent, borderWidth: 2.5, tension: 0.35, fill: true,
+                backgroundColor: context => {
+                    const area = context.chart.chartArea;
+                    if (!area) return 'rgba(76,141,255,0.12)';
+                    const gradient = context.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+                    gradient.addColorStop(0, 'rgba(76,141,255,0.22)');
+                    gradient.addColorStop(1, 'rgba(76,141,255,0)');
+                    return gradient;
+                },
+                pointRadius: context => context.dataIndex === values.length - 1 ? 4.5 : 0,
+                pointBackgroundColor: palette.dot, pointBorderColor: palette.accent, pointBorderWidth: 2, pointHoverRadius: 5
+            });
 
             if (activeChartType === 'price') {
-                const points = fuel.filter(item => toFiniteNumber(item.price) > 0);
-                return {
-                    type: 'line',
-                    labels: points.map(item => formatDateShort(item.date)),
-                    datasets: [{ label: 'Price/Gal', data: points.map(item => toFiniteNumber(item.price)), borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.12)', fill: true, tension: 0.3 }],
-                    mode: 'price'
-                };
+                const points = fuel.filter(item => toFiniteNumber(item.price) > 0).slice(-10);
+                return { type: 'line', labels: points.map(item => formatDateShort(item.date)), datasets: [lineSet('Price/Gal', points.map(item => toFiniteNumber(item.price)))], mode: 'price' };
             }
 
-            if (activeChartType === 'cpm') {
-                const points = fuel.filter(item => item.mpg > 0 && toFiniteNumber(item.miles) > 0);
-                const values = points.map(item => toFiniteNumber(item.cycleCost || item.cost) / toFiniteNumber(item.miles));
-                return {
-                    type: 'line',
-                    labels: points.map(item => formatDateShort(item.date)),
-                    datasets: [{ label: 'Fuel Cost/Mi', data: values, borderColor: '#EA580C', backgroundColor: 'rgba(234,88,12,0.12)', fill: true, tension: 0.3 }],
-                    mode: 'cpm'
-                };
-            }
-
-            if (activeChartType === 'monthly') {
-                const monthly = getMonthlySpendTimeline(history);
-                const totals = monthly.map(item => item.fuel + item.service);
+            if (activeChartType === 'spend') {
+                const monthly = getMonthlySpendTimeline(history).slice(-6);
                 return {
                     type: 'bar',
                     labels: monthly.map(item => formatMonthLabel(item.key)),
                     datasets: [
-                        { label: 'Monthly Spend', data: totals, backgroundColor: 'rgba(22,163,74,0.55)', borderColor: '#16A34A', borderWidth: 1, borderRadius: 4 },
-                        { label: '3-Month Avg', data: getRollingAverage(totals, 3), type: 'line', borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.08)', pointRadius: 2, tension: 0.3 }
+                        { label: 'Fuel', data: monthly.map(item => item.fuel), backgroundColor: palette.accent, borderRadius: 4, borderSkipped: false },
+                        { label: 'Service', data: monthly.map(item => item.service), backgroundColor: palette.service, borderRadius: 4, borderSkipped: false }
                     ],
-                    mode: 'monthly'
-                };
-            }
-
-            if (activeChartType === 'split') {
-                const monthly = getMonthlySpendTimeline(history);
-                return {
-                    type: 'bar',
-                    labels: monthly.map(item => formatMonthLabel(item.key)),
-                    datasets: [
-                        { label: 'Fuel', data: monthly.map(item => item.fuel), backgroundColor: 'rgba(22,163,74,0.68)', borderColor: '#16A34A', borderWidth: 1, borderRadius: 4 },
-                        { label: 'Service', data: monthly.map(item => item.service), backgroundColor: 'rgba(124,58,237,0.68)', borderColor: '#7C3AED', borderWidth: 1, borderRadius: 4 }
-                    ],
-                    mode: 'split',
+                    mode: 'spend',
                     stacked: true
                 };
             }
 
-            const points = fuel.filter(item => item.mpg > 0 && !item.isStart && !item.isPartialLog);
-            const values = points.map(item => toFiniteNumber(item.mpg));
-            return {
-                type: 'line',
-                labels: points.map(item => formatDateShort(item.date)),
-                datasets: [
-                    { label: 'Tank MPG', data: values, borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.10)', fill: false, tension: 0.25, pointRadius: 3 },
-                    { label: '3-Fill Avg', data: getRollingAverage(values, 3), borderColor: '#0F766E', borderDash: [5, 4], pointRadius: 0, tension: 0.3 }
-                ],
-                mode: 'mpg'
-            };
+            const points = fuel.filter(item => item.mpg > 0 && !item.isStart && !item.isPartialLog).slice(-10);
+            return { type: 'line', labels: points.map(item => formatDateShort(item.date)), datasets: [lineSet('Tank MPG', points.map(item => toFiniteNumber(item.mpg)))], mode: 'mpg' };
         }
 
         function getChartOptions(config, isDark) {
-            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,20,36,0.08)';
-            const textColor = isDark ? '#A3ABC2' : '#545C73';
-            const currencyMode = config.mode === 'monthly' || config.mode === 'split';
+            const palette = getChartPalette(isDark);
+            const currencyMode = config.mode === 'spend';
             return {
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
                 scales: {
-                    x: { stacked: !!config.stacked, ticks: { maxTicksLimit: 6, color: textColor }, grid: { display: false } },
+                    x: { stacked: !!config.stacked, ticks: { maxTicksLimit: 5, color: palette.muted, font: { size: 11 } }, grid: { display: false }, border: { display: false } },
                     y: {
                         stacked: !!config.stacked,
-                        beginAtZero: config.mode !== 'mpg' && config.mode !== 'price',
+                        beginAtZero: currencyMode,
                         ticks: {
-                            color: textColor,
-                            callback: value => {
-                                if (currencyMode) return formatCurrency(value, true);
-                                if (config.mode === 'price' || config.mode === 'cpm') return `$${toFiniteNumber(value).toFixed(2)}`;
-                                return value;
-                            }
+                            maxTicksLimit: 4,
+                            color: palette.muted,
+                            font: { size: 11 },
+                            callback: value => currencyMode ? formatCurrency(value, true) : (config.mode === 'price' ? `$${toFiniteNumber(value).toFixed(2)}` : value)
                         },
-                        grid: { color: gridColor }
+                        grid: { color: palette.grid },
+                        border: { display: false }
                     }
                 },
                 plugins: {
-                    legend: { display: config.datasets.length > 1, labels: { color: textColor, boxWidth: 10, boxHeight: 10 } },
+                    legend: { display: config.datasets.length > 1, labels: { color: palette.muted, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
                     tooltip: {
                         callbacks: {
                             label: context => `${context.dataset.label}: ${formatChartValue(context.parsed.y, config.mode)}`
@@ -3139,11 +2941,10 @@
                 const button = document.getElementById(`btn-chart-${mode}`);
                 if (!button) return;
                 const isActive = mode === activeChartType;
-                button.title = CHART_MODES[mode].hint;
-                button.setAttribute('aria-label', CHART_MODES[mode].hint);
+                button.setAttribute('aria-selected', String(isActive));
                 button.className = isActive
-                    ? 'w-8 h-8 rounded-md bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-sm'
-                    : 'w-8 h-8 rounded-md text-gray-500 dark:text-gray-400 hover:bg-white/60 dark:hover:bg-gray-700/60';
+                    ? 'flex-1 h-8 rounded-[9px] text-xs font-semibold bg-white text-[#0B1224] shadow-sm'
+                    : 'flex-1 h-8 rounded-[9px] text-xs font-semibold text-muted';
             });
             setText('chartModeHint', CHART_MODES[activeChartType]?.hint || CHART_MODES.mpg.hint);
         }
@@ -3159,7 +2960,7 @@
             }
 
             const isDark = document.documentElement.classList.contains('dark');
-            const config = buildChartConfig(h);
+            const config = buildChartConfig(h, isDark);
             mainChartInstance = new Chart(ctx, {
                 type: config.type,
                 data: { labels: config.labels, datasets: config.datasets },
