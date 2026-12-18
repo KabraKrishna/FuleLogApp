@@ -3,8 +3,8 @@
   "short_name": "FuelPro",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563EB",
+  "background_color": "#060A16",
+  "theme_color": "#060A16",
   "icons": [
     {
       "src": "icon-192.png",

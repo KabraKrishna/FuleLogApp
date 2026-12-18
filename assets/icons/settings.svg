@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none"><defs>
+<linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8CBFF"/><stop offset="0.5" stop-color="#4C8DFF"/><stop offset="1" stop-color="#2454CC"/></linearGradient>
+<linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F0FF"/><stop offset="1" stop-color="#86B6FF"/></linearGradient>
+<linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3368"/><stop offset="1" stop-color="#0A1330"/></linearGradient>
+<linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3E2FF"/></linearGradient>
+<linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9AF3FF"/><stop offset="1" stop-color="#3A86FF"/></linearGradient>
+<linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDD2FF"/><stop offset="0.5" stop-color="#9B84FF"/><stop offset="1" stop-color="#5A3ED6"/></linearGradient>
+<linearGradient id="gVL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1ECFF"/><stop offset="1" stop-color="#B9A8FF"/></linearGradient>
+<linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A8"/><stop offset="1" stop-color="#FFAE3A"/></linearGradient>
+<linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8FFF2"/><stop offset="1" stop-color="#22C3AE"/></linearGradient>
+<linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DFF" stop-opacity="0.65"/><stop offset="1" stop-color="#4C8DFF" stop-opacity="0"/></linearGradient>
+<clipPath id="cTank"><circle cx="24" cy="24" r="16"/></clipPath>
+</defs><path d="M24.00 8.00L28.00 3.89L31.85 5.06L32.89 10.70L35.31 12.69L41.05 12.61L42.94 16.15L39.69 20.88L40.00 24.00L44.11 28.00L42.94 31.85L37.30 32.89L35.31 35.31L35.39 41.05L31.85 42.94L27.12 39.69L24.00 40.00L20.00 44.11L16.15 42.94L15.11 37.30L12.69 35.31L6.95 35.39L5.06 31.85L8.31 27.12L8.00 24.00L3.89 20.00L5.06 16.15L10.70 15.11L12.69 12.69L12.61 6.95L16.15 5.06L20.88 8.31z" fill="url(#gB)" stroke="#D6E6FF" stroke-opacity="0.55" stroke-width="0.8" stroke-linejoin="round"/><circle cx="24" cy="24" r="16" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="1.2"/>
+<circle cx="24" cy="24" r="8.5" fill="url(#gN)"/><circle cx="24" cy="24" r="3.4" fill="url(#gL)"/></svg>
