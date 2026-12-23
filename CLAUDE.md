@@ -47,7 +47,9 @@ Almost all logic lives in one file, `index.html` (~3,300 lines): markup, Tailwin
 
 **State and render loop.** A single mutable `appState` (`vehicles`, `logs`, `reminders`, `activeVehicle`). Firestore `onSnapshot` listeners (or `MockService.triggerListeners`) replace arrays wholesale and call `window.render()`, which recomputes every metric and re-renders every tab from scratch. Inline `onclick` handlers call functions attached to `window`.
 
-**Data model and sanitizers.** `sanitizeVehicle`, `sanitizeLog`, `sanitizeReminder`, and `normalizeImportData` define the canonical shape. Export uses `schemaVersion: 2`. Logs are `type: 'fuel'` (`gallons`, `price`, `isPartial`) or `type: 'service'` (`serviceType`, `serviceCost`). Imports drop logs/reminders whose `vehicleId` is not in the backup. Any schema change must update the sanitizers, export, CSV export, and restore together.
+**Data model and sanitizers.** `sanitizeVehicle`, `sanitizeLog`, `sanitizeReminder`, and `normalizeImportData` define the canonical shape. Export uses `schemaVersion: 2`. Logs are `type: 'fuel'` (`gallons`, `price`, `isPartial`) or `type: 'service'` (`serviceType`, `serviceCost`). Both types may have `place` (gas station or service center), `placeDomain` (logo lookup) and `time` (`HH:MM`), added in 3.0.1. Older logs lack them: `getEntryPlaceTime()` supplies the defaults on read and flags them, and defaults are never written to storage. Imports drop logs/reminders whose `vehicleId` is not in the backup. Any schema change must update the sanitizers, export, CSV export, and restore together.
+
+**Place dropdown.** `renderPlaceList()` searches past places, then `placeBrands` in memory, then `Service.searchBrands()` only on a miss or on "Search more brands" (3+ letters, 500 ms pause, answers cached in localStorage). `placeBrands` comes from the Firestore document `brands/us` (string field `list` = the text of `brands.json`), read once a day; the shipped `brands.json` is the fallback. Owner decision: keep API calls and Firestore reads minimal. `api/brand-search.js` is the only server code: it verifies the Firebase ID token itself (no dependencies) and holds the Logo.dev secret key. Logos load from `img.logo.dev` by domain with the public key (`self.LOGO_DEV_KEY`, from the build script); `sw.js` keeps them in their own 30-day cache and stores only answers it can confirm are real logos.
 
 **MPG math** (`getCalculatedHistory` and the stats block in `window.render`): fuel logs are sorted by odometer, and MPG is only computed full-fill to full-fill, summing gallons of the partial fills between them. Everything before the first full fill is a baseline with no MPG. "Cost per mile" on the dashboard is fuel cost only, not service. Units are hard-coded as US gallons, miles, and dollars.
 
@@ -65,6 +67,7 @@ Almost all logic lives in one file, `index.html` (~3,300 lines): markup, Tailwin
 ## Duplicated values to keep in sync
 
 - Icon sprite: `assets/fuel-icons-line.svg` and its inline copy in `index.html`.
+- Brand list: `brands.json` and the live `brands/us` documents (Dev and production), pasted by hand in the console.
 - Release version: `sw.js` `CACHE_NAME` (`fuel-tracker-vX.Y.Z`), the footer text in `index.html`, `README.md`, and a `CHANGELOG.md` entry. Bump `CACHE_NAME` on every release, or installed PWAs keep serving old assets.
 - Firebase SDK version (`11.6.1`): imports in `index.html`, `importScripts` in both service workers, and `OPTIONAL_ASSETS` in `sw.js`.
 
