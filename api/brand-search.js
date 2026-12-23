@@ -80,9 +80,13 @@ module.exports = async (req, res) => {
 
   const secret = (process.env.logoDevSecretKey || '').trim();
   const projectId = getProjectId();
-  if (!secret.startsWith('sk_') || !projectId) {
-    console.error('[brand-search] logoDevSecretKey or the Firebase config variable is missing or invalid.');
-    return send(503, { error: 'not_configured' });
+  // Names the variable to fix, never its value.
+  const problem = !secret ? 'logoDevSecretKey is not set for this environment, or was added after this deployment'
+    : !secret.startsWith('sk_') ? 'logoDevSecretKey is not a secret key (it must start with sk_)'
+    : !projectId ? 'the Firebase config variable is missing or not valid JSON' : '';
+  if (problem) {
+    console.error(`[brand-search] ${problem}.`);
+    return send(503, { error: 'not_configured', reason: problem });
   }
 
   try {

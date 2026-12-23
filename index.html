@@ -1313,7 +1313,10 @@
             searchBrands: async (query, signal) => {
                 const token = await FirebaseService.auth.currentUser.getIdToken();
                 const response = await fetch(`/api/brand-search?q=${encodeURIComponent(query)}`, { headers: { Authorization: `Bearer ${token}` }, signal });
-                if (!response.ok) throw new Error(`Brand search answered ${response.status}`);
+                if (!response.ok) {
+                    const { reason, error } = await response.json().catch(() => ({}));
+                    throw new Error(`Brand search answered ${response.status}: ${reason || error || 'no details'}`);
+                }
                 return (await response.json()).data;
             },
             saveLog: async (log) => { await setDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/logs`, log.id), log); },
