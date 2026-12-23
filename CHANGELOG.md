@@ -3,6 +3,15 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.1-beta.1 (Gas station or service center, and time)
+- **Before deploying, publish `firestore.rules`.** Entries have three new optional fields: `place` (up to 60 characters), `placeDomain` (web domain, used for the logo) and `time` (24-hour `HH:MM`). Until the new rules are live, Firestore rejects every new entry.
+- Fuel and service entries have a searchable dropdown that shows brand logos and names. It looks in places used before, then the brand list, and calls Logo.dev search only when both miss or on "Search more brands". Any typed name can be kept.
+- The brand list is one Firestore document, `brands/us`, whose string field `list` holds the text of `brands.json`. The app reads it once a day and searches it on the phone. If it is missing or invalid, the shipped `brands.json` is used.
+- Logos come from Logo.dev and are kept by the service worker for 30 days, across releases. Initials show when there is no logo.
+- New Vercel env vars: `logoDevPublishableKey` (public, for logos) and `logoDevSecretKey` (server only, for `api/brand-search.js`). Both are optional; without them the app shows initials and searches only the list.
+- Timeline rows and the receipt show the place, date and time. Older entries show "Gas station" or "Service center" at 12:00 PM. The default is never saved.
+- Timeline search finds places. CSV export has Place and Time as its last two columns, blank when unknown. JSON backup and restore keep all three fields.
+
 ## 3.0.0
 The redesign is complete. The app now has a dark-first glass look with an electric blue accent, a floating bottom bar with a detached + button, and the filled icon and illustration library on every screen.
 - Screens shipped one at a time as 3.0.0-beta.1 to 3.0.0-beta.8: Foundation, Login, Home, Timeline, Add entry, Garage (with Settings merged in), Nav bar and Alerts. See the beta entries below for detail.
