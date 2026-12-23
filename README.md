@@ -113,4 +113,4 @@ Deploys are Vercel builds of the repo root. Before merging `dev-3.0.0` to `main`
 
 ## Branches
 
-Active development branch: `dev-3.0.0` (merged to `main` after the checklist above).
+Active development branch: `dev-3.0.1` (merged to `main` after the checklist above).
