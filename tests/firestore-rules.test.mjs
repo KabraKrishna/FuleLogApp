@@ -52,6 +52,13 @@ await t('other appId denied (no cap bypass)', () => assertFails(setDoc(doc(pw, '
 await t('other appId read denied', () => assertFails(getDoc(doc(pw, 'artifacts/other-app/users/pwuser/vehicles/v0'))));
 const pl = (c, id) => doc(pw, p('pwuser', c, id));
 await t('valid service log ok', () => assertSucceeds(setDoc(pl('logs', 'log0'), { id: 'log0', vehicleId: 'v0', type: 'service', date: '2026-12-02', odometer: 1200, serviceType: 'Oil Change', serviceCost: 60, notes: '' })));
+const S = { id: 'log0', vehicleId: 'v0', type: 'service', date: '2026-12-02', odometer: 1200, serviceType: 'Oil Change', serviceCost: 60, notes: '' };
+await t('fuel log with place and time ok', () => assertSucceeds(setDoc(pl('logs', 'log0'), { ...L('log0'), place: 'Shell', time: '07:42' })));
+await t('service log with place and time ok', () => assertSucceeds(setDoc(pl('logs', 'log0'), { ...S, place: 'Jiffy Lube', time: '23:59' })));
+await t('60-char place ok', () => assertSucceeds(setDoc(pl('logs', 'log0'), { ...L('log0'), place: 'x'.repeat(60) })));
+await t('61-char place denied', () => assertFails(setDoc(pl('logs', 'log0'), { ...L('log0'), place: 'x'.repeat(61) })));
+await t('non-string place denied', () => assertFails(setDoc(pl('logs', 'log0'), { ...L('log0'), place: 5 })));
+for (const time of ['24:00', '7:42', '07:60', '07:42:10', '', 742]) await t(`time ${JSON.stringify(time)} denied`, () => assertFails(setDoc(pl('logs', 'log0'), { ...L('log0'), time })));
 await t('unknown field denied', () => assertFails(setDoc(pl('logs', 'log0'), { ...L('log0'), junk: 'x' })));
 await t('huge notes denied', () => assertFails(setDoc(pl('logs', 'log0'), { ...L('log0'), notes: 'x'.repeat(501) })));
 await t('string gallons denied', () => assertFails(setDoc(pl('logs', 'log0'), { ...L('log0'), gallons: '10' })));

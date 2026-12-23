@@ -3,6 +3,13 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.1-beta.1 (Station or shop, and time)
+- **Publish `firestore.rules` first.** Entries have two new optional fields, `place` (up to 60 characters) and `time` (24-hour `HH:MM`). Until the new rules are live, Firestore rejects every new entry.
+- Fuel entries can store the gas station and service entries the shop. Pick from recent, common or typed names. New entries start with the current time.
+- Timeline rows and the receipt show the place, date and time. Known brands get a tile with their colours and initials (not their logo); other names get plain initials.
+- Older entries show a default when read: "Gas station" or "Service shop", at 12:00 PM. The default is never saved, so the receipt can say what is missing and offer to add it. Saving an old entry without touching these fields keeps the default.
+- Timeline search finds places. CSV export has Place and Time as its last two columns, blank when unknown. JSON backup and restore keep both.
+
 ## 3.0.0
 The redesign is complete. The app now has a dark-first glass look with an electric blue accent, a floating bottom bar with a detached + button, and the filled icon and illustration library on every screen.
 - Screens shipped one at a time as 3.0.0-beta.1 to 3.0.0-beta.8: Foundation, Login, Home, Timeline, Add entry, Garage (with Settings merged in), Nav bar and Alerts. See the beta entries below for detail.

@@ -159,9 +159,11 @@
         ::-webkit-scrollbar { width: 0px; background: transparent; }
         .loader { border: 3px solid var(--track); border-top: 3px solid var(--accent); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .date-tile { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
-        .date-tile-mon { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding-left: 0.08em; line-height: 1; text-box: trim-both cap alphabetic; }
-        .date-tile-day { font-size: 18px; font-weight: 600; line-height: 1; text-box: trim-both cap alphabetic; }
+        .place-tile { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; font: 700 15px 'Space Grotesk', sans-serif; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18); }
+        .place-tile.is-default { box-shadow: none; }
+        .place-tile.is-small { width: 34px; height: 34px; border-radius: 10px; font-size: 12px; }
+        .place-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border-radius: 12px; text-align: left; font-size: 14px; font-weight: 600; }
+        .place-option.is-on { background: rgba(76,141,255,0.14); }
         #timelineSearch::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
         /* Add entry sheet: pump display */
         .fld { width: 100%; min-width: 0; background: var(--track); border: 1px solid var(--glass-border); color: var(--text); border-radius: 12px; padding: 0.65rem 0.75rem; font-size: 14px; outline: none; }
@@ -449,7 +451,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.0 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.1 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -520,8 +522,23 @@
                         <svg class="ic text-sm" aria-hidden="true"><use href="#l-history"/></svg><span id="datePillText">Today</span>
                         <input type="date" id="date" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     </label>
+                    <label class="glass relative h-9 px-3 rounded-xl flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer">
+                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-time"/></svg><span id="timePillText">12:00 PM</span>
+                        <input type="time" id="time" aria-label="Time" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    </label>
                     <span class="flex-1"></span>
                     <span id="entryKindBadge" class="h-5 px-2 rounded-full text-[11px] font-bold tracking-wide inline-flex items-center" style="background:rgba(76,141,255,0.16);color:var(--accent-sheen)">FUEL</span>
+                </div>
+
+                <!-- Gas station (fuel) or shop (service) -->
+                <div class="flex flex-col gap-1.5">
+                    <span id="placeLabel" class="lbl text-muted">Gas station</span>
+                    <input type="hidden" id="place">
+                    <button type="button" id="placeButton" onclick="window.togglePlacePicker()" aria-expanded="false" aria-controls="placePicker" class="w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-left bg-[var(--track)] border border-[var(--glass-border)]"></button>
+                    <div id="placePicker" class="hidden flex-col gap-1 p-2 rounded-2xl bg-[var(--track)] border border-[var(--glass-border)]">
+                        <input type="text" id="placeSearch" maxlength="60" autocomplete="off" class="fld" placeholder="Search or type a name">
+                        <div id="placeOptions" class="max-h-56 overflow-y-auto no-scrollbar"></div>
+                    </div>
                 </div>
 
                 <!-- Fuel: pump display -->
@@ -905,6 +922,89 @@
             return log.type === 'service' ? toFiniteNumber(log.serviceCost) : toFiniteNumber(log.gallons) * toFiniteNumber(log.price);
         }
 
+        // ---- Place (gas station or service shop) and time of an entry, added in 3.0.1 ----
+        // Entries logged before 3.0.1 have neither field. They get these defaults when read; the default is
+        // written to the database only if the user picks a value themselves.
+        const DEFAULT_PLACE = { fuel: 'Gas station', service: 'Service shop' };
+        const DEFAULT_TIME = '12:00';
+        const PLACE_MAX = 60; // same limit as firestore.rules
+        // Brand-coloured initials, not trademarked logos. [name, initials, background, text]
+        const PLACE_BRANDS = {
+            fuel: [
+                ['Shell', 'SH', '#F7C52B', '#3A1A00'], ['Costco', 'CO', '#E31837', '#FFFFFF'], ['Chevron', 'CV', '#0054A4', '#FFFFFF'],
+                ['Exxon', 'EX', '#D6001C', '#FFFFFF'], ['Mobil', 'MO', '#0047BA', '#FFFFFF'], ['BP', 'BP', '#00843D', '#FFE600'],
+                ['Valero', 'VL', '#0F6BB5', '#FFFFFF'], ['7-Eleven', '7E', '#00703C', '#FFFFFF'], ['Circle K', 'CK', '#DA291C', '#FFFFFF'],
+                ['QuikTrip', 'QT', '#C8102E', '#FFFFFF'], ['Marathon', 'MA', '#0055A5', '#FFFFFF'], ['Sunoco', 'SU', '#FFD100', '#12309B'],
+                ['Phillips 66', '66', '#C8102E', '#FFFFFF'], ['Conoco', 'CN', '#C8102E', '#FFFFFF'], ['Texaco', 'TX', '#C8102E', '#FFFFFF'],
+                ['Citgo', 'CI', '#E03C31', '#FFFFFF'], ['Arco', 'AR', '#0066B3', '#FFFFFF'], ['Speedway', 'SP', '#C8102E', '#FFFFFF'],
+                ['Wawa', 'WA', '#C8102E', '#FFFFFF'], ['Sheetz', 'SZ', '#B5121B', '#FFFFFF'], ["Casey's", 'CA', '#C8102E', '#FFFFFF'],
+                ["Buc-ee's", 'BU', '#FFC72C', '#5B1A00'], ["Love's", 'LO', '#FFD100', '#B5121B'], ['Pilot', 'PI', '#C8102E', '#FFFFFF'],
+                ['RaceTrac', 'RT', '#005DAA', '#FFFFFF'], ['Murphy USA', 'MU', '#00539F', '#FFFFFF'], ["Sam's Club", 'SC', '#0067A0', '#FFFFFF'],
+                ['H-E-B', 'HB', '#DC1E35', '#FFFFFF'], ['Kroger', 'KR', '#084999', '#FFFFFF']
+            ],
+            service: [
+                ['Did it myself', 'ME', '#5B4BB5', '#FFFFFF'], ['Dealership', 'DL', '#37415E', '#FFFFFF'],
+                ['Jiffy Lube', 'JL', '#C8102E', '#FFFFFF'], ['Valvoline', 'VA', '#00529B', '#FFFFFF'], ['Firestone', 'FS', '#C8102E', '#FFFFFF'],
+                ['Goodyear', 'GY', '#004EA8', '#FFD100'], ['Discount Tire', 'DT', '#B5121B', '#FFFFFF'], ['Pep Boys', 'PB', '#0033A0', '#FFFFFF'],
+                ['Midas', 'MI', '#FFD100', '#1A1A1A'], ['Meineke', 'ME', '#FFC72C', '#1A1A1A'], ['Take 5', 'T5', '#C8102E', '#FFFFFF'],
+                ['Costco Tire Center', 'CO', '#E31837', '#FFFFFF'], ['Walmart Auto Care', 'WM', '#0053E2', '#FFC220']
+            ]
+        };
+
+        function getEntryKind(log) {
+            return log?.type === 'service' ? 'service' : 'fuel';
+        }
+
+        function cleanPlace(value) {
+            return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, PLACE_MAX).trim();
+        }
+
+        function isValidTime(value) {
+            return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+        }
+
+        // What to show for an entry, with flags saying which parts are defaults.
+        function getEntryPlaceTime(log) {
+            const place = cleanPlace(log?.place);
+            const hasTime = isValidTime(log?.time);
+            return {
+                place: place || DEFAULT_PLACE[getEntryKind(log)],
+                time: hasTime ? log.time : DEFAULT_TIME,
+                placeIsDefault: !place,
+                timeIsDefault: !hasTime
+            };
+        }
+
+        function formatTime(value) {
+            const [hours, minutes] = value.split(':').map(Number);
+            return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`;
+        }
+
+        function getCurrentTimeValue(date = new Date()) {
+            return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // Longest brand name that starts the place name, so "Shell Lamar Blvd" still gets the Shell tile.
+        function findPlaceBrand(place, kind) {
+            const text = `${place.toLowerCase()} `;
+            const match = list => list.filter(([name]) => text.startsWith(`${name.toLowerCase()} `)).sort((a, b) => b[0].length - a[0].length)[0];
+            return match(PLACE_BRANDS[kind]) || match(PLACE_BRANDS[kind === 'fuel' ? 'service' : 'fuel']);
+        }
+
+        // Pass an empty place for the default tile.
+        function renderPlaceTile(place, kind, iconName = '', small = false) {
+            const size = small ? ' is-small' : '';
+            if (!place) {
+                const background = kind === 'service' ? 'rgba(180,162,255,0.14)' : 'rgba(76,141,255,0.14)';
+                return `<span class="place-tile is-default${size}" style="background:${background}" aria-hidden="true"><img src="assets/icons/${iconName || (kind === 'service' ? 'maintenance' : 'gas-pump')}.svg" alt="" class="${small ? 'w-6 h-6' : 'w-7 h-7'}"></span>`;
+            }
+            const brand = findPlaceBrand(place, kind);
+            const words = place.replace(/['\u2019]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+            const initials = brand ? brand[1] : ((words.length > 1 ? [...words[0]][0] + [...words[1]][0] : [...(words[0] || place)].slice(0, 2).join('')).toUpperCase());
+            const [background, color] = brand ? [brand[2], brand[3]] : [kind === 'service' ? '#5B4BB5' : '#2A5BB8', '#FFFFFF'];
+            return `<span class="place-tile${size}" style="background:${background};color:${color}" aria-hidden="true">${escapeHTML(initials)}</span>`;
+        }
+
         function sanitizeVehicle(vehicle) {
             if (!vehicle || typeof vehicle !== 'object') return null;
             const name = String(vehicle.name ?? '').trim();
@@ -933,6 +1033,10 @@
                 odometer: toFiniteNumber(log.odometer),
                 notes: String(log.notes || '')
             };
+            // Optional since 3.0.1. Left out when unknown, so a default is never stored as if it were real.
+            const place = cleanPlace(log.place);
+            if (place) clean.place = place;
+            if (isValidTime(log.time)) clean.time = log.time;
 
             if (type === 'service') {
                 clean.serviceType = String(log.serviceType || 'Maintenance');
@@ -1419,7 +1523,9 @@
                 date: document.getElementById('date').value,
                 odometerRaw: odometerValue,
                 odometer: toFiniteNumber(odometerValue, NaN),
-                notes: document.getElementById('notes').value
+                notes: document.getElementById('notes').value,
+                place: cleanPlace(document.getElementById('place').value),
+                time: document.getElementById('time').value
             };
 
             if (type === 'fuel') {
@@ -1576,6 +1682,11 @@
         window.closeAddLog = () => { document.getElementById('entrySheet').classList.add('translate-y-full'); document.body.classList.remove('scroll-locked'); setTimeout(()=>document.getElementById('entrySheetWrapper').classList.add('invisible'),300); };
 
         window.setLogType = (type) => {
+            // A gas station picked before switching to Service (or the reverse) does not carry over.
+            if (document.getElementById('logType').value !== type) {
+                document.getElementById('place').value = '';
+                window.togglePlacePicker(false);
+            }
             document.getElementById('logType').value = type;
             const fuel = type === 'fuel';
             if (fuel) pump.raw.odo = document.getElementById('odometer').value;
@@ -1590,6 +1701,68 @@
             badge.style.cssText = fuel ? 'background:rgba(76,141,255,0.16);color:var(--accent-sheen)' : 'background:rgba(180,162,255,0.16);color:var(--service)';
             updateEntryAssistiveState(false);
         };
+
+        // --- Station / shop picker ---
+        let entryTimeIsDefault = false; // the open entry has no stored time, so the form shows DEFAULT_TIME
+
+        function getRecentPlaces(kind) {
+            const recent = new Map();
+            [...appState.logs]
+                .filter(log => getEntryKind(log) === kind && cleanPlace(log.place))
+                .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+                .forEach(log => {
+                    const name = cleanPlace(log.place);
+                    const key = name.toLowerCase();
+                    if (recent.has(key)) recent.get(key).count++;
+                    else recent.set(key, { name, count: 1 });
+                });
+            return [...recent.values()];
+        }
+
+        function renderPlaceField() {
+            const kind = document.getElementById('logType').value === 'service' ? 'service' : 'fuel';
+            const place = cleanPlace(document.getElementById('place').value);
+            document.getElementById('placeLabel').textContent = kind === 'service' ? 'Shop' : 'Gas station';
+            document.getElementById('placeButton').innerHTML = `${renderPlaceTile(place, kind)}<span class="flex-1 min-w-0 flex flex-col"><span class="text-base font-semibold truncate ${place ? '' : 'text-muted'}">${escapeHTML(place || DEFAULT_PLACE[kind])}</span>${place ? '' : `<span class="text-xs text-muted">Tap to choose ${kind === 'service' ? 'a shop' : 'a station'}</span>`}</span>${icon('chevron-down', 'text-lg text-muted')}`;
+        }
+
+        function renderPlaceOptions() {
+            const kind = document.getElementById('logType').value === 'service' ? 'service' : 'fuel';
+            const current = cleanPlace(document.getElementById('place').value).toLowerCase();
+            const typed = cleanPlace(document.getElementById('placeSearch').value);
+            const query = typed.toLowerCase();
+            const recent = getRecentPlaces(kind);
+            const recentKeys = new Set(recent.map(item => item.name.toLowerCase()));
+            const brands = PLACE_BRANDS[kind].map(([name]) => ({ name, count: 0 })).filter(item => !recentKeys.has(item.name.toLowerCase()));
+            const matches = item => item.name.toLowerCase().includes(query);
+            const option = ({ name, count }) => `<button type="button" onclick="window.setPlace('${escapeEventArg(name)}')" class="place-option ${name.toLowerCase() === current ? 'is-on' : ''}">${renderPlaceTile(name, kind, '', true)}<span class="flex-1 min-w-0 truncate">${escapeHTML(name)}</span>${count ? `<span class="text-xs font-normal text-muted">${count} ${count === 1 ? 'entry' : 'entries'}</span>` : ''}</button>`;
+            const group = (label, items) => items.length ? `<p class="lbl text-muted px-2 pt-2 pb-1">${label}</p>${items.map(option).join('')}` : '';
+            const known = [...recent, ...brands].some(item => item.name.toLowerCase() === query);
+            const add = typed && !known ? `<button type="button" onclick="window.setPlace('${escapeEventArg(typed)}')" class="place-option" style="color:var(--accent)">${icon('plus', 'text-lg')}<span class="flex-1 min-w-0 truncate">Use "${escapeHTML(typed)}"</span></button>` : '';
+            const clear = current && !typed ? `<button type="button" onclick="window.setPlace('')" class="place-option text-muted">${icon('close', 'text-lg')}Clear</button>` : '';
+            document.getElementById('placeOptions').innerHTML = add + group('Recent', recent.filter(matches)) + group(kind === 'service' ? 'Common shops' : 'Common stations', brands.filter(matches)) + clear;
+        }
+
+        window.togglePlacePicker = (open) => {
+            const picker = document.getElementById('placePicker');
+            const show = typeof open === 'boolean' ? open : picker.classList.contains('hidden');
+            picker.classList.toggle('hidden', !show);
+            picker.classList.toggle('flex', show);
+            document.getElementById('placeButton').setAttribute('aria-expanded', String(show));
+            document.getElementById('placeSearch').value = '';
+            if (show) renderPlaceOptions();
+        };
+        window.setPlace = (name) => {
+            document.getElementById('place').value = cleanPlace(name);
+            window.togglePlacePicker(false);
+            renderPlaceField();
+        };
+        document.getElementById('placeSearch').addEventListener('input', renderPlaceOptions);
+        document.getElementById('placeSearch').addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault(); // Enter picks the typed name instead of submitting the form
+            if (cleanPlace(event.target.value)) window.setPlace(event.target.value);
+        });
 
         // --- Fuel pump display ---
         // Any two of total / gallons / price define the third. "touched" keeps the order they were typed in.
@@ -1731,6 +1904,8 @@
             const today = getLocalDateInputValue();
             const label = entry.date ? new Date(entry.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Pick date';
             document.getElementById('datePillText').textContent = entry.date === today ? `Today · ${label}` : label;
+            document.getElementById('timePillText').textContent = formatTime(isValidTime(entry.time) ? entry.time : DEFAULT_TIME);
+            renderPlaceField();
             const total = entry.type === 'fuel' ? parseFloat(pump.raw.total) : entry.serviceCost;
             const amount = total > 0 ? ` · ${formatCurrency(total)}` : '';
             document.getElementById('submitBtnText').textContent = (editing ? 'Update' : entry.type === 'fuel' ? 'Save' : 'Save service') + amount;
@@ -1760,6 +1935,9 @@
                 return;
             }
             let d={id:entry.id||newLogId, vehicleId:appState.activeVehicle, type:entry.type, date:entry.date, odometer:entry.odometer, notes:entry.notes};
+            // An untouched default is left out, so the entry keeps showing the default until the user sets a real value.
+            if(entry.place) d.place=entry.place;
+            if(isValidTime(entry.time) && !(entryTimeIsDefault && entry.time===DEFAULT_TIME)) d.time=entry.time;
             if(entry.type==='fuel'){
                 d.gallons=entry.gallons;
                 d.price=entry.price;
@@ -1784,6 +1962,11 @@
             document.getElementById('date').value=l.date;
             document.getElementById('odometer').value=l.odometer;
             document.getElementById('notes').value=l.notes||'';
+            const placeTime=getEntryPlaceTime(l);
+            document.getElementById('place').value=placeTime.placeIsDefault?'':placeTime.place;
+            document.getElementById('time').value=placeTime.time;
+            entryTimeIsDefault=placeTime.timeIsDefault;
+            window.togglePlacePicker(false);
             if(l.type==='service'){
                 document.getElementById('serviceType').value=l.serviceType;
                 document.getElementById('serviceCost').value=l.serviceCost;
@@ -1800,6 +1983,10 @@
             document.getElementById('entryForm').reset();
             document.getElementById('entryId').value='';
             document.getElementById('date').value=getLocalDateInputValue();
+            document.getElementById('time').value=getCurrentTimeValue();
+            document.getElementById('place').value='';
+            entryTimeIsDefault=false;
+            window.togglePlacePicker(false);
             document.getElementById('isPartial').checked=false;
             applyLastValueAutofill();
             syncPumpFromInputs();
@@ -2102,10 +2289,10 @@
         };
         window.exportCSV = function() {
             const logs = appState.logs.filter(l => l.vehicleId === appState.activeVehicle);
-            const rows = [["Type", "Date", "Odo", "Gal", "Price", "Cost", "Notes"]];
+            const rows = [["Type", "Date", "Odo", "Gal", "Price", "Cost", "Notes", "Place", "Time"]];
             logs.forEach(l => {
-                if(l.type === 'service') rows.push(["Service", l.date, l.odometer, "", l.serviceType, l.serviceCost, l.notes || ""]);
-                else rows.push(["Fuel", l.date, l.odometer, l.gallons, l.price, (l.gallons*l.price).toFixed(2), l.notes || ""]);
+                if(l.type === 'service') rows.push(["Service", l.date, l.odometer, "", l.serviceType, l.serviceCost, l.notes || "", l.place || "", l.time || ""]);
+                else rows.push(["Fuel", l.date, l.odometer, l.gallons, l.price, (l.gallons*l.price).toFixed(2), l.notes || "", l.place || "", l.time || ""]);
             });
             const csv = rows.map(row => row.map(formatCSVCell).join(",")).join("\n");
             const blob = new Blob([csv], {type:'text/csv'});
@@ -2964,7 +3151,7 @@
         }
 
         function matchesTimelineSearch(item, query) {
-            const haystack = [item.type, item.date, item.odometer, item.notes, item.serviceType, item.gallons, item.price, item.cost, item.mpg]
+            const haystack = [item.type, item.date, item.place, item.odometer, item.notes, item.serviceType, item.gallons, item.price, item.cost, item.mpg]
                 .map(value => String(value ?? '').toLowerCase()).join(' ');
             return haystack.includes(query.trim().toLowerCase());
         }
@@ -2990,23 +3177,19 @@
         }
 
         function getTimelineRowParts(item, avgMpg) {
+            const placeTime = getEntryPlaceTime(item);
+            const when = `${formatDateShort(item.date)} \u00b7 ${formatTime(placeTime.time)}`;
             if (item.type === 'service') {
-                return { title: item.serviceType || 'Service', tile: 'rgba(180,162,255,0.14)', tileText: 'var(--service)', badge: 'Service', badgeStyle: 'background:rgba(180,162,255,0.14);color:var(--service)', amount: toFiniteNumber(item.serviceCost) };
+                const iconName = getReminderIconName({ key: item.serviceType, name: item.serviceType });
+                return { ...placeTime, tileHtml: renderPlaceTile(placeTime.placeIsDefault ? '' : placeTime.place, 'service', iconName), meta: `${when} \u00b7 ${placeTime.place}`, title: item.serviceType || 'Service', badge: 'Service', badgeStyle: 'background:rgba(180,162,255,0.14);color:var(--service)', amount: toFiniteNumber(item.serviceCost) };
             }
-            const title = item.isPartialLog ? 'Partial fill' : 'Full tank';
             let badge = 'Partial', badgeStyle = 'background:var(--track);color:var(--muted)';
             if (item.isStart) badge = 'Start';
             else if (item.isFullFill && item.mpg > 0) {
                 badge = `${item.mpg.toFixed(1)} mpg`;
                 badgeStyle = !avgMpg || item.mpg >= avgMpg * 0.95 ? 'background:rgba(94,234,212,0.14);color:var(--good)' : 'background:rgba(255,193,94,0.14);color:var(--warn)';
             }
-            return { title, tile: 'rgba(76,141,255,0.14)', tileText: 'var(--accent)', badge, badgeStyle, amount: toFiniteNumber(item.cost) };
-        }
-
-        // Date tile: month over day, trimmed to cap height so the ink is centred both ways (letter-spacing is balanced with equal left padding).
-        function renderDateTile(date, background, color) {
-            const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-            return `<span class="date-tile" style="background:${background}"><span class="date-tile-mon" style="color:${color}">${month}</span><span class="date-tile-day num">${date.getDate()}</span></span>`;
+            return { ...placeTime, tileHtml: renderPlaceTile(placeTime.placeIsDefault ? '' : placeTime.place, 'fuel'), meta: when, title: placeTime.place, badge, badgeStyle, amount: toFiniteNumber(item.cost) };
         }
 
         function renderTimelineChips(allItems) {
@@ -3054,10 +3237,9 @@
                 const monthLabel = new Date(`${group.key}-01T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                 const rows = group.items.map((item, index) => {
                     const parts = getTimelineRowParts(item, avgMpg);
-                    const date = new Date(item.date + 'T12:00:00');
                     return `<button type="button" onclick="window.openReceipt('${escapeEventArg(item.id)}')" class="w-full flex items-center gap-3 min-h-[64px] px-3.5 py-2.5 text-left" ${index < group.items.length - 1 ? 'style="border-bottom:1px solid var(--glass-border)"' : ''}>
-                        ${renderDateTile(date, parts.tile, parts.tileText)}
-                        <span class="flex-1 min-w-0 text-base font-semibold truncate ${item.type !== 'service' ? 'text-muted' : ''}">${escapeHTML(parts.title)}</span>
+                        ${parts.tileHtml}
+                        <span class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-base font-semibold truncate ${item.type !== 'service' && parts.placeIsDefault ? 'text-muted' : ''}">${escapeHTML(parts.title)}</span><span class="text-[13px] text-muted truncate">${escapeHTML(parts.meta)}</span></span>
                         <span class="flex flex-col items-end gap-1"><span class="num text-[17px] font-semibold">${formatCurrency(parts.amount)}</span><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></span>
                     </button>`;
                 }).join('');
@@ -3076,7 +3258,7 @@
             const date = new Date(item.date + 'T12:00:00');
             const longDate = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
             const isService = item.type === 'service';
-            const subtitle = isService ? longDate : `${parts.title} · ${toFiniteNumber(item.gallons).toFixed(2)} gal`;
+            const subtitle = isService ? parts.place : `${item.isPartial ? 'Partial fill' : 'Full tank'} · ${toFiniteNumber(item.gallons).toFixed(2)} gal`;
             const cell = (label, value) => `<div class="flex flex-col gap-1 min-w-0"><span class="lbl text-muted">${label}</span><span class="num text-[17px] font-semibold">${value}</span></div>`;
             const row = (label, value, last) => `<div class="flex justify-between items-center py-3 text-sm" ${last ? '' : 'style="border-bottom:1px solid var(--glass-border)"'}><span class="text-muted">${label}</span><span class="num text-base font-semibold">${value}</span></div>`;
             let statBlock = '';
@@ -3098,15 +3280,17 @@
                 ? row('Cost', formatCurrency(toFiniteNumber(item.serviceCost)), false) + row('Odometer', `${toFiniteNumber(item.odometer).toLocaleString()} mi`, !item.notes)
                 : row('Price per gallon', `$${toFiniteNumber(item.price).toFixed(3)}`, false) + row('Odometer', `${toFiniteNumber(item.odometer).toLocaleString()} mi`, !item.notes);
             const note = item.notes ? `<div class="flex gap-2 items-start py-3 text-sm text-muted">${icon('copy', 'text-sm mt-0.5')}<i>${escapeHTML(item.notes)}</i></div>` : '';
+            const missing = [parts.placeIsDefault ? (isService ? 'shop' : 'station') : '', parts.timeIsDefault ? 'time' : ''].filter(Boolean).join(' or ');
             const artIcon = isService ? getReminderIconName({ key: item.serviceType, name: item.serviceType }) : 'gas-pump';
             document.getElementById('receiptBody').innerHTML = `
                 <span class="self-center w-10 h-[5px] rounded-full" style="background:var(--track)"></span>
                 <div class="flex items-center gap-3">
-                    ${renderDateTile(date, parts.tile, parts.tileText)}
-                    <div class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-xl font-bold truncate">${escapeHTML(isService ? parts.title : parts.title)}</span><span class="text-[13px] text-muted truncate">${escapeHTML(subtitle)}</span></div>
+                    ${parts.tileHtml}
+                    <div class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-xl font-bold truncate">${escapeHTML(parts.title)}</span><span class="text-[13px] text-muted truncate">${escapeHTML(subtitle)}</span></div>
                     <span class="num text-[26px] font-semibold">${formatCurrency(parts.amount)}</span>
                 </div>
-                <div class="flex items-center gap-3 p-3.5 rounded-2xl" style="background:var(--track)"><img src="assets/icons/${artIcon}.svg" alt="" class="w-9 h-9 shrink-0"><div class="flex-1 min-w-0 text-sm"><span class="font-semibold">${escapeHTML(longDate)}</span></div><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></div>
+                <div class="flex items-center gap-3 p-3.5 rounded-2xl" style="background:var(--track)"><img src="assets/icons/${artIcon}.svg" alt="" class="w-9 h-9 shrink-0"><div class="flex-1 min-w-0 text-sm"><span class="font-semibold">${escapeHTML(longDate)}</span><span class="block text-muted">${formatTime(parts.time)}${parts.timeIsDefault ? ' (default)' : ''}</span></div><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></div>
+                ${missing ? `<button type="button" onclick="window.receiptEdit()" class="flex items-center gap-2 text-left text-[13px] text-muted">${icon('info', 'text-base shrink-0')}<span class="flex-1">No ${missing} was saved with this entry.</span><span class="font-semibold" style="color:var(--accent)">Add</span></button>` : ''}
                 ${statBlock}${meter}
                 <div>${lines}${note}</div>
                 <div class="flex gap-2">
