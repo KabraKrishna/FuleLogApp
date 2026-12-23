@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.0.1-beta.1` (in development; `v3.0.0` is live, see `CHANGELOG.md`)
+**Version:** `v3.0.0` (the redesign; each screen shipped as `3.0.0-beta.N`, see `CHANGELOG.md`)
 
 ## Key Features
 
@@ -17,12 +17,10 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 - **Add entries** (the **+** button)
   - Fuel pump display: odometer, TOTAL / GALLONS / PRICE (any two give the third), Full tank / Partial, live tank MPG
   - Service chips, odometer, cost, note; tells you which reminder it will reset
-  - Gas station or service shop (recent, common or typed name) and time of the entry
   - Date pill, validation and odometer-order warnings
 
 - **Timeline**
   - Entries grouped by month; type chips and search
-  - Each row shows the station or shop with a brand-coloured initials tile, date and time; older entries show a default until you set one
   - Tap a row for a receipt sheet with edit and delete
 
 - **Garage** (Garage and Settings in one screen)
@@ -93,11 +91,11 @@ Push notifications require:
 
 The app currently supports device registration for push notifications. In-app alerts work without backend scheduling.
 
-## Release Checklist (3.0.1)
+## Release Checklist (3.0.0)
 
-Deploys are Vercel builds of the repo root. Before merging `dev-3.0.1` to `main`:
+Deploys are Vercel builds of the repo root. Before merging `dev-3.0.0` to `main`:
 
-1. Publish the new `firestore.rules` to production **before** the merge, or every new entry is rejected (restore the primary uid in `isPrimary()`). Check that `fuelTrackerPrimaryUid` is set and `fuelTrackerProConfig` is strict JSON.
+1. Production Firebase rules migrated (restore the primary uid in `isPrimary()`), `fuelTrackerPrimaryUid` set, and `fuelTrackerProConfig` is strict JSON.
 2. Open the Preview (Dev Firebase project) in a fresh browser session and sign in with Google and with email.
 3. First run: welcome screen, then "Add your first car" opens the new-car sheet.
 4. Add a car, fuel and service entries from the **+** menu; check MPG, Spend and Price charts on Home.
@@ -105,7 +103,7 @@ Deploys are Vercel builds of the repo root. Before merging `dev-3.0.1` to `main`
 6. Garage: swipe between cars, info sheet edit/delete, reminder editor and Log service, theme switch.
 7. Alerts: overdue and due-soon reminders show actions; all-clear state when nothing is due.
 8. As the primary user: JSON backup and restore. As a capped user: backup hidden, 1 car and 10 entries enforced.
-9. Install as a PWA; confirm the service worker cache version matches `CACHE_NAME` in `sw.js` and assets load offline.
+9. Install as a PWA; confirm the service worker cache version is `fuel-tracker-v3.0.0` and assets load offline.
 
 ## Data Privacy Notes
 

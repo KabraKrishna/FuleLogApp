@@ -59,17 +59,13 @@ service cloud.firestore {
 
     function validLog(d) {
       return d.keys().hasOnly(['id', 'vehicleId', 'type', 'date', 'odometer', 'notes',
-                               'gallons', 'price', 'isPartial', 'serviceType', 'serviceCost',
-                               'place', 'time'])
+                               'gallons', 'price', 'isPartial', 'serviceType', 'serviceCost'])
         && reqStr(d, 'vehicleId', 64)
         && d.type in ['fuel', 'service']
         && reqStr(d, 'date', 10) && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && optNum(d, 'odometer', 0, 2000000) && optStr(d, 'notes', 500)
         && optNum(d, 'gallons', 0, 200) && optNum(d, 'price', 0, 100) && optBool(d, 'isPartial')
-        && optStr(d, 'serviceType', 60) && optNum(d, 'serviceCost', 0, 100000)
-        // Added in 3.0.1: gas station or service shop, and local time as 24-hour HH:MM.
-        && optStr(d, 'place', 60)
-        && (!('time' in d) || (d.time is string && d.time.matches('([01][0-9]|2[0-3]):[0-5][0-9]')));
+        && optStr(d, 'serviceType', 60) && optNum(d, 'serviceCost', 0, 100000);
     }
 
     function validReminder(d) {
