@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google or Email/Password Auth + Firestore) cloud sync. Current release is in `CHANGELOG.md`. 3.0.0 was the redesign; 3.0.1 added gas station / service center, entry time and bug fixes.
+Fuel Tracker Pro: a static, no-build PWA for logging a vehicle's fuel fills and service costs, with reminders, trend charts, and Firebase (Google or Email/Password Auth + Firestore) cloud sync. Current release is in `CHANGELOG.md`. 3.0.0 was the redesign; 3.0.1 added gas station / service center, entry time and bug fixes; 3.1.0 added receipt scanning, in-app messages and the MPG drop alert.
 
 ## Working rules from the owner
 

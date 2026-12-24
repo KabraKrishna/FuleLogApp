@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.1.0-beta.4` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
+**Version:** `v3.1.0` (see `CHANGELOG.md`)
 
 ## Key Features
 
@@ -114,18 +114,18 @@ All three are needed per environment (Dev project for Preview, production projec
 
 In production only the primary user (`fuelTrackerPrimaryUid`) can scan; if that variable is missing, nobody can. The free tier may use photos to improve Google products, so crop out names, card numbers, plates and VINs.
 
-## Release Checklist (3.0.1)
+## Release Checklist (3.1.0)
 
-Deploys are Vercel builds of the repo root. Before merging `dev-3.0.1` to `main`:
+Deploys are Vercel builds of the repo root. Before merging `dev-3.1.0` to `main`:
 
-1. Publish the new `firestore.rules` to production **before** the merge, or every new entry is rejected (restore the primary uid in `isPrimary()`). Check that `fuelTrackerPrimaryUid` is set and `fuelTrackerProConfig` is strict JSON.
-2. Set both Logo.dev variables for Production and create `brands/us` in the production project (see Brand Logos and Search).
+1. Nothing to publish in Firebase: the rules and data are the same as 3.0.1. Download a JSON backup from the live app.
+2. In Vercel, enable `geminiApiKey` for Production and check that `fuelTrackerPrimaryUid` is set there, or nobody can scan (see Receipt Scanning).
 3. Open the Preview (Dev Firebase project) in a fresh browser session and sign in with Google and with email.
 4. First run: welcome screen, then "Add your first car" opens the new-car sheet.
-5. Add a car, fuel and service entries from the **+** menu, each with a gas station or service center; check MPG, Spend and Price charts on Home.
-6. Timeline: logos, search, type chips, receipt sheet edit and delete.
+5. Scan a fuel and a service receipt: crop, Send, check the filled form, Save. Then add a car, fuel and service entries from the **+** menu, each with a gas station or service center; check MPG, Spend and Price charts on Home.
+6. Messages: save an empty form (mistakes under the fields), enter an odometer lower than an earlier entry, sign out. No browser boxes anywhere. Timeline: logos, search, type chips, receipt sheet edit and delete.
 7. Garage: swipe between cars, info sheet edit/delete, reminder editor and Log service, theme switch.
-8. Alerts: overdue and due-soon reminders show actions; a full tank 20% below the average of the last 5 shows "MPG is down"; all-clear state when nothing is due.
+8. Alerts: overdue and due-soon reminders show actions; a full tank 20% below the average of the last 5 shows "MPG is down" with a working View entry button; all-clear state when nothing is due.
 9. As the primary user: JSON backup and restore. As a capped user: backup hidden, 1 car and 10 entries enforced.
 10. Install as a PWA; confirm the service worker cache version matches `CACHE_NAME` in `sw.js` and assets load offline.
 
