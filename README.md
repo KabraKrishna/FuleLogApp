@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.1.0-beta.2` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
+**Version:** `v3.1.0-beta.4` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
 
 ## Key Features
 
@@ -125,7 +125,7 @@ Deploys are Vercel builds of the repo root. Before merging `dev-3.0.1` to `main`
 5. Add a car, fuel and service entries from the **+** menu, each with a gas station or service center; check MPG, Spend and Price charts on Home.
 6. Timeline: logos, search, type chips, receipt sheet edit and delete.
 7. Garage: swipe between cars, info sheet edit/delete, reminder editor and Log service, theme switch.
-8. Alerts: overdue and due-soon reminders show actions; all-clear state when nothing is due.
+8. Alerts: overdue and due-soon reminders show actions; a full tank 20% below the average of the last 5 shows "MPG is down"; all-clear state when nothing is due.
 9. As the primary user: JSON backup and restore. As a capped user: backup hidden, 1 car and 10 entries enforced.
 10. Install as a PWA; confirm the service worker cache version matches `CACHE_NAME` in `sw.js` and assets load offline.
 

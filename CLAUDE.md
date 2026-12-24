@@ -43,7 +43,9 @@ Almost all logic lives in one file, `index.html` (~3,300 lines): markup, Tailwin
 
 **Sign-in.** Google popup or Email/Password (`window.emailSignIn/emailSignUp/resetPassword`). `onAuthStateChanged` routes unverified Email/Password users to `#verifyEmailPanel` instead of `onUserLoggedIn`; `refreshVerification()` reloads the user and forces a new ID token so the rules see `email_verified`.
 
-**Write errors.** `withWriteErrorReporting()` wraps every `Service.save*/delete*`: alerts a readable reason, then rethrows a marked error so callers stop. Firestore write promises resolve only once the server acknowledges, so `settleWrite()` stops waiting after 2.5 s (0.3 s offline) and lets the caller continue; a later rejection is still alerted. Code after `await Service.save*()` therefore means "applied on this phone", not "stored on the server". Listener errors show `showDataError()`'s banner.
+**Write errors.** `withWriteErrorReporting()` wraps every `Service.save*/delete*`: shows a readable reason in a toast, then rethrows a marked error so callers stop. Firestore write promises resolve only once the server acknowledges, so `settleWrite()` stops waiting after 2.5 s (0.3 s offline) and lets the caller continue; a later rejection still shows a toast. Code after `await Service.save*()` therefore means "applied on this phone", not "stored on the server". Listener errors show `showDataError()`'s toast.
+
+**Messages.** Never use the browser's `alert`, `confirm` or `prompt` (owner decision). Use `await askUser({...})` for a question (native `<dialog>`; false when dismissed; put `focus` on the safe button), `showToast({...})` for a notice (`danger` stays until dismissed), and `setFieldError()` / `showFormErrors()` for form mistakes. Code after `askUser` runs later, so read `appState` values you depend on before it or recheck them. `bodyHTML` must be escaped by the caller.
 
 **State and render loop.** A single mutable `appState` (`vehicles`, `logs`, `reminders`, `activeVehicle`). Firestore `onSnapshot` listeners (or `MockService.triggerListeners`) replace arrays wholesale and call `window.render()`, which recomputes every metric and re-renders every tab from scratch. Inline `onclick` handlers call functions attached to `window`.
 
@@ -56,6 +58,8 @@ Almost all logic lives in one file, `index.html` (~3,300 lines): markup, Tailwin
 **Receipt scan (3.1.0).** `openScan()` -> `renderScan()` (states pick, crop, sending, other, error) -> `Service.scanReceipt()` -> `api/scan-receipt.js` -> Gemini (`geminiApiKey`, free tier) -> `fillFormFromReceipt()`, which fills the entry form, marks doubtful fields (`data-check`) and never saves. Owner decisions: free model only, crop step before anything is sent, photo and receipt text never stored or logged, primary user only in production (enforced on the server, `canScanReceipts()` only hides the button). The function treats Gemini's answer as untrusted and nulls impossible values. Dev mode returns `SAMPLE_RECEIPTS`.
 
 **MPG math** (`getCalculatedHistory` and the stats block in `window.render`): fuel logs are sorted by odometer, and MPG is only computed full-fill to full-fill, summing gallons of the partial fills between them. Everything before the first full fill is a baseline with no MPG. "Cost per mile" on the dashboard is fuel cost only, not service. Units are hard-coded as US gallons, miles, and dollars.
+
+**MPG drop alert** (`getMpgDrop`): latest full tank at least 20% below the pooled average of the previous 5 (minimum 4). Computed on render, nothing stored, no dismiss (owner decision).
 
 **Reminders.** Four default templates (`DEFAULT_REMINDER_TEMPLATES`) are seeded per vehicle, disabled. A reminder's status comes from the most recent service log whose `serviceType` string exactly equals the reminder's `name`. Renaming a service type or template breaks that link.
 

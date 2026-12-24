@@ -3,6 +3,20 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.1.0-beta.4 (MPG drop alert)
+- Alerts now warns when the latest full tank is at least 20% below the average of the 5 full tanks before it, with a button to view that entry. It needs at least 4 earlier full tanks, and partial fills count toward the next full tank as they do everywhere else.
+- It clears by itself when the next full tank is back in range or the entry is corrected. It cannot tell the cause: a tank marked Full that was not, or a wrong odometer, looks the same as a car problem.
+- No data, schema or rules changes.
+
+## 3.1.0-beta.3 (In-app messages)
+- The browser's own alert, confirm and prompt boxes are gone. Questions (sign out, delete, restore, odometer check) open in the app's own sheet, centred on a computer. Escape, a tap outside, or Enter on the preselected button never deletes, restores or signs out.
+- Form mistakes show under each field, on entries, cars and reminders, and clear as they are fixed. Before, they were listed in one box. The car form now has a label on every field.
+- Short notices (VIN copied, backup restored) are toasts at the top that leave after 5 seconds. Errors (not saved, did not load, sign-in failed) stay until dismissed. The red banner for load errors is now a toast too.
+- The 10-entry limit is shown before the form opens instead of after it is filled in.
+- Delete on a Timeline entry asks the same question as Delete in the form, instead of "Tap again to delete".
+- If a restore fails part way, the message says that some of the backup may already have been applied.
+- No data, schema or rules changes.
+
 ## 3.1.0-beta.2 (Scan fills in the form)
 - A scan now fills in the entry form: Fuel or Service, date, time, station, amounts, service type, and an "Address: ..." line in Note. Services with no field of their own go in Note as "Also done: ...". Nothing is saved until Save is tapped.
 - On fuel entries the price is total / gallons, so discounts are included, and last time's price is no longer kept. Odometer and full or partial tank are still entered by hand.
