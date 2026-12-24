@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.0.1` (see `CHANGELOG.md`)
+**Version:** `v3.1.0-beta.1` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
 
 ## Key Features
 
@@ -19,6 +19,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
   - Service chips, odometer, cost, note; tells you which reminder it will reset
   - Gas station or service center: searchable dropdown with brand logos (past places, brand list, Logo.dev search), or any typed name
   - Time of the entry
+  - Scan receipt: photo, crop, then Google Gemini reads the values (3.1.0 beta: shown only, not filled in yet)
   - Date pill, validation and odometer-order warnings
 
 - **Timeline**
@@ -55,6 +56,8 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 | `manifest.json` | PWA metadata |
 | `brands.json` | Common US gas stations and service centers; also the text for the Firestore document `brands/us` |
 | `api/brand-search.js` | Vercel function: Logo.dev brand search for signed-in users (keeps the secret key on the server) |
+| `api/scan-receipt.js` | Vercel function: reads a receipt photo with Google Gemini (keeps the key on the server) |
+| `api/_auth.js` | Firebase sign-in check shared by both functions |
 | `icon-192.png` | PWA icon |
 | `icon-512.png` | PWA icon |
 | `assets/fuel-icons-line.svg` | Line glyph sprite (16-24px UI icons); inlined in `index.html`, keep both in sync |
@@ -104,6 +107,13 @@ The app currently supports device registration for push notifications. In-app al
 
 All three are needed per environment (Dev project for Preview, production project for Production). Each brand is `["Name", "domain.com", "fuel" | "service" | "both"]`; put popular brands first, because the order decides which match shows first.
 
+## Receipt Scanning
+
+1. Create a free key in Google AI Studio, in a project with no billing account.
+2. In Vercel, set `geminiApiKey` for Preview and Production, then redeploy.
+
+In production only the primary user (`fuelTrackerPrimaryUid`) can scan; if that variable is missing, nobody can. The free tier may use photos to improve Google products, so crop out names, card numbers, plates and VINs.
+
 ## Release Checklist (3.0.1)
 
 Deploys are Vercel builds of the repo root. Before merging `dev-3.0.1` to `main`:
@@ -127,4 +137,4 @@ Deploys are Vercel builds of the repo root. Before merging `dev-3.0.1` to `main`
 
 ## Branches
 
-Active development branch: `dev-3.0.1` (merged to `main` after the checklist above).
+Active development branch: `dev-3.1.0` (merged to `main` after the checklist above).

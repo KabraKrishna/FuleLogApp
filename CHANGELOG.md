@@ -3,6 +3,14 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.1.0-beta.1 (Scan a receipt)
+- New entries have a **Scan receipt** button. Take or choose a photo, crop it, and tap Send. The app shows the date, time, place, address, amounts, service and odometer it read. This beta only shows the values; it does not fill in the form.
+- Nothing leaves the phone before Send. The cropped photo is saved as a new, smaller JPEG, which drops its GPS data. It is read by Google Gemini (free tier, which may use it to improve Google products), so the crop screen asks you to leave out personal details. The app does not store the photo.
+- Values are marked "Check" when they are missing, when Gemini is unsure, or when gallons x price does not match the total.
+- New Vercel function `api/scan-receipt.js` and env var `geminiApiKey`. In production only the primary user can scan; on Preview any signed-in user can. Dev mode answers with a sample and sends nothing.
+- The sign-in check used by brand search moved to `api/_auth.js`, shared by both functions.
+- No data, schema or rules changes.
+
 ## 3.0.1
 Gas station or service center with brand logos, entry time, and five bug fixes. Details are in the beta entries below.
 - **Before deploying to production:** publish the new rules (with the primary uid), create `brands/us`, and set `logoDevPublishableKey` and `logoDevSecretKey`.

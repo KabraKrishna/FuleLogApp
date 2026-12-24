@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuel-tracker-v3.0.1';
+const CACHE_NAME = 'fuel-tracker-v3.1.0-beta.1';
 // Brand logos outlive app releases, so they have their own cache.
 const LOGO_CACHE = 'place-logos-v1';
 const LOGO_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
@@ -17,6 +17,7 @@ const OPTIONAL_ASSETS = [
   'assets/illustrations/empty-garage.svg',
   'assets/illustrations/refueling-log.svg',
   'assets/illustrations/no-results.svg',
+  'assets/illustrations/receipt-scanner.svg',
   'assets/illustrations/garage-profile-card.svg',
   'assets/icons/theme.svg',
   'assets/icons/profile.svg',
