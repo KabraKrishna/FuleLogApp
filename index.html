@@ -210,15 +210,16 @@
         .field-box { height: 54px; padding: 0 14px; border-radius: 16px; background: var(--track); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
         .field-box:focus-within { border-color: rgba(76,141,255,0.7); box-shadow: 0 0 0 3px rgba(76,141,255,0.18); }
         .field-box input { background: transparent; outline: none; width: 100%; min-width: 0; font-size: 20px; font-weight: 600; }
+        .sheet-max { max-height: 96vh; max-height: 96dvh; } /* dvh: a phone browser's toolbar must not push the Close button off screen */
+        .thin-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(125,178,255,0.45) transparent; overscroll-behavior: contain; }
         /* Receipt scan: crop box over the photo. The area outside the box is dimmed. */
         .crop-stage { position: relative; align-self: center; max-width: 100%; overflow: hidden; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; }
         .crop-stage img { display: block; max-width: 100%; max-height: 52vh; -webkit-user-drag: none; }
         .crop-box { position: absolute; border: 2px solid var(--accent-sheen); box-shadow: 0 0 0 9999px rgba(4,7,15,0.62); cursor: move; }
         .crop-handle { position: absolute; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; touch-action: none; }
         .crop-handle::after { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
-        .scan-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--glass-border); }
-        .scan-row:first-child { border-top: 0; }
         .scan-check { height: 20px; padding: 0 8px; border-radius: 10px; background: rgba(255,193,94,0.16); color: var(--warn); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; flex: none; }
+        .scan-check.hidden { display: none; }
         .toggle-checkbox:checked { right: 0; border-color: var(--accent); }
         .toggle-checkbox:checked + .toggle-label { background-color: var(--accent); }
     </style>
@@ -473,7 +474,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.1.0-beta.1 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.1.0-beta.2 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -523,7 +524,7 @@
 
     <!-- Entry Form Sheet -->
     <div id="entrySheetWrapper" class="fixed inset-0 z-50 invisible bg-black/60 transition-all duration-300 flex items-end" onclick="if(event.target === this) window.closeAddLog()">
-        <div id="entrySheet" class="glass-sheet w-full max-w-md mx-auto rounded-t-[30px] pt-2.5 transform translate-y-full transition-transform duration-300 ease-out max-h-[96vh] flex flex-col overflow-hidden">
+        <div id="entrySheet" class="glass-sheet w-full max-w-md mx-auto rounded-t-[30px] pt-2.5 transform translate-y-full transition-transform duration-300 ease-out sheet-max flex flex-col overflow-hidden">
             <div class="flex flex-col gap-3.5 px-5 shrink-0">
             <span class="self-center w-10 h-[5px] rounded-full shrink-0" style="background:var(--track)"></span>
             <div class="flex justify-between items-center">
@@ -534,19 +535,20 @@
                 <button type="button" onclick="window.setLogType('fuel')" id="typeBtnFuel" class="flex-1 h-[34px] rounded-[9px] text-[13px] font-semibold">Fuel</button>
                 <button type="button" onclick="window.setLogType('service')" id="typeBtnService" class="flex-1 h-[34px] rounded-[9px] text-[13px] font-semibold">Service</button>
             </div>
-            <button type="button" id="scanBtn" onclick="window.openScan()" class="hidden h-12 rounded-2xl items-center justify-center gap-2 text-sm font-semibold text-accent" style="border:1px dashed rgba(76,141,255,0.55);background:rgba(76,141,255,0.08)"><svg class="ic text-lg" aria-hidden="true"><use href="#l-scan"/></svg>Scan receipt</button>
             </div>
-            <form id="entryForm" novalidate onsubmit="window.handleFormSubmit(event)" class="flex flex-col gap-3.5 px-5 pt-3.5 pb-7 min-h-0 overflow-y-auto no-scrollbar">
+            <form id="entryForm" novalidate onsubmit="window.handleFormSubmit(event)" class="flex flex-col gap-3.5 px-5 pt-3.5 pb-3 min-h-0 overflow-y-auto thin-scrollbar">
+                <button type="button" id="scanBtn" onclick="window.openScan()" class="hidden h-12 shrink-0 rounded-2xl items-center justify-center gap-2 text-sm font-semibold text-accent" style="border:1px dashed rgba(76,141,255,0.55);background:rgba(76,141,255,0.08)"><svg class="ic text-lg" aria-hidden="true"><use href="#l-scan"/></svg>Scan receipt</button>
+                <p id="scanNote" role="status" class="hidden rounded-2xl p-3 text-[13px] leading-snug" style="background:rgba(76,141,255,0.10);border:1px solid rgba(76,141,255,0.3)"></p>
                 <input type="hidden" id="entryId">
                 <input type="hidden" id="logType" value="fuel">
                 <span id="entryHelperText" class="hidden"></span>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <label class="glass relative h-9 px-3 rounded-xl flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer">
-                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-history"/></svg><span id="datePillText">Today</span>
+                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-history"/></svg><span id="datePillText">Today</span><span class="scan-check hidden" data-check="date">Check</span>
                         <input type="date" id="date" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     </label>
                     <label class="glass relative h-9 px-3 rounded-xl flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer">
-                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-time"/></svg><span id="timePillText">12:00 PM</span>
+                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-time"/></svg><span id="timePillText">12:00 PM</span><span class="scan-check hidden" data-check="time">Check</span>
                         <input type="time" id="time" aria-label="Time" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     </label>
                     <span class="flex-1"></span>
@@ -555,7 +557,7 @@
 
                 <!-- Gas station (fuel) or service center (service): searchable dropdown -->
                 <div class="flex flex-col gap-1.5">
-                    <label id="placeLabel" for="placeInput" class="lbl text-muted">Gas station</label>
+                    <div class="flex items-center gap-2"><label id="placeLabel" for="placeInput" class="lbl text-muted">Gas station</label><span class="scan-check hidden" data-check="place">Check</span></div>
                     <div class="place-box">
                         <span id="placeFieldTile" class="flex shrink-0"></span>
                         <input type="text" id="placeInput" role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Search or type a name">
@@ -572,9 +574,9 @@
                         <span id="pumpOdoDelta" class="num px-2.5 h-[54px] rounded-2xl text-[13px] font-semibold hidden items-center" style="background:rgba(94,234,212,0.12);color:var(--good)"></span>
                     </div>
                     <div class="p-1.5 rounded-[22px]" style="background:#04070F;border:1px solid rgba(125,178,255,0.22);box-shadow:inset 0 2px 20px rgba(0,0,0,0.6),0 0 40px rgba(76,141,255,0.10)">
-                        <label class="pump-row" data-pump="total"><span class="pump-lbl">TOTAL ($)<span class="pump-tag hidden" data-auto="total">AUTO</span></span><span class="pump-val"><input type="text" id="pumpTotalIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-[34px]"></span></label>
-                        <label class="pump-row" data-pump="gallons"><span class="pump-lbl">GALLONS<span class="pump-tag hidden" data-auto="gallons">AUTO</span></span><span class="pump-val"><input type="text" id="pumpGallonsIn" inputmode="decimal" autocomplete="off" placeholder="0" class="pump-input text-2xl"><span>gal</span></span></label>
-                        <label class="pump-row" data-pump="price"><span class="pump-lbl">PRICE ($)<span class="pump-tag hidden" data-auto="price">AUTO</span></span><span class="pump-val"><input type="text" id="pumpPriceIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-2xl"><span>/gal</span></span></label>
+                        <label class="pump-row" data-pump="total"><span class="pump-lbl">TOTAL ($)<span class="pump-tag hidden" data-auto="total">AUTO</span><span class="scan-check hidden" data-check="total">Check</span></span><span class="pump-val"><input type="text" id="pumpTotalIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-[34px]"></span></label>
+                        <label class="pump-row" data-pump="gallons"><span class="pump-lbl">GALLONS<span class="pump-tag hidden" data-auto="gallons">AUTO</span><span class="scan-check hidden" data-check="gallons">Check</span></span><span class="pump-val"><input type="text" id="pumpGallonsIn" inputmode="decimal" autocomplete="off" placeholder="0" class="pump-input text-2xl"><span>gal</span></span></label>
+                        <label class="pump-row" data-pump="price"><span class="pump-lbl">PRICE ($)<span class="pump-tag hidden" data-auto="price">AUTO</span><span class="scan-check hidden" data-check="price">Check</span></span><span class="pump-val"><input type="text" id="pumpPriceIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-2xl"><span>/gal</span></span></label>
                         <div class="flex justify-between items-center px-3.5 pt-2 pb-1.5 mt-1" style="border-top:1px dashed rgba(255,255,255,0.08)"><span class="text-xs text-[#A3ABC2]">Est. tank MPG</span><span class="num text-[15px] font-semibold" id="pumpMpg" style="color:var(--good)">--</span></div>
                     </div>
                     <div id="partialContainer" class="flex gap-2">
@@ -589,34 +591,35 @@
                 <!-- Service -->
                 <div id="serviceFields" class="hidden flex-col gap-3.5">
                     <div class="flex flex-col gap-2">
-                        <span class="lbl text-muted">What was done</span>
+                        <div class="flex items-center gap-2"><span class="lbl text-muted">What was done</span><span class="scan-check hidden" data-check="serviceType">Check</span></div>
                         <div id="serviceChips" class="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1"></div>
                         <select id="serviceType" class="hidden" aria-hidden="true" tabindex="-1"><option value="Oil Change">Oil Change</option><option value="Tire Rotation">Tire Rotation</option><option value="Air Filter Replace">Air Filter Replace</option><option value="Inspection">Inspection</option><option value="Maintenance">Maintenance</option><option value="Repair">Repair</option><option value="Other">Other</option></select>
                     </div>
                     <div class="flex gap-2.5">
-                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="lbl text-muted">Odometer</span><span class="field-box"><input type="number" id="odometer" inputmode="decimal" placeholder="48240" class="num"><span class="text-[13px] text-muted">mi</span></span></label>
-                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="lbl text-muted">Cost</span><span class="field-box"><span class="text-[13px] text-muted">$</span><input type="number" id="serviceCost" step="0.01" inputmode="decimal" placeholder="0.00" class="num"></span></label>
+                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="flex items-center gap-2"><span class="lbl text-muted">Odometer</span><span class="scan-check hidden" data-check="odometer">Check</span></span><span class="field-box"><input type="number" id="odometer" inputmode="decimal" placeholder="48240" class="num"><span class="text-[13px] text-muted">mi</span></span></label>
+                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="flex items-center gap-2"><span class="lbl text-muted">Cost</span><span class="scan-check hidden" data-check="serviceCost">Check</span></span><span class="field-box"><span class="text-[13px] text-muted">$</span><input type="number" id="serviceCost" step="0.01" inputmode="decimal" placeholder="0.00" class="num"></span></label>
                     </div>
                     <div id="serviceReminderNote" class="hidden gap-2.5 items-center p-3 rounded-2xl text-[13px] leading-snug" style="background:rgba(180,162,255,0.10);border:1px solid rgba(180,162,255,0.3)"><img src="assets/icons/reminder.svg" alt="" class="w-7 h-7 shrink-0"><span id="serviceReminderText"></span></div>
                 </div>
 
-                <label class="flex flex-col gap-1.5"><span class="flex items-baseline justify-between"><span class="lbl text-muted">Note</span><span id="notesCount" class="char-count" aria-live="polite" hidden></span></span><textarea id="notes" rows="2" maxlength="500" placeholder="Optional" class="w-full rounded-2xl px-3.5 py-3 text-sm outline-none border border-[var(--glass-border)] bg-[var(--track)] focus:border-[rgba(76,141,255,0.7)]"></textarea></label>
+                <label class="flex flex-col gap-1.5"><span class="flex items-baseline justify-between"><span class="flex items-center gap-2"><span class="lbl text-muted">Note</span><span class="scan-check hidden" data-check="address">Check</span></span><span id="notesCount" class="char-count" aria-live="polite" hidden></span></span><textarea id="notes" rows="2" maxlength="500" placeholder="Optional" class="w-full rounded-2xl px-3.5 py-3 text-sm outline-none border border-[var(--glass-border)] bg-[var(--track)] focus:border-[rgba(76,141,255,0.7)]"></textarea></label>
                 <div id="entryPreview" class="hidden"><p id="entryPreviewPrimary"></p><p id="entryPreviewSecondary"></p></div>
                 <div id="entryValidationBox" class="hidden rounded-2xl p-3" style="background:rgba(255,193,94,0.10);border:1px solid rgba(255,193,94,0.35)">
                     <p class="lbl text-warn">Review</p>
                     <p id="entryValidationText" class="text-sm font-semibold mt-1">--</p>
                 </div>
-                <div class="flex gap-2.5 mt-1">
-                    <button type="button" id="deleteBtn" onclick="window.deleteCurrentEntry()" class="hidden h-14 px-5 rounded-[18px] font-semibold text-[15px]" style="border:1px solid rgba(224,83,63,0.35);color:#E0533F">Delete</button>
-                    <button type="submit" id="submitBtn" class="accent-fill flex-1 h-14 rounded-[18px] font-bold text-base flex justify-center items-center" style="box-shadow:inset 0 1px 0 rgba(255,255,255,0.35)"><span id="submitBtnText">Save</span></button>
-                </div>
             </form>
+            <!-- Outside the scrolling form, so Save is always in view -->
+            <div class="flex gap-2.5 px-5 pt-3 pb-7 shrink-0">
+                <button type="button" id="deleteBtn" onclick="window.deleteCurrentEntry()" class="hidden h-14 px-5 rounded-[18px] font-semibold text-[15px]" style="border:1px solid rgba(224,83,63,0.35);color:#E0533F">Delete</button>
+                <button type="submit" form="entryForm" id="submitBtn" class="accent-fill flex-1 h-14 rounded-[18px] font-bold text-base flex justify-center items-center" style="box-shadow:inset 0 1px 0 rgba(255,255,255,0.35)"><span id="submitBtnText">Save</span></button>
+            </div>
         </div>
     </div>
 
-    <!-- Receipt scan sheet: pick a photo, crop it, send it, see what was read. Body rendered by renderScan(). -->
+    <!-- Receipt scan sheet: pick a photo, crop it, send it, then the values go in the entry form. Body rendered by renderScan(). -->
     <div id="scanSheet" role="dialog" aria-modal="true" aria-labelledby="scanTitle" class="hidden fixed inset-0 z-[70] flex items-end justify-center bg-black/70">
-        <div class="glass-sheet w-full max-w-md max-h-[96vh] overflow-y-auto no-scrollbar rounded-t-[30px] px-5 pt-4 pb-7 flex flex-col gap-4">
+        <div class="glass-sheet w-full max-w-md sheet-max overflow-y-auto no-scrollbar rounded-t-[30px] px-5 pt-4 pb-7 flex flex-col gap-4">
             <div class="flex items-center justify-between">
                 <h2 id="scanTitle" class="text-2xl font-bold tracking-tight">Scan receipt</h2>
                 <button type="button" onclick="window.closeScan()" aria-label="Close" class="glass w-11 h-11 rounded-[14px] flex items-center justify-center text-xl"><svg class="ic" aria-hidden="true"><use href="#l-close"/></svg></button>
@@ -1858,6 +1861,12 @@
         window.openAddLog = (isEdit) => { if(!isEdit) window.resetForm(); document.getElementById('entrySheetWrapper').classList.remove('invisible'); document.body.classList.add('scroll-locked'); setTimeout(()=>document.getElementById('entrySheet').classList.remove('translate-y-full'),10); };
         window.closeAddLog = () => { document.getElementById('entrySheet').classList.add('translate-y-full'); document.body.classList.remove('scroll-locked'); setTimeout(()=>document.getElementById('entrySheetWrapper').classList.add('invisible'),300); };
 
+        // The wheel scrolls the form from anywhere on the entry sheet, not only from the middle of it.
+        document.getElementById('entrySheetWrapper').addEventListener('wheel', (event) => {
+            const form = document.getElementById('entryForm');
+            if (!form.contains(event.target)) form.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+        }, { passive: true });
+
         window.setLogType = (type) => {
             // A gas station picked before switching to Service (or the reverse) does not carry over.
             if (document.getElementById('logType').value !== type) {
@@ -2070,6 +2079,7 @@
             if (!option) return;
             if (option.type === 'more') { searchMoreBrands(cleanPlace(placeInput.value)); return; }
             setPlace(option.name, option.domain);
+            clearScanCheck('place');
         }
 
         // Leaving the field keeps the typed name, and gives it the logo when it is exactly a known brand.
@@ -2138,7 +2148,7 @@
             fuel: { kind: 'fuel', date: '2026-12-20', time: '17:42', place: 'Shell', address: '1200 Main St, Austin, TX 78701', gallons: 11.482, price: 2.899, total: 33.29, odometer: null, serviceType: null, otherServices: [], unclear: ['time'] },
             service: { kind: 'service', date: '2026-12-18', time: null, place: 'Jiffy Lube', address: '48 Oak Ave, Austin, TX 78704', gallons: null, price: null, total: 89.95, odometer: 48240, serviceType: 'Oil Change', otherServices: ['Tire rotation'], unclear: [] }
         };
-        // state: pick | crop | sending | result | error. crop: x, y, w, h as fractions of the photo.
+        // state: pick | crop | sending | other | error. crop: x, y, w, h as fractions of the photo.
         let scan = { state: 'pick' };
 
         function setScan(next) {
@@ -2198,12 +2208,12 @@
             const controller = new AbortController();
             const current = { state: 'sending', url, image, crop, abort: controller };
             setScan(current);
-            let timedOut = false;
+            let timedOut = false, receipt;
             const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, SCAN_TIMEOUT_MS);
-            let next;
+            let next = { state: 'other' };
             try {
                 if (!navigator.onLine && !IS_DEV_MODE) throw Object.assign(new Error('Offline'), { code: 'offline' });
-                next = { state: 'result', receipt: await Service.scanReceipt(getScanJPEG(current), controller.signal) };
+                receipt = await Service.scanReceipt(getScanJPEG(current), controller.signal);
             } catch (error) {
                 const code = timedOut ? 'timeout' : navigator.onLine ? error.code : 'offline';
                 next = { state: 'error', message: SCAN_ERRORS[code] || 'Scanning is not available right now. Try again, or type the entry.' };
@@ -2211,33 +2221,108 @@
             } finally {
                 clearTimeout(timeout);
             }
-            if (scan === current) setScan({ ...next, url, image, crop }); // ignore an answer that arrives after the sheet was closed
+            if (scan !== current) return; // ignore an answer that arrives after the sheet was closed
+            if (receipt && receipt.kind !== 'other') {
+                fillFormFromReceipt(receipt);
+                return window.closeScan();
+            }
+            setScan({ ...next, url, image, crop });
         };
 
-        // What a receipt contains, with the fields the user should look at: unsure ones, and amounts that do not add up.
-        function getScanRows(receipt) {
-            const fuel = receipt.kind === 'fuel';
-            const check = new Set(receipt.unclear);
-            const { gallons, price, total } = receipt;
-            if (fuel && gallons && price && total && Math.abs(gallons * price - total) > 0.02) ['gallons', 'price', 'total'].forEach(field => check.add(field));
-            const longDate = receipt.date && new Date(`${receipt.date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-            return [
-                ['date', 'Date', longDate],
-                ['time', 'Time', receipt.time && formatTime(receipt.time)],
-                ['place', fuel ? 'Gas station' : 'Service center', receipt.place],
-                ['address', 'Address', receipt.address],
-                ...(fuel ? [
-                    ['gallons', 'Gallons', gallons && String(gallons)],
-                    ['price', 'Price per gallon', price && `$${price.toFixed(3)}`]
-                ] : [
-                    ['serviceType', 'Service', receipt.serviceType],
-                    ['otherServices', 'Also done', receipt.otherServices.join(', ')]
-                ]),
-                ['total', fuel ? 'Fuel total' : 'Total', total && formatCurrency(total)],
-                ['odometer', 'Odometer', receipt.odometer && `${receipt.odometer.toLocaleString()} mi`]
-            ].filter(([field, , value]) => value || !['odometer', 'otherServices'].includes(field)) // often not printed
-                .map(([field, label, value]) => ({ field, label, value, check: !value || check.has(field) }));
+        // What the last scan put in the open form, so scanning again replaces it and keeps what the user typed.
+        let scanFill = { odometer: '', noteLines: [] };
+
+        function setScanChecks(fields) {
+            document.querySelectorAll('[data-check]').forEach(tag => tag.classList.toggle('hidden', !fields.has(tag.dataset.check)));
         }
+        function clearScanCheck(field) {
+            document.querySelector(`[data-check="${field}"]`).classList.add('hidden');
+        }
+        function clearScanFill() {
+            scanFill = { odometer: '', noteLines: [] };
+            setScanChecks(new Set());
+            document.getElementById('scanNote').classList.add('hidden');
+        }
+
+        // The place on the receipt as the app already knows it, with its logo: "Shell Oil" finds "Shell". No search request is made.
+        function findKnownPlace(name) {
+            const kind = getFormKind();
+            const known = [...getRecentPlaces(kind), ...placeBrands.filter(brand => brand.kind === kind || brand.kind === 'both')];
+            const words = name.split(/\s+/);
+            for (let count = words.length; count > 0; count--) {
+                const key = toSearchKey(words.slice(0, count).join(''));
+                const match = key && known.find(place => toSearchKey(place.name) === key);
+                if (match) return match;
+            }
+            return { name, domain: '' };
+        }
+
+        // Puts a scanned receipt in the entry form. Nothing is saved: the user checks it and taps Save.
+        function fillFormFromReceipt(receipt) {
+            const byId = id => document.getElementById(id);
+            const fuel = receipt.kind === 'fuel';
+            const typed = {
+                odometer: byId('odometer').value === scanFill.odometer ? '' : byId('odometer').value,
+                notes: byId('notes').value.split('\n').filter(line => !scanFill.noteLines.includes(line)).join('\n').trim(),
+                partial: byId('isPartial').checked
+            };
+            window.resetForm(); // also drops values from an earlier scan
+            window.setLogType(receipt.kind);
+
+            const check = new Set(receipt.unclear);
+            if (receipt.date) byId('date').value = receipt.date; else check.add('date');
+            if (receipt.time) byId('time').value = receipt.time; else check.add('time');
+            const place = receipt.place && findKnownPlace(cleanPlace(receipt.place));
+            if (place) setPlace(place.name, place.domain); else check.add('place');
+
+            const { gallons, price, total } = receipt;
+            byId('odometer').value = typed.odometer;
+            if (fuel) {
+                check.delete('odometer'); // typed by the user on fuel entries
+                // The two best values go in and the pump works out the third. Total and gallons come first, so the price includes discounts.
+                const found = Object.entries({ gallons, total, price }).filter(([, value]) => value > 0).slice(0, 2);
+                pump.raw = { odo: typed.odometer, total: '', gallons: '', price: '' }; // also clears last time's price
+                found.forEach(([field, value]) => { pump.raw[field] = pumpFormat(value, field === 'gallons' ? 0 : 2, PUMP_DECIMALS[field]); });
+                pump.touched = found.map(([field]) => field);
+                pumpRecompute();
+                pumpWriteInputs();
+                byId('isPartial').checked = typed.partial;
+                Object.entries({ gallons, price, total }).forEach(([field, value]) => { if (!value) check.add(field); });
+                if (gallons && price && total && Math.abs(gallons * price - total) > 0.02) ['gallons', 'price', 'total'].forEach(field => check.add(field));
+            } else {
+                if (!typed.odometer && receipt.odometer) byId('odometer').value = scanFill.odometer = String(receipt.odometer);
+                byId('serviceType').value = receipt.serviceType || 'Other';
+                if (!receipt.serviceType) check.add('serviceType');
+                byId('serviceCost').value = total ? total.toFixed(2) : '';
+                if (!total || check.has('total')) check.add('serviceCost');
+            }
+
+            if (!receipt.address) check.delete('address');
+            // Address and extra services go in Notes. One that does not fit is left out, never cut.
+            const leftOut = [];
+            let notes = typed.notes;
+            [['Address', receipt.address], ['Also done', receipt.otherServices.join(', ')]].forEach(([label, value]) => {
+                if (!value) return;
+                const line = `${label}: ${value}`;
+                const next = notes ? `${notes}\n${line}` : line;
+                if (next.length > TEXT_LIMITS.notes) return leftOut.push(label.toLowerCase());
+                notes = next;
+                scanFill.noteLines.push(line);
+            });
+            byId('notes').value = notes;
+
+            setScanChecks(check);
+            const marked = document.querySelector('[data-check]:not(.hidden)');
+            const steps = [marked ? 'compare the fields marked Check with your receipt' : 'compare it with your receipt', ...(byId('odometer').value ? [] : ['add the odometer'])];
+            byId('scanNote').textContent = `Filled in from your receipt, not saved yet. Please ${steps.join(', ')}, then tap Save.${leftOut.length ? ` Your note is too long to add: ${leftOut.join(', ')}.` : ''}`;
+            byId('scanNote').classList.remove('hidden');
+            updateEntryAssistiveState(false);
+            byId('entryForm').scrollTop = 0;
+        }
+
+        // Changing a field counts as checking it.
+        Object.entries({ date: 'date', time: 'time', placeInput: 'place', serviceCost: 'serviceCost', odometer: 'odometer', notes: 'address', pumpTotalIn: 'total', pumpGallonsIn: 'gallons', pumpPriceIn: 'price' })
+            .forEach(([id, field]) => document.getElementById(id).addEventListener('input', () => clearScanCheck(field)));
 
         function renderScan() {
             const body = document.getElementById('scanBody');
@@ -2265,20 +2350,9 @@
             } else if (scan.state === 'error') {
                 body.innerHTML = `<p class="rounded-2xl p-4 text-sm font-semibold" style="background:rgba(255,193,94,0.10);border:1px solid rgba(255,193,94,0.35)">${escapeHTML(scan.message)}</p>
                     <div class="flex gap-2.5">${secondary('Type it instead', 'window.closeScan()')}${scan.image ? primary('Try again', 'window.recropScan()') : primary('Pick a photo', 'window.restartScan()')}</div>`;
-            } else if (scan.receipt.kind === 'other') {
+            } else { // read, but not a fuel or service receipt
                 body.innerHTML = `${photo}<p class="text-sm font-semibold text-center">This does not look like a fuel or service receipt.</p>
                     <div class="flex gap-2.5">${secondary('Crop again', 'window.recropScan()')}${primary('Other photo', 'window.restartScan()')}</div>`;
-            } else {
-                const rows = getScanRows(scan.receipt);
-                body.innerHTML = `
-                    <div class="flex items-center gap-2"><span class="h-5 px-2 rounded-full text-[11px] font-bold tracking-wide inline-flex items-center" style="background:var(--track)">${scan.receipt.kind === 'fuel' ? 'FUEL' : 'SERVICE'}</span>
-                    <span class="text-sm text-muted">${rows.some(row => row.check) ? 'Compare the marked values with your receipt.' : 'Compare with your receipt.'}</span></div>
-                    <div class="glass rounded-2xl px-4 py-1">${rows.map(({ field, label, value, check }) => `
-                        <div class="scan-row" data-field="${field}"><span class="text-[13px] text-muted shrink-0">${label}</span>
-                        <span class="flex-1 min-w-0 text-right text-[15px] font-semibold break-words ${value ? '' : 'text-muted'}">${value ? escapeHTML(value) : 'Not found'}</span>
-                        ${check ? '<span class="scan-check">Check</span>' : ''}</div>`).join('')}</div>
-                    <p class="text-xs text-muted">Test version: this only shows what was read. Filling in the form comes in the next beta.</p>
-                    <div class="flex gap-2.5">${secondary('Scan another', 'window.restartScan()')}${primary('Done', 'window.closeScan()')}</div>`;
             }
         }
 
@@ -2438,6 +2512,7 @@
 
         window.setServiceType = (name) => {
             document.getElementById('serviceType').value = name;
+            clearScanCheck('serviceType');
             updateEntryAssistiveState(false);
         };
 
@@ -2531,6 +2606,7 @@
         window.editEntry = (id) => {
             const l=appState.logs.find(x=>x.id===id);
             if(!l)return;
+            clearScanFill();
             window.setLogType(l.type==='service'?'service':'fuel');
             document.getElementById('entryId').value=l.id;
             document.getElementById('date').value=l.date;
@@ -2559,6 +2635,7 @@
             document.getElementById('time').value=getCurrentTimeValue();
             setPlace('');
             entryTimeIsDefault=false;
+            clearScanFill();
             document.getElementById('isPartial').checked=false;
             applyLastValueAutofill();
             syncPumpFromInputs();

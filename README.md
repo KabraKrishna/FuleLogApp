@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.1.0-beta.1` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
+**Version:** `v3.1.0-beta.2` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
 
 ## Key Features
 
@@ -19,7 +19,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
   - Service chips, odometer, cost, note; tells you which reminder it will reset
   - Gas station or service center: searchable dropdown with brand logos (past places, brand list, Logo.dev search), or any typed name
   - Time of the entry
-  - Scan receipt: photo, crop, then Google Gemini reads the values (3.1.0 beta: shown only, not filled in yet)
+  - Scan receipt: photo, crop, then Google Gemini reads the values and fills in the form; you check it and save
   - Date pill, validation and odometer-order warnings
 
 - **Timeline**
