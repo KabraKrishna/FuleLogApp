@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.1.0-beta.2` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
+**Version:** `v3.1.0-beta.3` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
 
 ## Key Features
 
