@@ -3,6 +3,15 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.1.0
+Receipt scanning, in-app messages, and an MPG drop alert. Details are in the beta entries below.
+- **Before deploying to production:** enable `geminiApiKey` for Production in Vercel. There are no rules or data changes.
+- New: scan a receipt to fill in the entry form (beta.1, beta.2). In production only the primary user can scan.
+- New: the app's own sheets, field messages and toasts instead of browser boxes (beta.3).
+- New: an alert when a full tank is 20% or more below your recent average (beta.4).
+- Fixed: the entry form could look stuck on short windows (beta.2).
+- This release itself only bumps the version.
+
 ## 3.1.0-beta.4 (MPG drop alert)
 - Alerts now warns when the latest full tank is at least 20% below the average of the 5 full tanks before it, with a button to view that entry. It needs at least 4 earlier full tanks, and partial fills count toward the next full tank as they do everywhere else.
 - It clears by itself when the next full tank is back in range or the entry is corrected. It cannot tell the cause: a tank marked Full that was not, or a wrong odometer, looks the same as a car problem.
