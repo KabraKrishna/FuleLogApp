@@ -140,6 +140,8 @@ module.exports = async (req, res) => {
       const { error } = await response.json().catch(() => ({}));
       const badKey = [401, 403].includes(response.status) || error?.details?.some(detail => detail.reason === 'API_KEY_INVALID');
       console.error(`[scan-receipt] Gemini answered ${response.status} ${error?.status || ''}${badKey ? ': check geminiApiKey' : ''}`);
+      // 402: the key's project is on paid billing with no credits left. It does not fall back to the free tier.
+      if (response.status === 402) return send(503, { error: 'no_credits' });
       if (response.status === 429) return send(429, { error: 'quota_reached' });
       if (badKey) return send(503, { error: 'not_configured', reason: 'Gemini rejected geminiApiKey' });
       return send(502, { error: 'scan_unavailable' });

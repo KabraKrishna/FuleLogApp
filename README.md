@@ -109,7 +109,7 @@ All three are needed per environment (Dev project for Preview, production projec
 
 ## Receipt Scanning
 
-1. Create a free key in Google AI Studio, in a project with no billing account.
+1. Create a free key in Google AI Studio, in a project with no billing account (its Billing Tier must say Free). A project with billing and no credits answers 402 and never falls back to the free tier.
 2. In Vercel, set `geminiApiKey` for Preview and Production, then redeploy.
 
 In production only the primary user (`fuelTrackerPrimaryUid`) can scan; if that variable is missing, nobody can. The free tier may use photos to improve Google products, so crop out names, card numbers, plates and VINs.
