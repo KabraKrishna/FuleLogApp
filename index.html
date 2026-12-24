@@ -462,7 +462,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.2 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.3 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -1695,6 +1695,15 @@
             text.innerText = messages.length ? messages.join(' ') : '--';
         }
 
+        // MPG this fuel entry would get once saved: the same calculation as Timeline and Home, so partial fills since the
+        // last full tank count. 0 when there is none yet (partial fill, first full tank, or incomplete form).
+        function getEntryMpg(entry) {
+            if (entry.type !== 'fuel' || entry.isPartial || !(entry.gallons > 0) || !(entry.odometer > 0)) return 0;
+            const draft = { ...entry, id: 'draft', price: toFiniteNumber(entry.price) };
+            const item = getCalculatedHistory([...getActiveVehicleLogs(entry.id), draft]).find(log => log.id === 'draft');
+            return item && item.mpg > 0 ? item.mpg : 0;
+        }
+
         function getFormHints(entry) {
             const lastFuel = getLastLogByType('fuel', entry.id);
             const lastService = getLastLogByType('service', entry.id);
@@ -1713,7 +1722,7 @@
                 const previousFuel = getOdometerContext(entry).previousFuel;
                 if (previousFuel && Number.isFinite(entry.odometer) && Number.isFinite(entry.gallons) && entry.gallons > 0 && entry.odometer > toFiniteNumber(previousFuel.odometer)) {
                     const miles = entry.odometer - toFiniteNumber(previousFuel.odometer);
-                    secondary.innerText = entry.isPartial ? `${miles.toLocaleString()} mi since last fuel entry; MPG waits for a full fill.` : `Estimated tank MPG: ${(miles / entry.gallons).toFixed(1)}`;
+                    secondary.innerText = entry.isPartial ? `${miles.toLocaleString()} mi since last fuel entry; MPG waits for a full fill.` : `Estimated tank MPG: ${getEntryMpg(entry).toFixed(1)}`;
                 } else {
                     secondary.innerText = entry.isPartial ? 'Partial fills are tracked but excluded from final MPG until next full fill.' : 'MPG preview appears after odometer and gallons are entered.';
                 }
@@ -2119,10 +2128,9 @@
             document.getElementById('fillFull').classList.toggle('is-on', !partial);
             document.getElementById('fillPartial').classList.toggle('is-on', partial);
             const mpgEl = document.getElementById('pumpMpg');
-            const previousFuel = getOdometerContext(entry).previousFuel;
+            const mpg = getEntryMpg(entry);
             if (partial) mpgEl.textContent = 'after next full fill';
-            else if (previousFuel && entry.gallons > 0 && entry.odometer > toFiniteNumber(previousFuel.odometer)) mpgEl.textContent = ((entry.odometer - toFiniteNumber(previousFuel.odometer)) / entry.gallons).toFixed(1);
-            else mpgEl.textContent = '--';
+            else mpgEl.textContent = mpg ? mpg.toFixed(1) : '--';
         }
 
         // Focusing a field selects its text so the next keystroke replaces it. The mouseup guard stops the click from clearing that selection.
