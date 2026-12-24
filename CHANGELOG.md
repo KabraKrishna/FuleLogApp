@@ -3,6 +3,13 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.1
+Gas station or service center with brand logos, entry time, and five bug fixes. Details are in the beta entries below.
+- **Before deploying to production:** publish the new rules (with the primary uid), create `brands/us`, and set `logoDevPublishableKey` and `logoDevSecretKey`.
+- New: a searchable gas station / service center dropdown with logos, and the time of each entry (beta.1).
+- Fixed: duplicate entries after an offline save (beta.2), fuel form MPG after a partial fill (beta.3), overdue reminders missing from Alerts (beta.4), same-day order on the Timeline (beta.5), notes and car names over the database limits (beta.6).
+- This release itself only bumps the version.
+
 ## 3.0.1-beta.6 (Text limits)
 - Notes stop at 500 characters and car names at 60, the limits the database enforces. A counter appears near the limit and says when it is reached. Before, longer text could be typed, and saving failed with "The server rejected this change".
 - If older text is already over a limit, saving names the field and its length.
