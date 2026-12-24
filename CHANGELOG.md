@@ -3,6 +3,12 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.1.0-beta.3 (True cost)
+- Home: **Cost / mi** now includes service. The fuel-only figure, which it showed before, is on the line below.
+- Both cover the miles from the first to the last full tank. Service after the last full tank is added at the next full tank, and service before the first one is left out, because the miles it belongs to are not known.
+- Home: the spending card shows the total for **This year** (fuel and service).
+- Timeline: the per-tank figure is now labelled **Fuel / mi**, because it never included service.
+
 ## 3.1.0-beta.2 (Scan fills in the form)
 - A scan now fills in the entry form: Fuel or Service, date, time, station, amounts, service type, and an "Address: ..." line in Note. Services with no field of their own go in Note as "Also done: ...". Nothing is saved until Save is tapped.
 - On fuel entries the price is total / gallons, so discounts are included, and last time's price is no longer kept. Odometer and full or partial tank are still entered by hand.
