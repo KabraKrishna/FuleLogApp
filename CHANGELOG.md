@@ -3,6 +3,42 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.1
+Gas station or service center with brand logos, entry time, and five bug fixes. Details are in the beta entries below.
+- **Before deploying to production:** publish the new rules (with the primary uid), create `brands/us`, and set `logoDevPublishableKey` and `logoDevSecretKey`.
+- New: a searchable gas station / service center dropdown with logos, and the time of each entry (beta.1).
+- Fixed: duplicate entries after an offline save (beta.2), fuel form MPG after a partial fill (beta.3), overdue reminders missing from Alerts (beta.4), same-day order on the Timeline (beta.5), notes and car names over the database limits (beta.6).
+- This release itself only bumps the version.
+
+## 3.0.1-beta.6 (Text limits)
+- Notes stop at 500 characters and car names at 60, the limits the database enforces. A counter appears near the limit and says when it is reached. Before, longer text could be typed, and saving failed with "The server rejected this change".
+- If older text is already over a limit, saving names the field and its length.
+
+## 3.0.1-beta.5 (Same-day order)
+- Entries on the same day with the same odometer are now ordered by time, newest first. Before, the time was ignored, so a 5 PM service could appear below a 9 AM fill-up. Entries without a saved time count as 12:00 PM, the time they show.
+- Different odometers on the same day still decide the order first, because an odometer only goes up.
+
+## 3.0.1-beta.4 (Overdue reminders in Alerts)
+- Alerts now lists every overdue, due and due-soon reminder, most urgent first, and the number on the bell counts them all. Before, only the first three reminders in the list were considered, so an overdue Inspection could be missing.
+- Informational alerts (scheduled reminders, open partial fill) are shown only while the list has fewer than four items.
+
+## 3.0.1-beta.3 (Fuel form MPG)
+- "Est. tank MPG" on the fuel form now counts partial fills since the last full tank, so it matches the MPG shown after saving. Before, it used only the last fill (20.0 instead of 26.7 in the test case).
+
+## 3.0.1-beta.2 (Offline saves)
+- Saving or deleting while offline now closes the form after a moment, and the change syncs when the phone is back online. Before, the form stayed open as if nothing had happened, and saving again created a duplicate.
+- Save is disabled while an entry is being saved, so a double tap stores it once.
+- If the server rejects a change after the form has closed, the app still shows the reason.
+
+## 3.0.1-beta.1 (Gas station or service center, and time)
+- **Before deploying, publish `firestore.rules`.** Entries have three new optional fields: `place` (up to 60 characters), `placeDomain` (web domain, used for the logo) and `time` (24-hour `HH:MM`). Until the new rules are live, Firestore rejects every new entry.
+- Fuel and service entries have a searchable dropdown that shows brand logos and names. It looks in places used before, then the brand list, and calls Logo.dev search only when both miss or on "Search more brands". Any typed name can be kept.
+- The brand list is one Firestore document, `brands/us`, whose string field `list` holds the text of `brands.json`. The app reads it once a day and searches it on the phone. If it is missing or invalid, the shipped `brands.json` is used.
+- Logos come from Logo.dev and are kept by the service worker for 30 days, across releases. Initials show when there is no logo.
+- New Vercel env vars: `logoDevPublishableKey` (public, for logos) and `logoDevSecretKey` (server only, for `api/brand-search.js`). Both are optional; without them the app shows initials and searches only the list.
+- Timeline rows and the receipt show the place, date and time. Older entries show "Gas station" or "Service center" at 12:00 PM. The default is never saved.
+- Timeline search finds places. CSV export has Place and Time as its last two columns, blank when unknown. JSON backup and restore keep all three fields.
+
 ## 3.0.0
 The redesign is complete. The app now has a dark-first glass look with an electric blue accent, a floating bottom bar with a detached + button, and the filled icon and illustration library on every screen.
 - Screens shipped one at a time as 3.0.0-beta.1 to 3.0.0-beta.8: Foundation, Login, Home, Timeline, Add entry, Garage (with Settings merged in), Nav bar and Alerts. See the beta entries below for detail.

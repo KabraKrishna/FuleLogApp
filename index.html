@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <!-- Firebase config: generated at build time from the Vercel env var `firebaseConfig` (scripts/generate-firebase-config.js). Not committed. -->
+    <!-- Firebase config: generated at build time from Vercel env vars (scripts/generate-firebase-config.js). Not committed. -->
     <script src="firebase-config.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -159,13 +159,28 @@
         ::-webkit-scrollbar { width: 0px; background: transparent; }
         .loader { border: 3px solid var(--track); border-top: 3px solid var(--accent); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .date-tile { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
-        .date-tile-mon { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding-left: 0.08em; line-height: 1; text-box: trim-both cap alphabetic; }
-        .date-tile-day { font-size: 18px; font-weight: 600; line-height: 1; text-box: trim-both cap alphabetic; }
+        .place-tile { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; font: 700 15px 'Space Grotesk', sans-serif; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18); }
+        .place-tile.is-default { box-shadow: none; }
+        .place-tile.is-small { width: 38px; height: 38px; border-radius: 10px; font-size: 12px; }
+        .place-tile { position: relative; overflow: hidden; }
+        .place-tile .place-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; opacity: 0; }
+        .place-tile.has-logo { box-shadow: none; }
+        .place-tile.has-logo .place-logo { opacity: 1; }
+        .place-box { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 6px 0 10px; border-radius: 16px; border: 1px solid var(--glass-border); background: var(--track); }
+        .place-box:focus-within { border-color: rgba(76,141,255,0.7); }
+        .place-box input { flex: 1; min-width: 0; height: 100%; background: transparent; outline: none; font-size: 16px; font-weight: 600; }
+        .place-box input::placeholder { color: var(--muted); font-weight: 500; }
+        .place-list { padding: 6px; border-radius: 18px; background: var(--track); border: 1px solid var(--glass-border); max-height: 320px; overflow-y: auto; }
+        .place-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 6px 8px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .place-option[aria-selected="true"] { background: rgba(76,141,255,0.2); }
+        .place-option.is-action { color: var(--accent); font-size: 14px; }
+        .place-option-icon { width: 38px; flex: none; display: flex; justify-content: center; font-size: 18px; }
         #timelineSearch::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
         /* Add entry sheet: pump display */
         .fld { width: 100%; min-width: 0; background: var(--track); border: 1px solid var(--glass-border); color: var(--text); border-radius: 12px; padding: 0.65rem 0.75rem; font-size: 14px; outline: none; }
         .fld:focus { border-color: var(--accent); }
+        .char-count { font-size: 12px; color: var(--muted); }
+        .char-count.at-limit { color: var(--warn); font-weight: 600; }
         .gsel { outline: 2px solid var(--accent); outline-offset: -2px; }
         .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; border-radius: 16px; color: var(--muted); font-size: 11px; font-weight: 600; transition: all 0.3s; }
         .nav-item img { width: 26px; height: 26px; opacity: 0.6; transition: all 0.3s; }
@@ -449,7 +464,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.0 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.1 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -520,8 +535,24 @@
                         <svg class="ic text-sm" aria-hidden="true"><use href="#l-history"/></svg><span id="datePillText">Today</span>
                         <input type="date" id="date" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     </label>
+                    <label class="glass relative h-9 px-3 rounded-xl flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer">
+                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-time"/></svg><span id="timePillText">12:00 PM</span>
+                        <input type="time" id="time" aria-label="Time" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    </label>
                     <span class="flex-1"></span>
                     <span id="entryKindBadge" class="h-5 px-2 rounded-full text-[11px] font-bold tracking-wide inline-flex items-center" style="background:rgba(76,141,255,0.16);color:var(--accent-sheen)">FUEL</span>
+                </div>
+
+                <!-- Gas station (fuel) or service center (service): searchable dropdown -->
+                <div class="flex flex-col gap-1.5">
+                    <label id="placeLabel" for="placeInput" class="lbl text-muted">Gas station</label>
+                    <div class="place-box">
+                        <span id="placeFieldTile" class="flex shrink-0"></span>
+                        <input type="text" id="placeInput" role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Search or type a name">
+                        <button type="button" id="placeClear" aria-label="Clear" class="hidden w-10 h-10 shrink-0 items-center justify-center text-base text-muted"><svg class="ic" aria-hidden="true"><use href="#l-close"/></svg></button>
+                    </div>
+                    <div id="placeList" role="listbox" aria-labelledby="placeLabel" class="place-list no-scrollbar hidden"></div>
+                    <p id="placeStatus" role="status" class="text-xs text-muted empty:hidden"></p>
                 </div>
 
                 <!-- Fuel: pump display -->
@@ -559,7 +590,7 @@
                     <div id="serviceReminderNote" class="hidden gap-2.5 items-center p-3 rounded-2xl text-[13px] leading-snug" style="background:rgba(180,162,255,0.10);border:1px solid rgba(180,162,255,0.3)"><img src="assets/icons/reminder.svg" alt="" class="w-7 h-7 shrink-0"><span id="serviceReminderText"></span></div>
                 </div>
 
-                <label class="flex flex-col gap-1.5"><span class="lbl text-muted">Note</span><textarea id="notes" rows="2" placeholder="Optional" class="w-full rounded-2xl px-3.5 py-3 text-sm outline-none border border-[var(--glass-border)] bg-[var(--track)] focus:border-[rgba(76,141,255,0.7)]"></textarea></label>
+                <label class="flex flex-col gap-1.5"><span class="flex items-baseline justify-between"><span class="lbl text-muted">Note</span><span id="notesCount" class="char-count" aria-live="polite" hidden></span></span><textarea id="notes" rows="2" maxlength="500" placeholder="Optional" class="w-full rounded-2xl px-3.5 py-3 text-sm outline-none border border-[var(--glass-border)] bg-[var(--track)] focus:border-[rgba(76,141,255,0.7)]"></textarea></label>
                 <div id="entryPreview" class="hidden"><p id="entryPreviewPrimary"></p><p id="entryPreviewSecondary"></p></div>
                 <div id="entryValidationBox" class="hidden rounded-2xl p-3" style="background:rgba(255,193,94,0.10);border:1px solid rgba(255,193,94,0.35)">
                     <p class="lbl text-warn">Review</p>
@@ -588,7 +619,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, reload } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot, writeBatch, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, getDocFromServer, onSnapshot, writeBatch, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getMessaging, getToken, isSupported as isMessagingSupported, onMessage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
         // ==========================================
@@ -905,6 +936,139 @@
             return log.type === 'service' ? toFiniteNumber(log.serviceCost) : toFiniteNumber(log.gallons) * toFiniteNumber(log.price);
         }
 
+        // ---- Place (gas station or service center) and time of an entry, added in 3.0.1 ----
+        // Entries logged before 3.0.1 have neither. They get these defaults when read; the default is
+        // written to the database only if the user picks a value themselves.
+        const DEFAULT_PLACE = { fuel: 'Gas station', service: 'Service center' };
+        const DEFAULT_TIME = '12:00';
+        // Same limits as firestore.rules, which rejects anything longer. The entry form's #notes has it as maxlength in the markup.
+        const TEXT_LIMITS = { notes: 500, vehicleName: 60 };
+        const PLACE_MAX = 60; // same limit as firestore.rules
+        const LOGO_KEY = typeof window.LOGO_DEV_KEY === 'string' && window.LOGO_DEV_KEY.startsWith('pk_') ? window.LOGO_DEV_KEY : '';
+        const DAY_MS = 24 * 60 * 60 * 1000;
+
+        function getEntryKind(log) {
+            return log?.type === 'service' ? 'service' : 'fuel';
+        }
+
+        function cleanPlace(value) {
+            return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, PLACE_MAX).trim();
+        }
+
+        // Lower-case web domain, or '' when it is not one. Same pattern and limit as firestore.rules.
+        function cleanDomain(value) {
+            const domain = String(value ?? '').trim().toLowerCase();
+            return domain.length <= 100 && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain) ? domain : '';
+        }
+
+        function isValidTime(value) {
+            return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+        }
+
+        // What to show for an entry, with flags saying which parts are defaults.
+        // Order of entries everywhere: by date, then odometer (it only goes up), then the time shown on the entry.
+        function compareNewestFirst(a, b) {
+            return new Date(b.date) - new Date(a.date)
+                || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer)
+                || getEntryPlaceTime(b).time.localeCompare(getEntryPlaceTime(a).time);
+        }
+
+        function getEntryPlaceTime(log) {
+            const place = cleanPlace(log?.place);
+            const hasTime = isValidTime(log?.time);
+            return {
+                place: place || DEFAULT_PLACE[getEntryKind(log)],
+                placeDomain: place ? cleanDomain(log.placeDomain) : '',
+                time: hasTime ? log.time : DEFAULT_TIME,
+                placeIsDefault: !place,
+                timeIsDefault: !hasTime
+            };
+        }
+
+        function formatTime(value) {
+            const [hours, minutes] = value.split(':').map(Number);
+            return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`;
+        }
+
+        function getCurrentTimeValue(date = new Date()) {
+            return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // --- Logos: Logo.dev by domain, with initials underneath until (or unless) the logo loads ---
+        const loadedLogos = new Set();
+        const failedLogos = new Map(); // domain -> time of the failure, so every render does not ask again
+        const LOGO_RETRY_MS = 10 * 60 * 1000;
+        window.addEventListener('online', () => failedLogos.clear());
+
+        window.onPlaceLogo = (img, ok) => {
+            const { domain } = img.dataset;
+            if (ok) { loadedLogos.add(domain); img.parentNode?.classList.add('has-logo'); }
+            else { failedLogos.set(domain, Date.now()); img.remove(); }
+        };
+
+        function getInitials(name) {
+            const words = name.replace(/['\u2019]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+            const letters = words.length > 1 ? [...words[0]][0] + [...words[1]][0] : [...(words[0] || name)].slice(0, 2).join('');
+            return letters.toUpperCase();
+        }
+
+        // Pass an empty name for the default tile.
+        function renderPlaceTile(name, domain, kind, iconName = '', small = false) {
+            const size = small ? ' is-small' : '';
+            if (!name) {
+                const background = kind === 'service' ? 'rgba(180,162,255,0.14)' : 'rgba(76,141,255,0.14)';
+                return `<span class="place-tile is-default${size}" style="background:${background}" aria-hidden="true"><img src="assets/icons/${iconName || (kind === 'service' ? 'maintenance' : 'gas-pump')}.svg" alt="" class="${small ? 'w-6 h-6' : 'w-7 h-7'}"></span>`;
+            }
+            const canLoad = LOGO_KEY && domain && !(Date.now() - (failedLogos.get(domain) || 0) < LOGO_RETRY_MS);
+            const logo = canLoad ? `<img class="place-logo" alt="" data-domain="${domain}" src="https://img.logo.dev/${domain}?token=${encodeURIComponent(LOGO_KEY)}&amp;size=64&amp;retina=true&amp;format=png&amp;fallback=404" onload="window.onPlaceLogo(this,true)" onerror="window.onPlaceLogo(this,false)">` : '';
+            return `<span class="place-tile${size}${logo && loadedLogos.has(domain) ? ' has-logo' : ''}" style="background:${kind === 'service' ? '#5B4BB5' : '#2A5BB8'};color:#FFFFFF" aria-hidden="true">${escapeHTML(getInitials(name))}${logo}</span>`;
+        }
+
+        // --- Brand list: Firestore document brands/us, kept on the phone and read once a day. brands.json is the shipped copy. ---
+        // Each brand is [name, domain, 'fuel' | 'service' | 'both'].
+        const BRANDS_CACHE_KEY = 'placeBrands';
+        let placeBrands = [];
+
+        function parseBrands(text) {
+            try {
+                const rows = JSON.parse(text);
+                if (!Array.isArray(rows)) return [];
+                return rows
+                    .filter(Array.isArray)
+                    .map(([name, domain, kind]) => ({ name: cleanPlace(name), domain: cleanDomain(domain), kind: ['fuel', 'service'].includes(kind) ? kind : 'both' }))
+                    .filter(brand => brand.name && brand.domain);
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function readStoredJSON(key, fallback) {
+            try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (error) { return fallback; }
+        }
+        function writeStoredJSON(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { console.warn(`Could not store ${key}`, error); }
+        }
+
+        async function loadPlaceBrands() {
+            const cached = readStoredJSON(BRANDS_CACHE_KEY, null);
+            const cachedBrands = parseBrands(cached?.list);
+            if (cachedBrands.length) placeBrands = cachedBrands;
+            if (!placeBrands.length) {
+                try { placeBrands = parseBrands(await (await fetch('brands.json')).text()); } catch (error) { console.warn('Shipped brand list not available', error); }
+            }
+            const today = getLocalDateInputValue();
+            if (cachedBrands.length && cached.day === today) return;
+            try {
+                const list = await Service.fetchBrandList();
+                const brands = parseBrands(list);
+                if (!brands.length) { if (list) console.warn('brands/us is not a valid list; using the saved copy.'); return; }
+                placeBrands = brands;
+                writeStoredJSON(BRANDS_CACHE_KEY, { day: today, list });
+            } catch (error) {
+                console.warn('Brand list not refreshed', error);
+            }
+        }
+
         function sanitizeVehicle(vehicle) {
             if (!vehicle || typeof vehicle !== 'object') return null;
             const name = String(vehicle.name ?? '').trim();
@@ -933,6 +1097,12 @@
                 odometer: toFiniteNumber(log.odometer),
                 notes: String(log.notes || '')
             };
+            // Optional since 3.0.1. Left out when unknown, so a default is never stored as if it were real.
+            const place = cleanPlace(log.place);
+            if (place) clean.place = place;
+            const placeDomain = cleanDomain(log.placeDomain);
+            if (place && placeDomain) clean.placeDomain = placeDomain;
+            if (isValidTime(log.time)) clean.time = log.time;
 
             if (type === 'service') {
                 clean.serviceType = String(log.serviceType || 'Maintenance');
@@ -1089,6 +1259,9 @@
             },
             login: async () => { onUserLoggedIn({ uid: "dev_user", displayName: "Developer", email: "dev@local.host" }); },
             logout: async () => onUserLoggedOut(),
+            canSearchBrands: false,
+            fetchBrandList: async () => '',
+            searchBrands: async () => [],
             saveLog: async (log) => { updateLocal('logs', log); },
             deleteLog: async (id) => { deleteLocal('logs', id); },
             saveReminder: async (reminder) => { updateLocal('reminders', reminder); },
@@ -1144,6 +1317,19 @@
             },
             resetPassword: (email) => sendPasswordResetEmail(FirebaseService.auth, email),
             signOutNow: () => signOut(FirebaseService.auth),
+            canSearchBrands: true,
+            // The text of the shared brand list, or '' when the document does not exist yet.
+            fetchBrandList: async () => (await getDocFromServer(doc(FirebaseService.db, 'brands', 'us'))).data()?.list || '',
+            // Logo.dev brand search through api/brand-search.js, which holds the secret key.
+            searchBrands: async (query, signal) => {
+                const token = await FirebaseService.auth.currentUser.getIdToken();
+                const response = await fetch(`/api/brand-search?q=${encodeURIComponent(query)}`, { headers: { Authorization: `Bearer ${token}` }, signal });
+                if (!response.ok) {
+                    const { reason, error } = await response.json().catch(() => ({}));
+                    throw new Error(`Brand search answered ${response.status}: ${reason || error || 'no details'}`);
+                }
+                return (await response.json()).data;
+            },
             saveLog: async (log) => { await setDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/logs`, log.id), log); },
             deleteLog: async (id) => { await deleteDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/logs`, id)); },
             saveReminder: async (reminder) => { await setDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/reminders`, reminder.id), reminder); },
@@ -1162,7 +1348,7 @@
                 };
                 FirebaseService.unsubscribers = [
                     onSnapshot(collection(FirebaseService.db, USER_ROOT, 'vehicles'), (snap) => { appState.vehicles = []; snap.forEach(d => appState.vehicles.push(d.data())); checkDefaultVehicle(); window.render(); }, onListenError('vehicles')),
-                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'logs'), (snap) => { appState.logs = []; snap.forEach(d => appState.logs.push(d.data())); window.render(); document.getElementById('syncStatus').classList.remove('opacity-0'); setTimeout(()=>document.getElementById('syncStatus').classList.add('opacity-0'),2000); }, onListenError('logs')),
+                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'logs'), (snap) => { appState.logs = []; snap.forEach(d => appState.logs.push(d.data())); window.render(); setText('syncStatus', navigator.onLine ? 'Saved' : 'Saved offline'); document.getElementById('syncStatus').classList.remove('opacity-0'); setTimeout(()=>document.getElementById('syncStatus').classList.add('opacity-0'),2000); }, onListenError('logs')),
                     onSnapshot(collection(FirebaseService.db, USER_ROOT, 'reminders'), (snap) => { appState.reminders = []; snap.forEach(d => appState.reminders.push(d.data())); remindersLoaded = true; window.render(); }, onListenError('reminders'))
                 ];
             },
@@ -1206,20 +1392,37 @@
             lastWriteErrorAt = now;
             alert(message);
         }
+        // Firestore applies a write on the phone at once and queues it, but its promise settles only when the server answers,
+        // so offline it would never return. Stop waiting after a moment and let the caller finish: the write still syncs later.
+        // onLateError gets a rejection that arrives after the caller has moved on.
+        const WRITE_WAIT_MS = { online: 2500, offline: 300 };
+        function settleWrite(write, onLateError) {
+            return new Promise((resolve, reject) => {
+                let movedOn = false;
+                const timer = setTimeout(() => { movedOn = true; resolve(); }, navigator.onLine ? WRITE_WAIT_MS.online : WRITE_WAIT_MS.offline);
+                write.then(
+                    (value) => { clearTimeout(timer); resolve(value); },
+                    (error) => { clearTimeout(timer); if (movedOn) onLateError(error); else reject(error); }
+                );
+            });
+        }
+
         function withWriteErrorReporting(service) {
             Object.keys(service)
                 .filter(name => /^(save|delete)/.test(name) && typeof service[name] === 'function')
                 .forEach(name => {
                     const original = service[name];
+                    const report = (error) => {
+                        console.error(`${name} failed`, error);
+                        if (error?.[REPORTED_ERROR]) return;
+                        reportWriteError(`Could not ${name.startsWith('delete') ? 'delete' : 'save'}: ${describeFirestoreError(error)}`);
+                        try { error[REPORTED_ERROR] = true; } catch (e) { /* non-object error */ }
+                    };
                     service[name] = async (...args) => {
                         try {
-                            return await original(...args);
+                            return await settleWrite(original(...args), report);
                         } catch (error) {
-                            console.error(`${name} failed`, error);
-                            if (!error?.[REPORTED_ERROR]) {
-                                reportWriteError(`Could not ${name.startsWith('delete') ? 'delete' : 'save'}: ${describeFirestoreError(error)}`);
-                                try { error[REPORTED_ERROR] = true; } catch (e) { /* non-object error */ }
-                            }
+                            report(error);
                             throw error;
                         }
                     };
@@ -1336,7 +1539,7 @@
             document.getElementById('backupRestoreActions').classList.toggle('hidden', !canUseBackupRestore());
         }
 
-        function onUserLoggedIn(user) { currentUser = user; updateBackupAvailability(); document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
+        function onUserLoggedIn(user) { currentUser = user; updateBackupAvailability(); loadPlaceBrands(); document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
         function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); hideVerifyEmailPanel(); currentUser = null; promptedFirstVehicle = false; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
         function checkDefaultVehicle() {
             const activeVehicles = getActiveVehicles();
@@ -1376,7 +1579,7 @@
         function findMatchingServiceLog(logs, reminder) {
             return [...logs]
                 .filter(log => log.type === 'service' && String(log.serviceType || '') === String(reminder.name || ''))
-                .sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer))[0];
+                .sort(compareNewestFirst)[0];
         }
 
         function ensureDefaultReminders(vehicleId = appState.activeVehicle) {
@@ -1419,7 +1622,10 @@
                 date: document.getElementById('date').value,
                 odometerRaw: odometerValue,
                 odometer: toFiniteNumber(odometerValue, NaN),
-                notes: document.getElementById('notes').value
+                notes: document.getElementById('notes').value,
+                place: getPlaceValue().name,
+                placeDomain: getPlaceValue().domain,
+                time: document.getElementById('time').value
             };
 
             if (type === 'fuel') {
@@ -1440,13 +1646,13 @@
         function getActiveVehicleLogs(excludeId = '') {
             return appState.logs
                 .filter(log => log.vehicleId === appState.activeVehicle && log.id !== excludeId)
-                .sort((a,b) => new Date(a.date) - new Date(b.date) || toFiniteNumber(a.odometer) - toFiniteNumber(b.odometer));
+                .sort((a, b) => compareNewestFirst(b, a));
         }
 
         function getLastLogByType(type, excludeId = '') {
             return [...getActiveVehicleLogs(excludeId)]
                 .filter(log => type === 'fuel' ? log.type !== 'service' : log.type === 'service')
-                .sort((a,b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer))[0];
+                .sort(compareNewestFirst)[0];
         }
 
         function getOdometerContext(entry) {
@@ -1459,6 +1665,22 @@
             return { previous, next, previousFuel };
         }
 
+        // Empty when the text fits, otherwise a message that says what is too long and by how much.
+        function getTooLongMessage(label, text, max) {
+            const length = String(text || '').length;
+            return length > max ? `${label} is too long: ${length} characters, the limit is ${max}.` : '';
+        }
+
+        // Counter next to a text field with a maxlength: appears at 80% of the limit and says when it is reached.
+        function updateCharCount(field) {
+            const counter = field?.maxLength > 0 && document.getElementById(`${field.id}Count`);
+            if (!counter) return;
+            const length = field.value.length, max = field.maxLength;
+            counter.hidden = length < max * 0.8;
+            counter.classList.toggle('at-limit', length >= max);
+            counter.textContent = length >= max ? `${length}/${max} \u00b7 limit reached` : `${length}/${max}`;
+        }
+
         function validateEntryData(entry) {
             const errors = [];
             const warnings = [];
@@ -1466,6 +1688,9 @@
             if (!entry.date) errors.push('Date is required.');
             if (String(entry.odometerRaw).trim() === '' || !Number.isFinite(entry.odometer)) errors.push('Odometer is required.');
             else if (entry.odometer <= 0) errors.push('Odometer must be greater than zero.');
+
+            const noteError = getTooLongMessage('Note', entry.notes, TEXT_LIMITS.notes);
+            if (noteError) errors.push(noteError);
 
             if (entry.type === 'fuel') {
                 if (String(entry.gallonsRaw).trim() === '' || !Number.isFinite(entry.gallons) || entry.gallons <= 0) errors.push('Gallons must be greater than zero.');
@@ -1500,6 +1725,15 @@
             text.innerText = messages.length ? messages.join(' ') : '--';
         }
 
+        // MPG this fuel entry would get once saved: the same calculation as Timeline and Home, so partial fills since the
+        // last full tank count. 0 when there is none yet (partial fill, first full tank, or incomplete form).
+        function getEntryMpg(entry) {
+            if (entry.type !== 'fuel' || entry.isPartial || !(entry.gallons > 0) || !(entry.odometer > 0)) return 0;
+            const draft = { ...entry, id: 'draft', price: toFiniteNumber(entry.price) };
+            const item = getCalculatedHistory([...getActiveVehicleLogs(entry.id), draft]).find(log => log.id === 'draft');
+            return item && item.mpg > 0 ? item.mpg : 0;
+        }
+
         function getFormHints(entry) {
             const lastFuel = getLastLogByType('fuel', entry.id);
             const lastService = getLastLogByType('service', entry.id);
@@ -1518,7 +1752,7 @@
                 const previousFuel = getOdometerContext(entry).previousFuel;
                 if (previousFuel && Number.isFinite(entry.odometer) && Number.isFinite(entry.gallons) && entry.gallons > 0 && entry.odometer > toFiniteNumber(previousFuel.odometer)) {
                     const miles = entry.odometer - toFiniteNumber(previousFuel.odometer);
-                    secondary.innerText = entry.isPartial ? `${miles.toLocaleString()} mi since last fuel entry; MPG waits for a full fill.` : `Estimated tank MPG: ${(miles / entry.gallons).toFixed(1)}`;
+                    secondary.innerText = entry.isPartial ? `${miles.toLocaleString()} mi since last fuel entry; MPG waits for a full fill.` : `Estimated tank MPG: ${getEntryMpg(entry).toFixed(1)}`;
                 } else {
                     secondary.innerText = entry.isPartial ? 'Partial fills are tracked but excluded from final MPG until next full fill.' : 'MPG preview appears after odometer and gallons are entered.';
                 }
@@ -1532,6 +1766,7 @@
         function updateEntryAssistiveState(showErrors = false) {
             const entry = getEntryFormData();
             setText('entryHelperText', entry.type === 'fuel' ? 'Add a fuel stop to keep MPG and cost trends accurate.' : 'Add maintenance or repair work to track ownership cost.');
+            updateCharCount(document.getElementById('notes'));
             updateEntryPreview(entry);
             renderEntryChrome(entry);
             const validation = validateEntryData(entry);
@@ -1576,6 +1811,10 @@
         window.closeAddLog = () => { document.getElementById('entrySheet').classList.add('translate-y-full'); document.body.classList.remove('scroll-locked'); setTimeout(()=>document.getElementById('entrySheetWrapper').classList.add('invisible'),300); };
 
         window.setLogType = (type) => {
+            // A gas station picked before switching to Service (or the reverse) does not carry over.
+            if (document.getElementById('logType').value !== type) {
+                setPlace('');
+            }
             document.getElementById('logType').value = type;
             const fuel = type === 'fuel';
             if (fuel) pump.raw.odo = document.getElementById('odometer').value;
@@ -1590,6 +1829,243 @@
             badge.style.cssText = fuel ? 'background:rgba(76,141,255,0.16);color:var(--accent-sheen)' : 'background:rgba(180,162,255,0.16);color:var(--service)';
             updateEntryAssistiveState(false);
         };
+
+        // --- Place dropdown (gas station or service center) ---
+        // Looks in this order: places used before, the brand list, then Logo.dev search (only on a miss or on request).
+        let entryTimeIsDefault = false; // the open entry has no stored time, so the form shows DEFAULT_TIME
+        const PLACE_RESULTS = 6;
+        const REMOTE_MIN_LETTERS = 3;
+        const REMOTE_DELAY_MS = 500;
+        const BRAND_SEARCH_CACHE_KEY = 'placeSearches';
+        const BRAND_SEARCH_CACHE_DAYS = 30;
+        const BRAND_SEARCH_CACHE_MAX = 100;
+        const placeInput = document.getElementById('placeInput');
+        const placeList = document.getElementById('placeList');
+        let placeDomain = '';      // domain of the picked brand; typing clears it
+        let placeOptions = [];
+        let placeActive = -1;
+        let remoteSearch = { query: '', state: 'idle', results: [] }; // state: idle | loading | done | failed
+        let remoteTimer = null;
+        let remoteAbort = null;
+
+        // "Buc-ee's", "bucees" and "BUC EES" compare equal.
+        function toSearchKey(text) {
+            return text.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+        }
+
+        function getFormKind() {
+            return document.getElementById('logType').value === 'service' ? 'service' : 'fuel';
+        }
+
+        function getRecentPlaces(kind) {
+            const recent = new Map();
+            [...appState.logs]
+                .filter(log => getEntryKind(log) === kind && cleanPlace(log.place))
+                .sort((a, b) => `${b.date} ${b.time || ''}`.localeCompare(`${a.date} ${a.time || ''}`))
+                .forEach(log => {
+                    const name = cleanPlace(log.place);
+                    const key = toSearchKey(name) || name;
+                    const domain = cleanDomain(log.placeDomain);
+                    if (!recent.has(key)) recent.set(key, { name, domain });
+                    else if (!recent.get(key).domain) recent.get(key).domain = domain;
+                });
+            return [...recent.values()];
+        }
+
+        // Best first: name starts with the text, a later word starts with it, the text is anywhere in the name.
+        function filterPlaces(places, query) {
+            const key = toSearchKey(query);
+            if (!key) return [];
+            const rank = ({ name }) => {
+                if (toSearchKey(name).startsWith(key)) return 0;
+                if (name.split(/\s+/).some((_, index, words) => toSearchKey(words.slice(index).join('')).startsWith(key))) return 1;
+                return toSearchKey(name).includes(key) ? 2 : 9;
+            };
+            return places.map(place => ({ place, rank: rank(place) })).filter(item => item.rank < 9).sort((a, b) => a.rank - b.rank).map(item => item.place);
+        }
+
+        function getLocalPlaces(query) {
+            const kind = getFormKind();
+            const recent = getRecentPlaces(kind);
+            if (!query) return recent.slice(0, PLACE_RESULTS);
+            const brands = query.length < 2 ? [] : placeBrands.filter(brand => brand.kind === kind || brand.kind === 'both');
+            const seen = new Set();
+            return [...filterPlaces(recent, query), ...filterPlaces(brands, query)]
+                .filter(({ name }) => !seen.has(toSearchKey(name)) && seen.add(toSearchKey(name)))
+                .slice(0, PLACE_RESULTS);
+        }
+
+        // Answers are kept on the phone, so the same text is not searched twice. Nothing for "joesg" also means nothing for "joesga".
+        function getCachedBrandSearch(query) {
+            const key = query.toLowerCase();
+            const since = Date.now() - BRAND_SEARCH_CACHE_DAYS * DAY_MS;
+            const fresh = readStoredJSON(BRAND_SEARCH_CACHE_KEY, []).filter(item => item.at > since);
+            const exact = fresh.find(item => item.query === key);
+            if (exact) return exact.results;
+            return fresh.some(item => !item.results.length && key.startsWith(item.query)) ? [] : null;
+        }
+        function cacheBrandSearch(query, results) {
+            const key = query.toLowerCase();
+            const others = readStoredJSON(BRAND_SEARCH_CACHE_KEY, []).filter(item => item.query !== key);
+            writeStoredJSON(BRAND_SEARCH_CACHE_KEY, [{ query: key, at: Date.now(), results }, ...others].slice(0, BRAND_SEARCH_CACHE_MAX));
+        }
+
+        function stopRemoteSearch() {
+            clearTimeout(remoteTimer);
+            remoteAbort?.abort();
+            remoteAbort = null;
+            remoteSearch = { query: '', state: 'idle', results: [] };
+        }
+
+        async function searchMoreBrands(query) {
+            stopRemoteSearch();
+            const cached = getCachedBrandSearch(query);
+            if (cached) {
+                remoteSearch = { query, state: 'done', results: cached };
+                return renderPlaceList();
+            }
+            const search = remoteSearch = { query, state: 'loading', results: [] };
+            renderPlaceList();
+            const controller = remoteAbort = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 8000);
+            try {
+                const found = await Service.searchBrands(query, controller.signal);
+                search.results = (Array.isArray(found) ? found : [])
+                    .map(brand => ({ name: cleanPlace(brand?.name), domain: cleanDomain(brand?.domain) }))
+                    .filter(brand => brand.name && brand.domain);
+                search.state = 'done';
+                cacheBrandSearch(query, search.results);
+            } catch (error) {
+                search.state = 'failed';
+                if (remoteSearch === search) console.warn('Brand search failed', error);
+            } finally {
+                clearTimeout(timeout);
+            }
+            if (remoteSearch === search && isPlaceListOpen()) renderPlaceList(); // ignore answers to text that has changed since
+        }
+
+        function isPlaceListOpen() {
+            return !placeList.classList.contains('hidden');
+        }
+
+        function renderPlaceField() {
+            const kind = getFormKind();
+            const name = cleanPlace(placeInput.value);
+            document.getElementById('placeLabel').textContent = DEFAULT_PLACE[kind];
+            document.getElementById('placeFieldTile').innerHTML = name && !isPlaceListOpen() ? renderPlaceTile(name, placeDomain, kind, '', true) : icon('search', 'text-lg text-muted mx-1');
+            document.getElementById('placeClear').classList.toggle('hidden', !name);
+            document.getElementById('placeClear').classList.toggle('flex', Boolean(name));
+        }
+
+        function renderPlaceList() {
+            const kind = getFormKind();
+            const query = cleanPlace(placeInput.value);
+            const local = getLocalPlaces(query);
+            const searched = remoteSearch.query === query && query ? remoteSearch : { state: 'idle', results: [] };
+            const domains = new Set(local.map(place => place.domain).filter(Boolean));
+            const places = [...local, ...searched.results.filter(place => !domains.has(place.domain))];
+            const canSearch = Service.canSearchBrands && query.length >= REMOTE_MIN_LETTERS;
+
+            placeOptions = places.map(place => ({ type: 'place', ...place }));
+            if (query && !places.some(place => toSearchKey(place.name) === toSearchKey(query))) placeOptions.push({ type: 'typed', name: query });
+            if (canSearch && local.length && ['idle', 'failed'].includes(searched.state)) placeOptions.push({ type: 'more' });
+            placeActive = Math.min(placeActive, placeOptions.length - 1);
+
+            placeList.innerHTML = placeOptions.map((option, index) => {
+                const inner = option.type === 'more'
+                    ? `<span class="place-option-icon">${icon('search')}</span><span class="flex-1 min-w-0">Search more brands</span>`
+                    : `${renderPlaceTile(option.name, option.domain || '', kind, '', true)}<span class="flex-1 min-w-0 truncate">${option.type === 'typed' ? `Use "${escapeHTML(option.name)}"` : escapeHTML(option.name)}</span>${remoteSearch.results.includes(places[index]) ? `<span class="text-xs font-normal text-muted truncate max-w-[40%]">${escapeHTML(option.domain)}</span>` : ''}`;
+                return `<div role="option" id="placeOption${index}" data-index="${index}" aria-selected="${index === placeActive}" class="place-option ${option.type === 'more' ? 'is-action' : ''}">${inner}</div>`;
+            }).join('');
+            placeList.classList.toggle('hidden', !placeOptions.length);
+            placeInput.setAttribute('aria-expanded', String(placeOptions.length > 0));
+            if (placeActive >= 0) placeInput.setAttribute('aria-activedescendant', `placeOption${placeActive}`);
+            else placeInput.removeAttribute('aria-activedescendant');
+            document.getElementById('placeStatus').textContent = searched.state === 'loading' ? 'Searching more brands...'
+                : searched.state === 'failed' ? 'More brands are unavailable right now. You can keep the name you typed.'
+                : searched.state === 'done' && !searched.results.length && local.length ? 'No more brands found.' : '';
+            renderPlaceField();
+        }
+
+        function openPlaceList() {
+            placeActive = -1;
+            renderPlaceList();
+        }
+        function closePlaceList() {
+            stopRemoteSearch();
+            placeActive = -1;
+            placeList.classList.add('hidden');
+            placeInput.setAttribute('aria-expanded', 'false');
+            placeInput.removeAttribute('aria-activedescendant');
+            document.getElementById('placeStatus').textContent = '';
+            renderPlaceField();
+        }
+
+        // The typed text is always the name. The domain comes from the picked brand, or from a brand or past place with exactly this name.
+        function getPlaceValue() {
+            const name = cleanPlace(placeInput.value);
+            if (!name) return { name: '', domain: '' };
+            if (placeDomain) return { name, domain: placeDomain };
+            const key = toSearchKey(name);
+            const known = key && getLocalPlaces(name).find(place => toSearchKey(place.name) === key);
+            return known ? { name: known.name, domain: known.domain } : { name, domain: '' };
+        }
+
+        function setPlace(name, domain = '') {
+            placeInput.value = cleanPlace(name);
+            placeDomain = cleanDomain(domain);
+            closePlaceList();
+        }
+
+        function pickPlaceOption(index) {
+            const option = placeOptions[index];
+            if (!option) return;
+            if (option.type === 'more') { searchMoreBrands(cleanPlace(placeInput.value)); return; }
+            setPlace(option.name, option.domain);
+        }
+
+        // Leaving the field keeps the typed name, and gives it the logo when it is exactly a known brand.
+        function commitTypedPlace() {
+            const { name, domain } = getPlaceValue();
+            setPlace(name, domain);
+        }
+
+        placeInput.addEventListener('focus', openPlaceList);
+        placeInput.addEventListener('click', () => { if (!isPlaceListOpen()) openPlaceList(); });
+        placeInput.addEventListener('blur', commitTypedPlace);
+        placeInput.addEventListener('input', () => {
+            placeDomain = '';
+            stopRemoteSearch();
+            openPlaceList();
+            const query = cleanPlace(placeInput.value);
+            if (Service.canSearchBrands && query.length >= REMOTE_MIN_LETTERS && !getLocalPlaces(query).length) {
+                remoteTimer = setTimeout(() => searchMoreBrands(query), REMOTE_DELAY_MS);
+            }
+        });
+        placeInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // never submits the form from here
+                if (isPlaceListOpen() && placeActive >= 0) pickPlaceOption(placeActive);
+                else commitTypedPlace();
+            } else if (event.key === 'Escape' && isPlaceListOpen()) {
+                event.stopPropagation();
+                commitTypedPlace();
+            } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !event.isComposing) {
+                event.preventDefault();
+                if (!isPlaceListOpen()) return openPlaceList();
+                const count = placeOptions.length;
+                placeActive = event.key === 'ArrowDown' ? (placeActive + 1) % count : (placeActive <= 0 ? count : placeActive) - 1;
+                renderPlaceList();
+                document.getElementById(`placeOption${placeActive}`)?.scrollIntoView({ block: 'nearest' });
+            }
+        });
+        placeList.addEventListener('mousedown', event => event.preventDefault()); // keeps focus, so blur does not close the list before the click
+        placeList.addEventListener('click', (event) => {
+            const option = event.target.closest('[data-index]');
+            if (option) pickPlaceOption(Number(option.dataset.index));
+        });
+        document.getElementById('placeClear').addEventListener('mousedown', event => event.preventDefault());
+        document.getElementById('placeClear').addEventListener('click', () => { setPlace(''); placeInput.focus(); if (!isPlaceListOpen()) openPlaceList(); });
 
         // --- Fuel pump display ---
         // Any two of total / gallons / price define the third. "touched" keeps the order they were typed in.
@@ -1683,10 +2159,9 @@
             document.getElementById('fillFull').classList.toggle('is-on', !partial);
             document.getElementById('fillPartial').classList.toggle('is-on', partial);
             const mpgEl = document.getElementById('pumpMpg');
-            const previousFuel = getOdometerContext(entry).previousFuel;
+            const mpg = getEntryMpg(entry);
             if (partial) mpgEl.textContent = 'after next full fill';
-            else if (previousFuel && entry.gallons > 0 && entry.odometer > toFiniteNumber(previousFuel.odometer)) mpgEl.textContent = ((entry.odometer - toFiniteNumber(previousFuel.odometer)) / entry.gallons).toFixed(1);
-            else mpgEl.textContent = '--';
+            else mpgEl.textContent = mpg ? mpg.toFixed(1) : '--';
         }
 
         // Focusing a field selects its text so the next keystroke replaces it. The mouseup guard stops the click from clearing that selection.
@@ -1731,6 +2206,8 @@
             const today = getLocalDateInputValue();
             const label = entry.date ? new Date(entry.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Pick date';
             document.getElementById('datePillText').textContent = entry.date === today ? `Today · ${label}` : label;
+            document.getElementById('timePillText').textContent = formatTime(isValidTime(entry.time) ? entry.time : DEFAULT_TIME);
+            document.getElementById('placeLabel').textContent = DEFAULT_PLACE[getFormKind()];
             const total = entry.type === 'fuel' ? parseFloat(pump.raw.total) : entry.serviceCost;
             const amount = total > 0 ? ` · ${formatCurrency(total)}` : '';
             document.getElementById('submitBtnText').textContent = (editing ? 'Update' : entry.type === 'fuel' ? 'Save' : 'Save service') + amount;
@@ -1738,8 +2215,10 @@
             else { pump.raw.odo = document.getElementById('odometer').value; renderServiceForm(entry); }
         }
 
+        let savingEntry = false; // a second tap on Save must not store the entry twice
         window.handleFormSubmit = async(e)=>{
             e.preventDefault();
+            if (savingEntry) return;
             if (!appState.activeVehicle) {
                 alert('Please add or select a vehicle before saving a log.');
                 return;
@@ -1760,6 +2239,10 @@
                 return;
             }
             let d={id:entry.id||newLogId, vehicleId:appState.activeVehicle, type:entry.type, date:entry.date, odometer:entry.odometer, notes:entry.notes};
+            // An untouched default is left out, so the entry keeps showing the default until the user sets a real value.
+            if(entry.place) d.place=entry.place;
+            if(entry.place && entry.placeDomain) d.placeDomain=entry.placeDomain;
+            if(isValidTime(entry.time) && !(entryTimeIsDefault && entry.time===DEFAULT_TIME)) d.time=entry.time;
             if(entry.type==='fuel'){
                 d.gallons=entry.gallons;
                 d.price=entry.price;
@@ -1768,9 +2251,13 @@
                 d.serviceType=entry.serviceType;
                 d.serviceCost=entry.serviceCost;
             }
+            savingEntry = true;
+            document.getElementById('submitBtn').disabled = true;
             try {
                 await Service.saveLog(d);
             } finally {
+                savingEntry = false;
+                document.getElementById('submitBtn').disabled = false;
                 if (newLogId) releaseSlotId('logs', newLogId);
             }
             window.closeAddLog();
@@ -1784,6 +2271,10 @@
             document.getElementById('date').value=l.date;
             document.getElementById('odometer').value=l.odometer;
             document.getElementById('notes').value=l.notes||'';
+            const placeTime=getEntryPlaceTime(l);
+            setPlace(placeTime.placeIsDefault?'':placeTime.place, placeTime.placeDomain);
+            document.getElementById('time').value=placeTime.time;
+            entryTimeIsDefault=placeTime.timeIsDefault;
             if(l.type==='service'){
                 document.getElementById('serviceType').value=l.serviceType;
                 document.getElementById('serviceCost').value=l.serviceCost;
@@ -1800,6 +2291,9 @@
             document.getElementById('entryForm').reset();
             document.getElementById('entryId').value='';
             document.getElementById('date').value=getLocalDateInputValue();
+            document.getElementById('time').value=getCurrentTimeValue();
+            setPlace('');
+            entryTimeIsDefault=false;
             document.getElementById('isPartial').checked=false;
             applyLastValueAutofill();
             syncPumpFromInputs();
@@ -1876,6 +2370,12 @@
             const vin = document.getElementById(`vehicleVin-${id}`).value.trim().toUpperCase();
             if (!name || !year || !make || !model) {
                 alert('Vehicle name, year, make, and model are required.');
+                return;
+            }
+            const tooLong = getTooLongMessage('Vehicle name', name, TEXT_LIMITS.vehicleName)
+                || getTooLongMessage('Notes', document.getElementById(`vehicleNotes-${id}`).value.trim(), TEXT_LIMITS.notes);
+            if (tooLong) {
+                alert(tooLong);
                 return;
             }
             if (!isValidLicensePlate(plate)) {
@@ -2102,10 +2602,10 @@
         };
         window.exportCSV = function() {
             const logs = appState.logs.filter(l => l.vehicleId === appState.activeVehicle);
-            const rows = [["Type", "Date", "Odo", "Gal", "Price", "Cost", "Notes"]];
+            const rows = [["Type", "Date", "Odo", "Gal", "Price", "Cost", "Notes", "Place", "Time"]];
             logs.forEach(l => {
-                if(l.type === 'service') rows.push(["Service", l.date, l.odometer, "", l.serviceType, l.serviceCost, l.notes || ""]);
-                else rows.push(["Fuel", l.date, l.odometer, l.gallons, l.price, (l.gallons*l.price).toFixed(2), l.notes || ""]);
+                if(l.type === 'service') rows.push(["Service", l.date, l.odometer, "", l.serviceType, l.serviceCost, l.notes || "", l.place || "", l.time || ""]);
+                else rows.push(["Fuel", l.date, l.odometer, l.gallons, l.price, (l.gallons*l.price).toFixed(2), l.notes || "", l.place || "", l.time || ""]);
             });
             const csv = rows.map(row => row.map(formatCSVCell).join(",")).join("\n");
             const blob = new Blob([csv], {type:'text/csv'});
@@ -2187,7 +2687,7 @@
                 }
             }
             const combined = [...history, ...serviceLogs.map(l => ({ ...l, mpg: 0, cost: l.serviceCost || 0, type: 'service' }))];
-            combined.sort((a,b) => new Date(b.date) - new Date(a.date));
+            combined.sort(compareNewestFirst);
             return combined;
         }
 
@@ -2372,20 +2872,29 @@
             }).join('');
         }
 
+        // Reminders with their status, most urgent first. 'off' reminders are left out.
+        const REMINDER_LEVEL_ORDER = { overdue: 0, due: 1, soon: 2, ok: 3, scheduled: 4 };
+        function getRemindersByUrgency(logs, latestOdometer) {
+            return getVehicleReminders()
+                .map(reminder => ({ reminder, status: getReminderStatus(reminder, logs, latestOdometer) }))
+                .filter(item => item.status.level in REMINDER_LEVEL_ORDER)
+                .sort((a, b) => REMINDER_LEVEL_ORDER[a.status.level] - REMINDER_LEVEL_ORDER[b.status.level] || toFiniteNumber(a.status.rank) - toFiniteNumber(b.status.rank));
+        }
+
+        // Everything that needs attention is always listed and counted on the bell. Only the informational alerts are capped.
         function getVehicleAlerts(logs, monthlySummary) {
             if (!appState.activeVehicle) return [{ level: 'info', icon: 'vehicle', title: 'Add a car', text: 'Create or select a car to start tracking alerts.', actionLabel: 'Add a car', action: "window.toggleAlerts();window.openGarage('add')" }];
             if (logs.length === 0) return [{ level: 'info', icon: 'receipt', title: 'No entries yet', text: 'Add a fuel or service entry to unlock vehicle alerts.', actionLabel: 'Add fuel', action: "window.toggleAlerts();window.quickAdd('fuel')" }];
 
             const alerts = [];
-            const sortedLogs = [...logs].sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer));
+            const sortedLogs = [...logs].sort(compareNewestFirst);
             const latestOdometer = getLatestOdometer(logs);
             const lastFuel = sortedLogs.find(log => log.type !== 'service');
             const trailingPartial = lastFuel && lastFuel.isPartial;
-            const reminderAlerts = getVehicleReminders()
-                .map(reminder => ({ reminder, status: getReminderStatus(reminder, logs, latestOdometer) }))
-                .filter(item => ['overdue', 'due', 'soon', 'scheduled'].includes(item.status.level))
-                .slice(0, 3);
-            reminderAlerts.forEach(({ reminder, status }) => {
+            const reminders = getRemindersByUrgency(logs, latestOdometer);
+            const reminderAlerts = reminders.filter(item => ['overdue', 'due', 'soon'].includes(item.status.level));
+            const scheduledReminders = reminders.filter(item => item.status.level === 'scheduled').slice(0, 3);
+            [...reminderAlerts, ...scheduledReminders].forEach(({ reminder, status }) => {
                 const level = status.level === 'overdue' || status.level === 'due' ? 'danger' : status.level === 'soon' ? 'warning' : 'info';
                 const dueLabel = status.level === 'overdue' ? 'overdue' : status.level === 'due' ? 'due now' : status.level === 'soon' ? 'due soon' : 'scheduled';
                 alerts.push({ level, icon: getReminderIconName(reminder), title: `${reminder.name} ${dueLabel}`, text: status.dueAt && status.short ? (status.level === 'overdue' ? `${status.short} \u00b7 ${status.dueAt.toLowerCase()}` : `${status.short} left \u00b7 ${status.dueAt.toLowerCase()}`) : status.detail, actionLabel: 'Log service', action: `window.toggleAlerts();window.logReminderService('${escapeEventArg(reminder.id)}')` });
@@ -2405,7 +2914,9 @@
                 alerts.push({ level: 'warning', icon: 'trend-up', title: 'Spending is running high', text: `${formatCurrency(monthlySummary.current - monthlySummary.pastAverage, true)} above your recent monthly average`, actionLabel: 'See spending', action: "window.toggleAlerts();window.switchTab('dashboard')" });
             }
 
-            return alerts.length ? alerts.slice(0, 4) : [{ level: 'ok', title: 'All clear', text: 'Nothing needs your attention right now.' }];
+            const attention = alerts.filter(alert => alert.level !== 'info');
+            const info = alerts.filter(alert => alert.level === 'info').slice(0, Math.max(0, 4 - attention.length));
+            return alerts.length ? [...attention, ...info] : [{ level: 'ok', title: 'All clear', text: 'Nothing needs your attention right now.' }];
         }
 
         function renderAlerts(logs, monthlySummary) {
@@ -2646,11 +3157,8 @@
 
         function renderUpcoming(logs, latestOdometer) {
             const list = document.getElementById('upcomingList');
-            const levelOrder = { overdue: 0, due: 1, soon: 2, ok: 3 };
-            const items = getVehicleReminders()
-                .map(reminder => ({ reminder, status: getReminderStatus(reminder, logs, latestOdometer) }))
-                .filter(item => item.status.level in levelOrder && item.status.dueAt)
-                .sort((a, b) => levelOrder[a.status.level] - levelOrder[b.status.level] || a.status.rank - b.status.rank)
+            const items = getRemindersByUrgency(logs, latestOdometer)
+                .filter(item => item.status.dueAt)
                 .slice(0, 3);
             if (!items.length) {
                 list.innerHTML = `<div class="flex items-center gap-3 py-3.5">
@@ -2941,7 +3449,8 @@
             const id = escapeHTML(formId);
             return `<div class="glass rounded-2xl p-4 grid grid-cols-2 gap-2.5">
                 <p class="col-span-2 text-[15px] font-semibold">${isNew ? 'New car' : 'Edit car'}</p>
-                <input id="vehicleName-${id}" value="${escapeHTML(v.name || '')}" placeholder="Name (e.g. Daily)" class="fld col-span-2">
+                <input id="vehicleName-${id}" value="${escapeHTML(v.name || '')}" placeholder="Name (e.g. Daily)" maxlength="${TEXT_LIMITS.vehicleName}" class="fld col-span-2">
+                <span id="vehicleName-${id}Count" class="char-count col-span-2 text-right" aria-live="polite" hidden></span>
                 <select id="vehicleYear-${id}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="fld">
                     <option value="">Year</option>${yearOptions.map(year => `<option value="${escapeHTML(year)}" ${year === selectedYear ? 'selected' : ''}>${escapeHTML(year)}</option>`).join('')}
                 </select>
@@ -2957,14 +3466,15 @@
                 <input id="vehiclePlate-${id}" value="${escapeHTML(v.licensePlate || '')}" placeholder="License plate" maxlength="10" class="fld uppercase">
                 <input id="vehicleStartOdo-${id}" value="${escapeHTML(v.startingOdometer || '')}" placeholder="Starting odometer" inputmode="numeric" class="fld">
                 <input id="vehicleVin-${id}" value="${escapeHTML(v.vin || '')}" placeholder="VIN" maxlength="17" class="fld col-span-2 uppercase">
-                <textarea id="vehicleNotes-${id}" rows="2" placeholder="Notes" class="fld col-span-2">${escapeHTML(v.notes || '')}</textarea>
+                <textarea id="vehicleNotes-${id}" rows="2" placeholder="Notes" maxlength="${TEXT_LIMITS.notes}" class="fld col-span-2">${escapeHTML(v.notes || '')}</textarea>
+                <span id="vehicleNotes-${id}Count" class="char-count col-span-2 text-right" aria-live="polite" hidden></span>
                 <button type="button" onclick="window.saveVehicleProfile('${escapeEventArg(formId)}')" class="accent-fill rounded-xl p-3 text-sm font-bold">${isNew ? 'Add car' : 'Save'}</button>
                 <button type="button" onclick="${isNew ? 'window.cancelAddVehicle()' : `window.editVehicleProfile('${escapeEventArg(formId)}')`}" class="glass rounded-xl p-3 text-sm font-bold">Cancel</button>
             </div>`;
         }
 
         function matchesTimelineSearch(item, query) {
-            const haystack = [item.type, item.date, item.odometer, item.notes, item.serviceType, item.gallons, item.price, item.cost, item.mpg]
+            const haystack = [item.type, item.date, item.place, item.odometer, item.notes, item.serviceType, item.gallons, item.price, item.cost, item.mpg]
                 .map(value => String(value ?? '').toLowerCase()).join(' ');
             return haystack.includes(query.trim().toLowerCase());
         }
@@ -2974,7 +3484,7 @@
             if (timelineFilter === 'fuel') visible = history.filter(item => item.type !== 'service');
             if (timelineFilter === 'service') visible = history.filter(item => item.type === 'service');
             if (timelineSearch.trim()) visible = visible.filter(item => matchesTimelineSearch(item, timelineSearch));
-            return [...visible].sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer));
+            return [...visible].sort(compareNewestFirst);
         }
 
         function renderTimelineSearchPanel() {
@@ -2990,23 +3500,19 @@
         }
 
         function getTimelineRowParts(item, avgMpg) {
+            const placeTime = getEntryPlaceTime(item);
+            const when = `${formatDateShort(item.date)} \u00b7 ${formatTime(placeTime.time)}`;
             if (item.type === 'service') {
-                return { title: item.serviceType || 'Service', tile: 'rgba(180,162,255,0.14)', tileText: 'var(--service)', badge: 'Service', badgeStyle: 'background:rgba(180,162,255,0.14);color:var(--service)', amount: toFiniteNumber(item.serviceCost) };
+                const iconName = getReminderIconName({ key: item.serviceType, name: item.serviceType });
+                return { ...placeTime, tileHtml: renderPlaceTile(placeTime.placeIsDefault ? '' : placeTime.place, placeTime.placeDomain, 'service', iconName), meta: `${when} \u00b7 ${item.serviceType || 'Service'}`, title: placeTime.place, badge: 'Service', badgeStyle: 'background:rgba(180,162,255,0.14);color:var(--service)', amount: toFiniteNumber(item.serviceCost) };
             }
-            const title = item.isPartialLog ? 'Partial fill' : 'Full tank';
             let badge = 'Partial', badgeStyle = 'background:var(--track);color:var(--muted)';
             if (item.isStart) badge = 'Start';
             else if (item.isFullFill && item.mpg > 0) {
                 badge = `${item.mpg.toFixed(1)} mpg`;
                 badgeStyle = !avgMpg || item.mpg >= avgMpg * 0.95 ? 'background:rgba(94,234,212,0.14);color:var(--good)' : 'background:rgba(255,193,94,0.14);color:var(--warn)';
             }
-            return { title, tile: 'rgba(76,141,255,0.14)', tileText: 'var(--accent)', badge, badgeStyle, amount: toFiniteNumber(item.cost) };
-        }
-
-        // Date tile: month over day, trimmed to cap height so the ink is centred both ways (letter-spacing is balanced with equal left padding).
-        function renderDateTile(date, background, color) {
-            const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-            return `<span class="date-tile" style="background:${background}"><span class="date-tile-mon" style="color:${color}">${month}</span><span class="date-tile-day num">${date.getDate()}</span></span>`;
+            return { ...placeTime, tileHtml: renderPlaceTile(placeTime.placeIsDefault ? '' : placeTime.place, placeTime.placeDomain, 'fuel'), meta: when, title: placeTime.place, badge, badgeStyle, amount: toFiniteNumber(item.cost) };
         }
 
         function renderTimelineChips(allItems) {
@@ -3054,10 +3560,9 @@
                 const monthLabel = new Date(`${group.key}-01T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                 const rows = group.items.map((item, index) => {
                     const parts = getTimelineRowParts(item, avgMpg);
-                    const date = new Date(item.date + 'T12:00:00');
                     return `<button type="button" onclick="window.openReceipt('${escapeEventArg(item.id)}')" class="w-full flex items-center gap-3 min-h-[64px] px-3.5 py-2.5 text-left" ${index < group.items.length - 1 ? 'style="border-bottom:1px solid var(--glass-border)"' : ''}>
-                        ${renderDateTile(date, parts.tile, parts.tileText)}
-                        <span class="flex-1 min-w-0 text-base font-semibold truncate ${item.type !== 'service' ? 'text-muted' : ''}">${escapeHTML(parts.title)}</span>
+                        ${parts.tileHtml}
+                        <span class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-base font-semibold truncate ${parts.placeIsDefault ? 'text-muted' : ''}">${escapeHTML(parts.title)}</span><span class="text-[13px] text-muted truncate">${escapeHTML(parts.meta)}</span></span>
                         <span class="flex flex-col items-end gap-1"><span class="num text-[17px] font-semibold">${formatCurrency(parts.amount)}</span><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></span>
                     </button>`;
                 }).join('');
@@ -3076,7 +3581,7 @@
             const date = new Date(item.date + 'T12:00:00');
             const longDate = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
             const isService = item.type === 'service';
-            const subtitle = isService ? longDate : `${parts.title} · ${toFiniteNumber(item.gallons).toFixed(2)} gal`;
+            const subtitle = isService ? (item.serviceType || 'Service') : `${item.isPartial ? 'Partial fill' : 'Full tank'} · ${toFiniteNumber(item.gallons).toFixed(2)} gal`;
             const cell = (label, value) => `<div class="flex flex-col gap-1 min-w-0"><span class="lbl text-muted">${label}</span><span class="num text-[17px] font-semibold">${value}</span></div>`;
             const row = (label, value, last) => `<div class="flex justify-between items-center py-3 text-sm" ${last ? '' : 'style="border-bottom:1px solid var(--glass-border)"'}><span class="text-muted">${label}</span><span class="num text-base font-semibold">${value}</span></div>`;
             let statBlock = '';
@@ -3098,15 +3603,17 @@
                 ? row('Cost', formatCurrency(toFiniteNumber(item.serviceCost)), false) + row('Odometer', `${toFiniteNumber(item.odometer).toLocaleString()} mi`, !item.notes)
                 : row('Price per gallon', `$${toFiniteNumber(item.price).toFixed(3)}`, false) + row('Odometer', `${toFiniteNumber(item.odometer).toLocaleString()} mi`, !item.notes);
             const note = item.notes ? `<div class="flex gap-2 items-start py-3 text-sm text-muted">${icon('copy', 'text-sm mt-0.5')}<i>${escapeHTML(item.notes)}</i></div>` : '';
+            const missing = [parts.placeIsDefault ? (isService ? 'service center' : 'gas station') : '', parts.timeIsDefault ? 'time' : ''].filter(Boolean).join(' or ');
             const artIcon = isService ? getReminderIconName({ key: item.serviceType, name: item.serviceType }) : 'gas-pump';
             document.getElementById('receiptBody').innerHTML = `
                 <span class="self-center w-10 h-[5px] rounded-full" style="background:var(--track)"></span>
                 <div class="flex items-center gap-3">
-                    ${renderDateTile(date, parts.tile, parts.tileText)}
-                    <div class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-xl font-bold truncate">${escapeHTML(isService ? parts.title : parts.title)}</span><span class="text-[13px] text-muted truncate">${escapeHTML(subtitle)}</span></div>
+                    ${parts.tileHtml}
+                    <div class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-xl font-bold truncate">${escapeHTML(parts.title)}</span><span class="text-[13px] text-muted truncate">${escapeHTML(subtitle)}</span></div>
                     <span class="num text-[26px] font-semibold">${formatCurrency(parts.amount)}</span>
                 </div>
-                <div class="flex items-center gap-3 p-3.5 rounded-2xl" style="background:var(--track)"><img src="assets/icons/${artIcon}.svg" alt="" class="w-9 h-9 shrink-0"><div class="flex-1 min-w-0 text-sm"><span class="font-semibold">${escapeHTML(longDate)}</span></div><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></div>
+                <div class="flex items-center gap-3 p-3.5 rounded-2xl" style="background:var(--track)"><img src="assets/icons/${artIcon}.svg" alt="" class="w-9 h-9 shrink-0"><div class="flex-1 min-w-0 text-sm"><span class="font-semibold">${escapeHTML(longDate)}</span><span class="block text-muted">${formatTime(parts.time)}${parts.timeIsDefault ? ' (default)' : ''}</span></div><span class="num h-5 px-2 rounded-full text-xs font-semibold inline-flex items-center" style="${parts.badgeStyle}">${escapeHTML(parts.badge)}</span></div>
+                ${missing ? `<button type="button" onclick="window.receiptEdit()" class="flex items-center gap-2 text-left text-[13px] text-muted">${icon('info', 'text-base shrink-0')}<span class="flex-1">No ${missing} was saved with this entry.</span><span class="font-semibold" style="color:var(--accent)">Add</span></button>` : ''}
                 ${statBlock}${meter}
                 <div>${lines}${note}</div>
                 <div class="flex gap-2">
@@ -3119,7 +3626,7 @@
         function getSortedFuelHistory(history) {
             return [...history]
                 .filter(item => item.type !== 'service')
-                .sort((a,b) => new Date(a.date) - new Date(b.date) || toFiniteNumber(a.odometer) - toFiniteNumber(b.odometer));
+                .sort((a, b) => compareNewestFirst(b, a));
         }
 
         function getRollingAverage(values, size = 3) {
@@ -3284,6 +3791,7 @@
             element.addEventListener('change', () => updateEntryAssistiveState(false));
         });
         const timelineSearchInput = document.getElementById('timelineSearch');
+        document.addEventListener('input', (event) => updateCharCount(event.target));
         if (timelineSearchInput) timelineSearchInput.addEventListener('input', (event) => { timelineSearch = event.target.value; window.render(); });
         document.getElementById('isPartial').addEventListener('change', () => updateEntryAssistiveState(false));
         document.getElementById('date').value = getLocalDateInputValue();

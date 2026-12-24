@@ -6,6 +6,7 @@ rules_version = '2';
 // - Everyone else: 1 vehicle, 10 logs, 6 reminders, 2 push devices. Firestore rules cannot count documents,
 //   so each cap is enforced with fixed slot ids: v0; log0..log9; rem0..rem5; push0..push1.
 //   The app must assign those ids for non-primary users, or their writes are denied.
+// - The shared brand list (brands/us) is read-only for signed-in users.
 // - Every write is field-validated: only known fields, correct types, bounded string lengths and numbers.
 // Deploy by pasting into Firebase console > Firestore > Rules.
 service cloud.firestore {
@@ -25,13 +26,16 @@ service cloud.firestore {
       return appId == 'fuel-tracker-v1';
     }
 
-    function isOwner(userId) {
+    function isVerifiedUser() {
       return request.auth != null
-        && request.auth.uid == userId
         && (request.auth.token.firebase.sign_in_provider == 'google.com'
             // Email/Password accounts must have verified their email address.
             || (request.auth.token.firebase.sign_in_provider == 'password'
                 && request.auth.token.email_verified == true));
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
     }
 
     // ---- Field validation helpers. Optional fields may be absent; if present they must have the right type/size.
@@ -59,13 +63,18 @@ service cloud.firestore {
 
     function validLog(d) {
       return d.keys().hasOnly(['id', 'vehicleId', 'type', 'date', 'odometer', 'notes',
-                               'gallons', 'price', 'isPartial', 'serviceType', 'serviceCost'])
+                               'gallons', 'price', 'isPartial', 'serviceType', 'serviceCost',
+                               'place', 'placeDomain', 'time'])
         && reqStr(d, 'vehicleId', 64)
         && d.type in ['fuel', 'service']
         && reqStr(d, 'date', 10) && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && optNum(d, 'odometer', 0, 2000000) && optStr(d, 'notes', 500)
         && optNum(d, 'gallons', 0, 200) && optNum(d, 'price', 0, 100) && optBool(d, 'isPartial')
-        && optStr(d, 'serviceType', 60) && optNum(d, 'serviceCost', 0, 100000);
+        && optStr(d, 'serviceType', 60) && optNum(d, 'serviceCost', 0, 100000)
+        // Added in 3.0.1: gas station or service center, its web domain (used to load the logo), and local time as 24-hour HH:MM.
+        && optStr(d, 'place', 60)
+        && (!('placeDomain' in d) || (reqStr(d, 'placeDomain', 100) && d.placeDomain.matches('[a-z0-9-]+([.][a-z0-9-]+)+')))
+        && (!('time' in d) || (d.time is string && d.time.matches('([01][0-9]|2[0-3]):[0-5][0-9]')));
     }
 
     function validReminder(d) {
@@ -89,6 +98,12 @@ service cloud.firestore {
         || (collection == 'logs' && validLog(d))
         || (collection == 'reminders' && validReminder(d))
         || (collection == 'messagingRegistrations' && validPushRegistration(d));
+    }
+
+    // Shared list of common gas stations and service centers (3.0.1). One document, brands/us, whose `list` field
+    // holds the text of brands.json. Any signed-in user can read it. Nobody can write it from the app: edit it in the console.
+    match /brands/us {
+      allow get: if isVerifiedUser();
     }
 
     match /artifacts/{appId}/users/{userId}/{collection}/{docId} {
