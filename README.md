@@ -4,13 +4,13 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.1.0-beta.3` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
+**Version:** `v3.1.0-beta.2` (in development; `v3.0.1` is live, see `CHANGELOG.md`)
 
 ## Key Features
 
 - **Home**
-  - Average MPG gauge, last tank, cost per mile (fuel and service, with fuel alone below), odometer
-  - Spent this month (fuel and service), with the average month and this year's total
+  - Average MPG gauge, last tank, cost per mile, odometer
+  - Spent this month (fuel and service), with the average month
   - Trends chart with three views: MPG, Spend, Price per gallon
   - Upcoming service and a first-run prompt when there is no car yet
 
