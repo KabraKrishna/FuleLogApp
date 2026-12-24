@@ -4,7 +4,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 
 ## Current Release
 
-**Version:** `v3.0.1` (see `CHANGELOG.md`)
+**Version:** `v3.1.0` (see `CHANGELOG.md`)
 
 ## Key Features
 
@@ -19,6 +19,7 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
   - Service chips, odometer, cost, note; tells you which reminder it will reset
   - Gas station or service center: searchable dropdown with brand logos (past places, brand list, Logo.dev search), or any typed name
   - Time of the entry
+  - Scan receipt: photo, crop, then Google Gemini reads the values and fills in the form; you check it and save
   - Date pill, validation and odometer-order warnings
 
 - **Timeline**
@@ -55,6 +56,8 @@ Fuel Tracker Pro is a lightweight PWA for tracking vehicle fuel, service history
 | `manifest.json` | PWA metadata |
 | `brands.json` | Common US gas stations and service centers; also the text for the Firestore document `brands/us` |
 | `api/brand-search.js` | Vercel function: Logo.dev brand search for signed-in users (keeps the secret key on the server) |
+| `api/scan-receipt.js` | Vercel function: reads a receipt photo with Google Gemini (keeps the key on the server) |
+| `api/_auth.js` | Firebase sign-in check shared by both functions |
 | `icon-192.png` | PWA icon |
 | `icon-512.png` | PWA icon |
 | `assets/fuel-icons-line.svg` | Line glyph sprite (16-24px UI icons); inlined in `index.html`, keep both in sync |
@@ -104,18 +107,25 @@ The app currently supports device registration for push notifications. In-app al
 
 All three are needed per environment (Dev project for Preview, production project for Production). Each brand is `["Name", "domain.com", "fuel" | "service" | "both"]`; put popular brands first, because the order decides which match shows first.
 
-## Release Checklist (3.0.1)
+## Receipt Scanning
 
-Deploys are Vercel builds of the repo root. Before merging `dev-3.0.1` to `main`:
+1. Create a free key in Google AI Studio, in a project with no billing account (its Billing Tier must say Free). A project with billing and no credits answers 402 and never falls back to the free tier.
+2. In Vercel, set `geminiApiKey` for Preview and Production, then redeploy.
 
-1. Publish the new `firestore.rules` to production **before** the merge, or every new entry is rejected (restore the primary uid in `isPrimary()`). Check that `fuelTrackerPrimaryUid` is set and `fuelTrackerProConfig` is strict JSON.
-2. Set both Logo.dev variables for Production and create `brands/us` in the production project (see Brand Logos and Search).
+In production only the primary user (`fuelTrackerPrimaryUid`) can scan; if that variable is missing, nobody can. The free tier may use photos to improve Google products, so crop out names, card numbers, plates and VINs.
+
+## Release Checklist (3.1.0)
+
+Deploys are Vercel builds of the repo root. Before merging `dev-3.1.0` to `main`:
+
+1. Nothing to publish in Firebase: the rules and data are the same as 3.0.1. Download a JSON backup from the live app.
+2. In Vercel, enable `geminiApiKey` for Production and check that `fuelTrackerPrimaryUid` is set there, or nobody can scan (see Receipt Scanning).
 3. Open the Preview (Dev Firebase project) in a fresh browser session and sign in with Google and with email.
 4. First run: welcome screen, then "Add your first car" opens the new-car sheet.
-5. Add a car, fuel and service entries from the **+** menu, each with a gas station or service center; check MPG, Spend and Price charts on Home.
-6. Timeline: logos, search, type chips, receipt sheet edit and delete.
+5. Scan a fuel and a service receipt: crop, Send, check the filled form, Save. Then add a car, fuel and service entries from the **+** menu, each with a gas station or service center; check MPG, Spend and Price charts on Home.
+6. Messages: save an empty form (mistakes under the fields), enter an odometer lower than an earlier entry, sign out. No browser boxes anywhere. Timeline: logos, search, type chips, receipt sheet edit and delete.
 7. Garage: swipe between cars, info sheet edit/delete, reminder editor and Log service, theme switch.
-8. Alerts: overdue and due-soon reminders show actions; all-clear state when nothing is due.
+8. Alerts: overdue and due-soon reminders show actions; a full tank 20% below the average of the last 5 shows "MPG is down" with a working View entry button; all-clear state when nothing is due.
 9. As the primary user: JSON backup and restore. As a capped user: backup hidden, 1 car and 10 entries enforced.
 10. Install as a PWA; confirm the service worker cache version matches `CACHE_NAME` in `sw.js` and assets load offline.
 
@@ -127,4 +137,4 @@ Deploys are Vercel builds of the repo root. Before merging `dev-3.0.1` to `main`
 
 ## Branches
 
-Active development branch: `dev-3.0.1` (merged to `main` after the checklist above).
+Active development branch: `dev-3.1.0` (merged to `main` after the checklist above).

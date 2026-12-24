@@ -3,6 +3,44 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.1.0
+Receipt scanning, in-app messages, and an MPG drop alert. Details are in the beta entries below.
+- **Before deploying to production:** enable `geminiApiKey` for Production in Vercel. There are no rules or data changes.
+- New: scan a receipt to fill in the entry form (beta.1, beta.2). In production only the primary user can scan.
+- New: the app's own sheets, field messages and toasts instead of browser boxes (beta.3).
+- New: an alert when a full tank is 20% or more below your recent average (beta.4).
+- Fixed: the entry form could look stuck on short windows (beta.2).
+- This release itself only bumps the version.
+
+## 3.1.0-beta.4 (MPG drop alert)
+- Alerts now warns when the latest full tank is at least 20% below the average of the 5 full tanks before it, with a button to view that entry. It needs at least 4 earlier full tanks, and partial fills count toward the next full tank as they do everywhere else.
+- It clears by itself when the next full tank is back in range or the entry is corrected. It cannot tell the cause: a tank marked Full that was not, or a wrong odometer, looks the same as a car problem.
+- No data, schema or rules changes.
+
+## 3.1.0-beta.3 (In-app messages)
+- The browser's own alert, confirm and prompt boxes are gone. Questions (sign out, delete, restore, odometer check) open in the app's own sheet, centred on a computer. Escape, a tap outside, or Enter on the preselected button never deletes, restores or signs out.
+- Form mistakes show under each field, on entries, cars and reminders, and clear as they are fixed. Before, they were listed in one box. The car form now has a label on every field.
+- Short notices (VIN copied, backup restored) are toasts at the top that leave after 5 seconds. Errors (not saved, did not load, sign-in failed) stay until dismissed. The red banner for load errors is now a toast too.
+- The 10-entry limit is shown before the form opens instead of after it is filled in.
+- Delete on a Timeline entry asks the same question as Delete in the form, instead of "Tap again to delete".
+- If a restore fails part way, the message says that some of the backup may already have been applied.
+- No data, schema or rules changes.
+
+## 3.1.0-beta.2 (Scan fills in the form)
+- A scan now fills in the entry form: Fuel or Service, date, time, station, amounts, service type, and an "Address: ..." line in Note. Services with no field of their own go in Note as "Also done: ...". Nothing is saved until Save is tapped.
+- On fuel entries the price is total / gallons, so discounts are included, and last time's price is no longer kept. Odometer and full or partial tank are still entered by hand.
+- Fields that were not found, that Gemini was unsure of, or that do not add up are marked **Check**. Scanning again replaces the earlier scan's values and keeps the odometer and note the user typed.
+- A station already used, or in the brand list, gets its known name and logo ("Shell Oil" becomes Shell).
+- Fixed: the entry form could look stuck. The Scan button had pushed Save below the bottom edge on windows shorter than about 950 px, with no scrollbar and no wheel scrolling outside the form. Save now always stays in view, the Scan button scrolls with the form, a scrollbar shows, and the wheel works anywhere on the screen. The sheet also allows for a phone browser's toolbar.
+
+## 3.1.0-beta.1 (Scan a receipt)
+- New entries have a **Scan receipt** button. Take or choose a photo, crop it, and tap Send. The app shows the date, time, place, address, amounts, service and odometer it read. This beta only shows the values; it does not fill in the form.
+- Nothing leaves the phone before Send. The cropped photo is saved as a new, smaller JPEG, which drops its GPS data. It is read by Google Gemini (free tier, which may use it to improve Google products), so the crop screen asks you to leave out personal details. The app does not store the photo.
+- Values are marked "Check" when they are missing, when Gemini is unsure, or when gallons x price does not match the total.
+- New Vercel function `api/scan-receipt.js` and env var `geminiApiKey`. In production only the primary user can scan; on Preview any signed-in user can. Dev mode answers with a sample and sends nothing.
+- The sign-in check used by brand search moved to `api/_auth.js`, shared by both functions.
+- No data, schema or rules changes.
+
 ## 3.0.1
 Gas station or service center with brand logos, entry time, and five bug fixes. Details are in the beta entries below.
 - **Before deploying to production:** publish the new rules (with the primary uid), create `brands/us`, and set `logoDevPublishableKey` and `logoDevSecretKey`.

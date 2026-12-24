@@ -74,6 +74,10 @@
             --good: #0F766E;
             --warn: #B45309;
             --service: #6D4AE0;
+            --danger: #B42F20;
+            --info: #1F5FD6;
+            --pop: #FFFFFF;
+            --pop-toast: #FFFFFF;
             --glow-1: rgba(120, 128, 255, 0.16);
             --glow-2: rgba(76, 141, 255, 0.10);
             --glow-3: rgba(45, 212, 191, 0.16);
@@ -90,6 +94,10 @@
             --good: #5EEAD4;
             --warn: #FFC15E;
             --service: #B4A2FF;
+            --danger: #FF8A7A;
+            --info: #7DB2FF;
+            --pop: #111524;
+            --pop-toast: #181E32;
             --glow-1: rgba(60, 110, 255, 0.20);
             --glow-2: rgba(255, 255, 255, 0.03);
             --glow-3: rgba(45, 212, 191, 0.06);
@@ -210,6 +218,64 @@
         .field-box { height: 54px; padding: 0 14px; border-radius: 16px; background: var(--track); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
         .field-box:focus-within { border-color: rgba(76,141,255,0.7); box-shadow: 0 0 0 3px rgba(76,141,255,0.18); }
         .field-box input { background: transparent; outline: none; width: 100%; min-width: 0; font-size: 20px; font-weight: 600; }
+        .sheet-max { max-height: 96vh; max-height: 96dvh; } /* dvh: a phone browser's toolbar must not push the Close button off screen */
+        .thin-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(125,178,255,0.45) transparent; overscroll-behavior: contain; }
+        /* Receipt scan: crop box over the photo. The area outside the box is dimmed. */
+        .crop-stage { position: relative; align-self: center; max-width: 100%; overflow: hidden; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .crop-stage img { display: block; max-width: 100%; max-height: 52vh; -webkit-user-drag: none; }
+        .crop-box { position: absolute; border: 2px solid var(--accent-sheen); box-shadow: 0 0 0 9999px rgba(4,7,15,0.62); cursor: move; }
+        .crop-handle { position: absolute; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+        .crop-handle::after { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
+        .scan-check { height: 20px; padding: 0 8px; border-radius: 10px; background: rgba(255,193,94,0.16); color: var(--warn); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; flex: none; }
+        .scan-check.hidden { display: none; }
+        /* Questions (askUser) and toasts (showToast): the app's own replacements for alert, confirm and prompt. */
+        .pop { box-sizing: border-box; width: 100%; max-width: 28rem; max-height: 96vh; max-height: 96dvh; margin: auto auto 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--glass-border); border-radius: 30px 30px 0 0; background: var(--pop); color: var(--text); box-shadow: inset 0 1px 0 var(--glass-highlight), 0 -10px 40px rgba(0,0,0,0.35); animation: popUp .22s ease-out; }
+        .pop::backdrop { background: rgba(4,6,12,0.62); }
+        html:has(.pop[open]) { overflow: hidden; }
+        .pop-body { display: flex; flex-direction: column; gap: 18px; padding: 10px 20px calc(30px + env(safe-area-inset-bottom)); }
+        .pop-grab { align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--track); }
+        .pop-head { display: flex; gap: 14px; align-items: flex-start; }
+        .pop-head > div { flex: 1; min-width: 0; }
+        .pop-head h2 { font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+        .pop-head p { margin-top: 5px; font-size: 14px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+        .pop-icon { width: 48px; height: 48px; flex: none; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .tone-danger { background: rgba(255,110,92,0.16); color: var(--danger); }
+        .tone-warn { background: rgba(255,193,94,0.16); color: var(--warn); }
+        .tone-good { background: rgba(94,234,212,0.14); color: var(--good); }
+        .tone-info { background: rgba(76,141,255,0.18); color: var(--info); }
+        .pop-buttons { display: flex; gap: 10px; }
+        .pop-btn { flex: 1 1 0; min-height: 54px; padding: 0 12px; border-radius: 18px; font: 700 15px Inter, system-ui, sans-serif; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); }
+        .pop-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .pop-btn-plain { border: 1px solid var(--glass-border); background: var(--track); font-weight: 600; box-shadow: none; }
+        .pop-btn-danger { background: #C93A28; color: #fff; }
+        .pop-card { padding: 12px 14px; border-radius: 18px; border: 1px solid var(--glass-border); background: var(--track); }
+        .pop-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; font-size: 14px; }
+        .pop-row + .pop-row { border-top: 1px solid var(--glass-border); }
+        .pop-input { box-sizing: border-box; width: 100%; height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--glass-border); outline: 0; background: var(--track); font: 600 17px 'Space Grotesk', Inter, sans-serif; }
+        .pop-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(76,141,255,0.22); }
+        #toasts { position: fixed; z-index: 9999; top: calc(18px + env(safe-area-inset-top)); left: 14px; right: 14px; max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .toast { display: flex; align-items: center; gap: 12px; padding: 12px 6px 12px 12px; border-radius: 20px; background: var(--pop-toast); color: var(--text); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-highlight), 0 14px 40px rgba(0,0,0,0.4); pointer-events: auto; animation: toastIn .22s ease-out; }
+        .toast .pop-icon { width: 38px; height: 38px; border-radius: 13px; font-size: 20px; }
+        .toast-text { flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+        .toast-text b { display: block; font-size: 15px; line-height: 1.3; font-weight: 600; color: var(--text); }
+        .toast-close { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--muted); }
+        @media (min-width: 640px) {
+            .pop { max-width: 420px; margin: auto; border-radius: 28px; }
+            .pop-grab { display: none; }
+            .pop-body { padding: 26px 24px 24px; }
+        }
+        @keyframes popUp { from { transform: translateY(24px); opacity: 0; } }
+        @keyframes toastIn { from { transform: translateY(-12px); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .pop, .toast { animation: none; } }
+        /* Form mistakes, shown under the field (setFieldError) */
+        .field-error { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--danger); }
+        .field-error .ic { margin-top: 1px; font-size: 15px; }
+        .is-invalid { border-color: var(--danger) !important; }
+        .pump-row.is-invalid { box-shadow: inset 0 0 0 1px #FF8A7A; }
+        .pump-row + .field-error { padding: 4px 14px 8px; color: #FF8A7A; }
+        .form-error { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 16px; background: rgba(255,110,92,0.12); border: 1px solid rgba(255,138,122,0.35); font-size: 14px; line-height: 1.4; font-weight: 600; }
+        .form-error .ic { font-size: 18px; color: var(--danger); }
+        .form-error.hidden { display: none; }
         .toggle-checkbox:checked { right: 0; border-color: var(--accent); }
         .toggle-checkbox:checked + .toggle-label { background-color: var(--accent); }
     </style>
@@ -464,7 +530,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.1 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.1.0 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -514,7 +580,7 @@
 
     <!-- Entry Form Sheet -->
     <div id="entrySheetWrapper" class="fixed inset-0 z-50 invisible bg-black/60 transition-all duration-300 flex items-end" onclick="if(event.target === this) window.closeAddLog()">
-        <div id="entrySheet" class="glass-sheet w-full max-w-md mx-auto rounded-t-[30px] pt-2.5 transform translate-y-full transition-transform duration-300 ease-out max-h-[96vh] flex flex-col overflow-hidden">
+        <div id="entrySheet" class="glass-sheet w-full max-w-md mx-auto rounded-t-[30px] pt-2.5 transform translate-y-full transition-transform duration-300 ease-out sheet-max flex flex-col overflow-hidden">
             <div class="flex flex-col gap-3.5 px-5 shrink-0">
             <span class="self-center w-10 h-[5px] rounded-full shrink-0" style="background:var(--track)"></span>
             <div class="flex justify-between items-center">
@@ -526,17 +592,20 @@
                 <button type="button" onclick="window.setLogType('service')" id="typeBtnService" class="flex-1 h-[34px] rounded-[9px] text-[13px] font-semibold">Service</button>
             </div>
             </div>
-            <form id="entryForm" novalidate onsubmit="window.handleFormSubmit(event)" class="flex flex-col gap-3.5 px-5 pt-3.5 pb-7 min-h-0 overflow-y-auto no-scrollbar">
+            <form id="entryForm" novalidate onsubmit="window.handleFormSubmit(event)" class="flex flex-col gap-3.5 px-5 pt-3.5 pb-3 min-h-0 overflow-y-auto thin-scrollbar">
+                <button type="button" id="scanBtn" onclick="window.openScan()" class="hidden h-12 shrink-0 rounded-2xl items-center justify-center gap-2 text-sm font-semibold text-accent" style="border:1px dashed rgba(76,141,255,0.55);background:rgba(76,141,255,0.08)"><svg class="ic text-lg" aria-hidden="true"><use href="#l-scan"/></svg>Scan receipt</button>
+                <p id="scanNote" role="status" class="hidden rounded-2xl p-3 text-[13px] leading-snug" style="background:rgba(76,141,255,0.10);border:1px solid rgba(76,141,255,0.3)"></p>
+                <div id="entryErrorSummary" role="alert" class="form-error hidden"><svg class="ic" aria-hidden="true"><use href="#l-warning"/></svg><span id="entryErrorSummaryText"></span></div>
                 <input type="hidden" id="entryId">
                 <input type="hidden" id="logType" value="fuel">
                 <span id="entryHelperText" class="hidden"></span>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2" data-error-box>
                     <label class="glass relative h-9 px-3 rounded-xl flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer">
-                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-history"/></svg><span id="datePillText">Today</span>
+                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-history"/></svg><span id="datePillText">Today</span><span class="scan-check hidden" data-check="date">Check</span>
                         <input type="date" id="date" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     </label>
                     <label class="glass relative h-9 px-3 rounded-xl flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer">
-                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-time"/></svg><span id="timePillText">12:00 PM</span>
+                        <svg class="ic text-sm" aria-hidden="true"><use href="#l-time"/></svg><span id="timePillText">12:00 PM</span><span class="scan-check hidden" data-check="time">Check</span>
                         <input type="time" id="time" aria-label="Time" onclick="try{this.showPicker()}catch(e){}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     </label>
                     <span class="flex-1"></span>
@@ -545,7 +614,7 @@
 
                 <!-- Gas station (fuel) or service center (service): searchable dropdown -->
                 <div class="flex flex-col gap-1.5">
-                    <label id="placeLabel" for="placeInput" class="lbl text-muted">Gas station</label>
+                    <div class="flex items-center gap-2"><label id="placeLabel" for="placeInput" class="lbl text-muted">Gas station</label><span class="scan-check hidden" data-check="place">Check</span></div>
                     <div class="place-box">
                         <span id="placeFieldTile" class="flex shrink-0"></span>
                         <input type="text" id="placeInput" role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Search or type a name">
@@ -562,9 +631,9 @@
                         <span id="pumpOdoDelta" class="num px-2.5 h-[54px] rounded-2xl text-[13px] font-semibold hidden items-center" style="background:rgba(94,234,212,0.12);color:var(--good)"></span>
                     </div>
                     <div class="p-1.5 rounded-[22px]" style="background:#04070F;border:1px solid rgba(125,178,255,0.22);box-shadow:inset 0 2px 20px rgba(0,0,0,0.6),0 0 40px rgba(76,141,255,0.10)">
-                        <label class="pump-row" data-pump="total"><span class="pump-lbl">TOTAL ($)<span class="pump-tag hidden" data-auto="total">AUTO</span></span><span class="pump-val"><input type="text" id="pumpTotalIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-[34px]"></span></label>
-                        <label class="pump-row" data-pump="gallons"><span class="pump-lbl">GALLONS<span class="pump-tag hidden" data-auto="gallons">AUTO</span></span><span class="pump-val"><input type="text" id="pumpGallonsIn" inputmode="decimal" autocomplete="off" placeholder="0" class="pump-input text-2xl"><span>gal</span></span></label>
-                        <label class="pump-row" data-pump="price"><span class="pump-lbl">PRICE ($)<span class="pump-tag hidden" data-auto="price">AUTO</span></span><span class="pump-val"><input type="text" id="pumpPriceIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-2xl"><span>/gal</span></span></label>
+                        <label class="pump-row" data-pump="total"><span class="pump-lbl">TOTAL ($)<span class="pump-tag hidden" data-auto="total">AUTO</span><span class="scan-check hidden" data-check="total">Check</span></span><span class="pump-val"><input type="text" id="pumpTotalIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-[34px]"></span></label>
+                        <label class="pump-row" data-pump="gallons"><span class="pump-lbl">GALLONS<span class="pump-tag hidden" data-auto="gallons">AUTO</span><span class="scan-check hidden" data-check="gallons">Check</span></span><span class="pump-val"><input type="text" id="pumpGallonsIn" inputmode="decimal" autocomplete="off" placeholder="0" class="pump-input text-2xl"><span>gal</span></span></label>
+                        <label class="pump-row" data-pump="price"><span class="pump-lbl">PRICE ($)<span class="pump-tag hidden" data-auto="price">AUTO</span><span class="scan-check hidden" data-check="price">Check</span></span><span class="pump-val"><input type="text" id="pumpPriceIn" inputmode="decimal" autocomplete="off" placeholder="0.00" class="pump-input text-2xl"><span>/gal</span></span></label>
                         <div class="flex justify-between items-center px-3.5 pt-2 pb-1.5 mt-1" style="border-top:1px dashed rgba(255,255,255,0.08)"><span class="text-xs text-[#A3ABC2]">Est. tank MPG</span><span class="num text-[15px] font-semibold" id="pumpMpg" style="color:var(--good)">--</span></div>
                     </div>
                     <div id="partialContainer" class="flex gap-2">
@@ -579,28 +648,42 @@
                 <!-- Service -->
                 <div id="serviceFields" class="hidden flex-col gap-3.5">
                     <div class="flex flex-col gap-2">
-                        <span class="lbl text-muted">What was done</span>
+                        <div class="flex items-center gap-2"><span class="lbl text-muted">What was done</span><span class="scan-check hidden" data-check="serviceType">Check</span></div>
                         <div id="serviceChips" class="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1"></div>
                         <select id="serviceType" class="hidden" aria-hidden="true" tabindex="-1"><option value="Oil Change">Oil Change</option><option value="Tire Rotation">Tire Rotation</option><option value="Air Filter Replace">Air Filter Replace</option><option value="Inspection">Inspection</option><option value="Maintenance">Maintenance</option><option value="Repair">Repair</option><option value="Other">Other</option></select>
                     </div>
                     <div class="flex gap-2.5">
-                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="lbl text-muted">Odometer</span><span class="field-box"><input type="number" id="odometer" inputmode="decimal" placeholder="48240" class="num"><span class="text-[13px] text-muted">mi</span></span></label>
-                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="lbl text-muted">Cost</span><span class="field-box"><span class="text-[13px] text-muted">$</span><input type="number" id="serviceCost" step="0.01" inputmode="decimal" placeholder="0.00" class="num"></span></label>
+                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="flex items-center gap-2"><span class="lbl text-muted">Odometer</span><span class="scan-check hidden" data-check="odometer">Check</span></span><span class="field-box"><input type="number" id="odometer" inputmode="decimal" placeholder="48240" class="num"><span class="text-[13px] text-muted">mi</span></span></label>
+                        <label class="flex-1 min-w-0 flex flex-col gap-1.5"><span class="flex items-center gap-2"><span class="lbl text-muted">Cost</span><span class="scan-check hidden" data-check="serviceCost">Check</span></span><span class="field-box"><span class="text-[13px] text-muted">$</span><input type="number" id="serviceCost" step="0.01" inputmode="decimal" placeholder="0.00" class="num"></span></label>
                     </div>
                     <div id="serviceReminderNote" class="hidden gap-2.5 items-center p-3 rounded-2xl text-[13px] leading-snug" style="background:rgba(180,162,255,0.10);border:1px solid rgba(180,162,255,0.3)"><img src="assets/icons/reminder.svg" alt="" class="w-7 h-7 shrink-0"><span id="serviceReminderText"></span></div>
                 </div>
 
-                <label class="flex flex-col gap-1.5"><span class="flex items-baseline justify-between"><span class="lbl text-muted">Note</span><span id="notesCount" class="char-count" aria-live="polite" hidden></span></span><textarea id="notes" rows="2" maxlength="500" placeholder="Optional" class="w-full rounded-2xl px-3.5 py-3 text-sm outline-none border border-[var(--glass-border)] bg-[var(--track)] focus:border-[rgba(76,141,255,0.7)]"></textarea></label>
+                <label class="flex flex-col gap-1.5"><span class="flex items-baseline justify-between"><span class="flex items-center gap-2"><span class="lbl text-muted">Note</span><span class="scan-check hidden" data-check="address">Check</span></span><span id="notesCount" class="char-count" aria-live="polite" hidden></span></span><textarea id="notes" rows="2" maxlength="500" placeholder="Optional" class="w-full rounded-2xl px-3.5 py-3 text-sm outline-none border border-[var(--glass-border)] bg-[var(--track)] focus:border-[rgba(76,141,255,0.7)]"></textarea></label>
                 <div id="entryPreview" class="hidden"><p id="entryPreviewPrimary"></p><p id="entryPreviewSecondary"></p></div>
                 <div id="entryValidationBox" class="hidden rounded-2xl p-3" style="background:rgba(255,193,94,0.10);border:1px solid rgba(255,193,94,0.35)">
                     <p class="lbl text-warn">Review</p>
                     <p id="entryValidationText" class="text-sm font-semibold mt-1">--</p>
                 </div>
-                <div class="flex gap-2.5 mt-1">
-                    <button type="button" id="deleteBtn" onclick="window.deleteCurrentEntry()" class="hidden h-14 px-5 rounded-[18px] font-semibold text-[15px]" style="border:1px solid rgba(224,83,63,0.35);color:#E0533F">Delete</button>
-                    <button type="submit" id="submitBtn" class="accent-fill flex-1 h-14 rounded-[18px] font-bold text-base flex justify-center items-center" style="box-shadow:inset 0 1px 0 rgba(255,255,255,0.35)"><span id="submitBtnText">Save</span></button>
-                </div>
             </form>
+            <!-- Outside the scrolling form, so Save is always in view -->
+            <div class="flex gap-2.5 px-5 pt-3 pb-7 shrink-0">
+                <button type="button" id="deleteBtn" onclick="window.deleteCurrentEntry()" class="hidden h-14 px-5 rounded-[18px] font-semibold text-[15px]" style="border:1px solid rgba(224,83,63,0.35);color:#E0533F">Delete</button>
+                <button type="submit" form="entryForm" id="submitBtn" class="accent-fill flex-1 h-14 rounded-[18px] font-bold text-base flex justify-center items-center" style="box-shadow:inset 0 1px 0 rgba(255,255,255,0.35)"><span id="submitBtnText">Save</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt scan sheet: pick a photo, crop it, send it, then the values go in the entry form. Body rendered by renderScan(). -->
+    <div id="scanSheet" role="dialog" aria-modal="true" aria-labelledby="scanTitle" class="hidden fixed inset-0 z-[70] flex items-end justify-center bg-black/70">
+        <div class="glass-sheet w-full max-w-md sheet-max overflow-y-auto no-scrollbar rounded-t-[30px] px-5 pt-4 pb-7 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h2 id="scanTitle" class="text-2xl font-bold tracking-tight">Scan receipt</h2>
+                <button type="button" onclick="window.closeScan()" aria-label="Close" class="glass w-11 h-11 rounded-[14px] flex items-center justify-center text-xl"><svg class="ic" aria-hidden="true"><use href="#l-close"/></svg></button>
+            </div>
+            <div id="scanBody" class="flex flex-col gap-4" aria-live="polite"></div>
+            <input type="file" id="scanCamera" accept="image/*" capture="environment" class="hidden" tabindex="-1" aria-hidden="true">
+            <input type="file" id="scanLibrary" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
         </div>
     </div>
 
@@ -687,7 +770,6 @@
         let timelineSearch = '';
         let timelineAdvancedOpen = false;
         let receiptEntryId = '';
-        let receiptDeleteArmed = false;
         let editingVehicleId = '';
         let addingVehicle = false;
         let promptedFirstVehicle = false;
@@ -1258,10 +1340,17 @@
                 renderPushStatus();
             },
             login: async () => { onUserLoggedIn({ uid: "dev_user", displayName: "Developer", email: "dev@local.host" }); },
-            logout: async () => onUserLoggedOut(),
+            logout: async () => { if (await confirmSignOut()) onUserLoggedOut(); },
             canSearchBrands: false,
             fetchBrandList: async () => '',
             searchBrands: async () => [],
+            canScanReceipts: () => true,
+            // Dev mode has no server or sign-in, so it answers with a sample and the photo stays on the device.
+            scanReceipt: async (image, signal) => {
+                await new Promise(resolve => setTimeout(resolve, 700));
+                signal.throwIfAborted();
+                return SAMPLE_RECEIPTS[getFormKind()];
+            },
             saveLog: async (log) => { updateLocal('logs', log); },
             deleteLog: async (id) => { deleteLocal('logs', id); },
             saveReminder: async (reminder) => { updateLocal('reminders', reminder); },
@@ -1299,8 +1388,8 @@
                 });
                 setupPushMessaging();
             },
-            login: async () => { try { await signInWithPopup(FirebaseService.auth, FirebaseService.provider); } catch (e) { alert("Login Failed: " + e.message); } },
-            logout: async () => { if (confirm("Sign out?")) await signOut(FirebaseService.auth); },
+            login: async () => { try { await signInWithPopup(FirebaseService.auth, FirebaseService.provider); } catch (e) { showToast({ tone: 'danger', key: 'login', title: 'Could not sign in', text: describeAuthError(e) }); } },
+            logout: async () => { if (await confirmSignOut()) await signOut(FirebaseService.auth); },
             emailSignIn: (email, password) => signInWithEmailAndPassword(FirebaseService.auth, email, password),
             emailSignUp: async (email, password) => {
                 const { user } = await createUserWithEmailAndPassword(FirebaseService.auth, email, password);
@@ -1330,6 +1419,24 @@
                 }
                 return (await response.json()).data;
             },
+            // Production: only the primary user, because every scan uses the owner's Gemini quota. api/scan-receipt.js enforces it.
+            canScanReceipts: () => window.APP_ENV !== 'production' || isUnlimitedUser(),
+            // Reads a receipt photo (base64 JPEG) through api/scan-receipt.js, which holds the Gemini key.
+            scanReceipt: async (image, signal) => {
+                const token = await FirebaseService.auth.currentUser.getIdToken();
+                const response = await fetch('/api/scan-receipt', {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image }),
+                    signal
+                });
+                const body = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    if (body.reason) console.warn(`Receipt scan: ${body.reason}`);
+                    throw Object.assign(new Error(`Receipt scan answered ${response.status}`), { code: body.error || '' });
+                }
+                return body.data;
+            },
             saveLog: async (log) => { await setDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/logs`, log.id), log); },
             deleteLog: async (id) => { await deleteDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/logs`, id)); },
             saveReminder: async (reminder) => { await setDoc(doc(FirebaseService.db, `artifacts/${APP_ID}/users/${currentUser.uid}/reminders`, reminder.id), reminder); },
@@ -1342,9 +1449,7 @@
                 const USER_ROOT = `artifacts/${APP_ID}/users/${user.uid}`;
                 const onListenError = (name) => (error) => {
                     console.error(`Listening to ${name} failed`, error);
-                    showDataError(error?.code === 'permission-denied'
-                        ? 'Could not load your data: access denied. If you signed up with email, verify your address, then sign out and back in.'
-                        : `Could not load your ${name}: ${describeFirestoreError(error)}`);
+                    showDataError(name, error);
                 };
                 FirebaseService.unsubscribers = [
                     onSnapshot(collection(FirebaseService.db, USER_ROOT, 'vehicles'), (snap) => { appState.vehicles = []; snap.forEach(d => appState.vehicles.push(d.data())); checkDefaultVehicle(); window.render(); }, onListenError('vehicles')),
@@ -1370,27 +1475,194 @@
             return error?.message || 'Unknown error.';
         }
 
-        function showDataError(message) {
-            let banner = document.getElementById('dataErrorBanner');
-            if (!banner) {
-                banner = document.createElement('div');
-                banner.id = 'dataErrorBanner';
-                banner.setAttribute('role', 'alert');
-                banner.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:9999;padding:12px 14px;border-radius:10px;background:#b91c1c;color:#fff;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);';
-                banner.addEventListener('click', () => banner.remove());
-                document.body.appendChild(banner);
+        function showDataError(name, error) {
+            const label = { vehicles: 'cars', logs: 'entries', reminders: 'reminders' }[name] || 'data';
+            showToast({
+                tone: 'danger', key: 'load', title: `Your ${label} did not load`,
+                text: error?.code === 'permission-denied'
+                    ? 'Access was denied. If you signed up with email, verify your address, then sign out and back in.'
+                    : describeFirestoreError(error)
+            });
+        }
+
+        // ---- Messages: the app never uses the browser's alert, confirm or prompt ----
+        const TONE_ICONS = { good: 'check-circle', danger: 'warning', warn: 'warning', info: 'info' };
+        const MAX_TOASTS = 3;
+
+        // Short message at the top that needs no answer. Errors stay until dismissed; the rest leave after 5 seconds.
+        // A toast replaces an earlier one with the same key.
+        function showToast({ tone = 'info', icon: iconName = TONE_ICONS[tone], title, text = '', key = '' }) {
+            let root = document.getElementById('toasts');
+            if (!root) {
+                root = document.createElement('div');
+                root.id = 'toasts';
+                document.body.appendChild(root);
             }
-            banner.textContent = `${message} (tap to dismiss)`;
+            if (key) root.querySelectorAll('.toast').forEach(item => { if (item.dataset.key === key) item.remove(); });
+            while (root.children.length >= MAX_TOASTS) root.firstElementChild.remove();
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.dataset.key = key;
+            toast.setAttribute('role', tone === 'danger' ? 'alert' : 'status');
+            toast.innerHTML = `<span class="pop-icon tone-${tone}">${icon(iconName)}</span><div class="toast-text"><b>${escapeHTML(title)}</b>${escapeHTML(text)}</div><button type="button" class="toast-close" aria-label="Dismiss">${icon('close')}</button>`;
+            toast.querySelector('button').addEventListener('click', () => toast.remove());
+            root.appendChild(toast);
+            if (tone !== 'danger') setTimeout(() => toast.remove(), 5000);
+        }
+
+        // Question in a bottom sheet (centred on wide screens). Resolves to the chosen button's value,
+        // or false for Escape, a tap outside, or a button without a value.
+        // buttons: { label, kind: 'plain' | 'primary' | 'danger', value, focus }. Focus the safe choice, so Enter never deletes.
+        // bodyHTML must already be escaped. onOpen(dialog) can wire up what is in it.
+        function askUser({ tone = 'info', icon: iconName, title, text, bodyHTML = '', buttons, onOpen }) {
+            return new Promise(resolve => {
+                const dialog = document.createElement('dialog');
+                const kinds = { plain: 'pop-btn-plain', primary: 'accent-fill', danger: 'pop-btn-danger' };
+                let answer = false;
+                dialog.className = 'pop';
+                dialog.setAttribute('aria-labelledby', 'popTitle');
+                dialog.setAttribute('aria-describedby', 'popText');
+                dialog.innerHTML = `<div class="pop-body"><span class="pop-grab"></span>
+                    <div class="pop-head"><span class="pop-icon tone-${tone}">${icon(iconName)}</span><div><h2 id="popTitle">${escapeHTML(title)}</h2><p id="popText">${escapeHTML(text)}</p></div></div>
+                    ${bodyHTML}
+                    <div class="pop-buttons">${buttons.map(button => `<button type="button" class="pop-btn ${kinds[button.kind]}" ${button.focus ? 'autofocus' : ''}>${escapeHTML(button.label)}</button>`).join('')}</div></div>`;
+                dialog.querySelectorAll('.pop-btn').forEach((element, index) => element.addEventListener('click', () => {
+                    answer = buttons[index].value ?? false;
+                    dialog.close();
+                }));
+                dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+                dialog.addEventListener('close', () => { dialog.remove(); resolve(answer); });
+                document.body.appendChild(dialog);
+                dialog.showModal();
+                if (onOpen) onOpen(dialog);
+            });
+        }
+
+        // Signing in or out leaves nothing on screen from the previous account.
+        function clearMessages() {
+            document.getElementById('toasts')?.replaceChildren();
+            document.querySelectorAll('dialog.pop').forEach(dialog => dialog.close());
+        }
+
+        function confirmSignOut() {
+            return askUser({
+                icon: 'sign-out', title: 'Sign out?',
+                text: IS_DEV_MODE ? 'Your entries stay on this device.' : 'Your entries stay saved in your account. Sign in again any time to see them.',
+                buttons: [{ label: 'Cancel', kind: 'plain', focus: true }, { label: 'Sign out', kind: 'primary', value: true }]
+            });
+        }
+
+        function confirmDeleteEntry(id) {
+            const log = appState.logs.find(item => item.id === id);
+            if (!log) return Promise.resolve(false);
+            const service = log.type === 'service';
+            const parts = getTimelineRowParts({ ...log, cost: getLogCost(log) }, 0);
+            const detail = service ? parts.meta : `${parts.meta} \u00b7 ${toFiniteNumber(log.gallons)} gal`;
+            return askUser({
+                tone: 'danger', icon: 'delete', title: service ? 'Delete this service?' : 'Delete this fill-up?',
+                text: `Your ${service ? 'spending and reminders' : 'MPG and spending'} will be worked out again without it. This cannot be undone.`,
+                bodyHTML: `<div class="pop-card flex items-center gap-3">${parts.tileHtml}<div class="flex-1 min-w-0"><p class="text-[15px] font-semibold truncate">${escapeHTML(parts.title)}</p><p class="text-[13px] text-muted">${escapeHTML(detail)}</p></div><span class="num text-[17px] font-semibold">${formatCurrency(parts.amount)}</span></div>`,
+                buttons: [{ label: 'Keep it', kind: 'plain', focus: true }, { label: 'Delete', kind: 'danger', value: true }]
+            });
+        }
+
+        function confirmDeleteVehicle(vehicle, entryCount, reminderCount) {
+            const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+            return askUser({
+                tone: 'danger', icon: 'vehicle', title: `Delete ${vehicle.name}?`,
+                text: `This also deletes its ${count(entryCount, 'entry', 'entries')} and ${count(reminderCount, 'reminder', 'reminders')}. This cannot be undone.`,
+                bodyHTML: `<label class="flex flex-col gap-2 text-sm text-muted"><span>Type <b style="color:var(--text)">${escapeHTML(vehicle.name)}</b> to confirm</span><input type="text" class="pop-input" style="color:var(--text)" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus></label>`,
+                buttons: [{ label: 'Keep it', kind: 'plain' }, { label: 'Delete car', kind: 'danger', value: true }],
+                onOpen: (dialog) => {
+                    const input = dialog.querySelector('input');
+                    const remove = dialog.querySelector('.pop-btn-danger');
+                    const update = () => { remove.disabled = input.value.trim() !== vehicle.name.trim(); };
+                    input.addEventListener('input', update);
+                    input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) remove.click(); });
+                    update();
+                }
+            });
+        }
+
+        function confirmRestore(imported, fileName) {
+            const tile = (number, one, many) => `<div class="pop-card flex flex-col items-center gap-0.5"><span class="num text-2xl font-semibold">${number}</span><span class="text-[13px] text-muted">${number === 1 ? one : many}</span></div>`;
+            return askUser({
+                tone: 'warn', icon: 'backup', title: 'Restore this backup?', text: fileName,
+                bodyHTML: `<div class="grid grid-cols-3 gap-2">${tile(imported.vehicles.length, 'car', 'cars')}${tile(imported.logs.length, 'entry', 'entries')}${tile(imported.reminders.length, 'reminder', 'reminders')}</div>
+                    <div class="flex gap-2.5 items-start p-3 rounded-2xl text-sm leading-snug" style="background:rgba(255,193,94,0.10);border:1px solid rgba(255,193,94,0.32)">${icon('warning', 'text-lg text-warn')}<span>Anything you have now that is not in this backup will be removed.</span></div>`,
+                buttons: [{ label: 'Cancel', kind: 'plain', focus: true }, { label: 'Restore', kind: 'primary', value: true }]
+            });
+        }
+
+        // True when the user wants to save anyway.
+        function confirmOdometer(entry, conflicts) {
+            const later = conflicts.every(item => item.later);
+            const row = (label, value, style = '') => `<div class="pop-row"><span class="text-muted">${escapeHTML(label)}</span><span class="num text-base font-semibold text-right" style="${style}">${toFiniteNumber(value).toLocaleString()} mi</span></div>`;
+            return askUser({
+                tone: 'warn', icon: 'odometer', title: 'Is the odometer right?',
+                text: `It is not ${later ? 'lower than a later' : 'higher than an earlier'} entry, so ${entry.type === 'fuel' ? 'MPG' : 'reminders by miles'} may be wrong.`,
+                bodyHTML: `<div class="pop-card" style="padding-top:2px;padding-bottom:2px">${row('You entered', entry.odometer, 'color:var(--warn)')}${conflicts.map(item => row(`${item.later ? 'Later' : 'Earlier'} entry, ${formatDateShort(item.log.date)}`, item.log.odometer)).join('')}</div>`,
+                buttons: [{ label: 'Save anyway', kind: 'plain', value: true }, { label: 'Fix it', kind: 'primary', focus: true }]
+            });
+        }
+
+        async function showLimit(collectionName) {
+            const { count } = SLOT_LIMITS[collectionName];
+            const entries = collectionName === 'logs';
+            const go = await askUser({
+                tone: 'warn', icon: entries ? 'receipt' : 'vehicle',
+                title: entries ? `You have used all ${count} entries` : 'Car limit reached',
+                text: entries ? `This account can keep ${count} entries. Delete one from the Timeline to add another.` : getLimitMessage(collectionName),
+                bodyHTML: entries ? `<div class="flex gap-1" aria-hidden="true">${'<span class="flex-1 h-2.5 rounded" style="background:var(--warn)"></span>'.repeat(count)}</div>` : '',
+                buttons: entries ? [{ label: 'Close', kind: 'plain', focus: true }, { label: 'Go to Timeline', kind: 'primary', value: true }] : [{ label: 'Close', kind: 'primary', focus: true }]
+            });
+            if (!go) return;
+            window.closeAddLog();
+            window.switchTab('timeline');
+        }
+
+        // Shows (or, with no text, clears) a mistake under a field.
+        function setFieldError(field, text = '') {
+            const box = field.closest('.field-box, .pump-row, [data-error-box]') || field;
+            const id = `${field.id}-error`;
+            document.getElementById(id)?.remove();
+            (box.dataset.errorBox === undefined ? box : field).classList.toggle('is-invalid', Boolean(text));
+            if (!text) {
+                field.removeAttribute('aria-invalid');
+                field.removeAttribute('aria-describedby');
+                return;
+            }
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('aria-describedby', id);
+            box.insertAdjacentHTML('afterend', `<p id="${escapeHTML(id)}" class="field-error">${icon('info')}<span>${escapeHTML(text)}</span></p>`);
+        }
+
+        // For forms that are checked only on Save: marks every mistake, moves to the first, and clears each once it is edited.
+        // errors: [field id, text][]. Returns true when there are any.
+        function showFormErrors(fieldIds, errors) {
+            fieldIds.forEach(id => setFieldError(document.getElementById(id)));
+            errors.forEach(([id, text]) => {
+                const field = document.getElementById(id);
+                setFieldError(field, text);
+                field.addEventListener('input', () => setFieldError(field), { once: true });
+            });
+            if (errors.length) focusField(document.getElementById(errors[0][0]));
+            return errors.length > 0;
+        }
+
+        function focusField(field) {
+            field.focus({ preventScroll: true });
+            field.scrollIntoView({ block: 'center' });
         }
 
         const REPORTED_ERROR = Symbol('reported');
-        // Batched writes (e.g. seeding 4 reminders) can fail together; show one alert, not four.
+        // Batched writes (e.g. seeding 4 reminders) can fail together; show one message, not four.
         let lastWriteErrorAt = 0;
-        function reportWriteError(message) {
+        function reportWriteError(title, text) {
             const now = Date.now();
             if (now - lastWriteErrorAt < 3000) return;
             lastWriteErrorAt = now;
-            alert(message);
+            showToast({ tone: 'danger', key: 'write', title, text });
         }
         // Firestore applies a write on the phone at once and queues it, but its promise settles only when the server answers,
         // so offline it would never return. Stop waiting after a moment and let the caller finish: the write still syncs later.
@@ -1412,15 +1684,17 @@
                 .filter(name => /^(save|delete)/.test(name) && typeof service[name] === 'function')
                 .forEach(name => {
                     const original = service[name];
-                    const report = (error) => {
+                    const report = (error, late = false) => {
                         console.error(`${name} failed`, error);
                         if (error?.[REPORTED_ERROR]) return;
-                        reportWriteError(`Could not ${name.startsWith('delete') ? 'delete' : 'save'}: ${describeFirestoreError(error)}`);
+                        const what = { Log: 'Entry', Vehicle: 'Car', Reminder: 'Reminder' }[name.replace(/^(save|delete)/, '')] || 'Device';
+                        const formNote = name === 'saveLog' && !late ? ' Your form is still open.' : '';
+                        reportWriteError(`${what} not ${name.startsWith('delete') ? 'deleted' : 'saved'}`, describeFirestoreError(error) + formNote);
                         try { error[REPORTED_ERROR] = true; } catch (e) { /* non-object error */ }
                     };
                     service[name] = async (...args) => {
                         try {
-                            return await settleWrite(original(...args), report);
+                            return await settleWrite(original(...args), error => report(error, true));
                         } catch (error) {
                             report(error);
                             throw error;
@@ -1463,6 +1737,9 @@
                 'auth/user-disabled': 'This account has been disabled.',
                 'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
                 'auth/network-request-failed': 'Network error. Check your connection.',
+                'auth/popup-closed-by-user': 'The Google window was closed before you finished. Please try again.',
+                'auth/cancelled-popup-request': 'The Google window was closed before you finished. Please try again.',
+                'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
                 'auth/operation-not-allowed': 'Email sign-in is not enabled for this app.'
             };
             return messages[error?.code] || error?.message || 'Something went wrong.';
@@ -1539,8 +1816,8 @@
             document.getElementById('backupRestoreActions').classList.toggle('hidden', !canUseBackupRestore());
         }
 
-        function onUserLoggedIn(user) { currentUser = user; updateBackupAvailability(); loadPlaceBrands(); document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
-        function onUserLoggedOut() { if (!IS_DEV_MODE) FirebaseService.clearListeners(); hideVerifyEmailPanel(); currentUser = null; promptedFirstVehicle = false; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
+        function onUserLoggedIn(user) { clearMessages(); currentUser = user; updateBackupAvailability(); loadPlaceBrands(); document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none'); IS_DEV_MODE ? MockService.triggerListeners() : FirebaseService.setupListeners(user); }
+        function onUserLoggedOut() { clearMessages(); if (!IS_DEV_MODE) FirebaseService.clearListeners(); hideVerifyEmailPanel(); currentUser = null; promptedFirstVehicle = false; remindersLoaded = IS_DEV_MODE; document.getElementById('loginOverlay').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('alertsModal').classList.add('hidden'); appState.logs=[]; appState.vehicles=[]; appState.reminders=[]; if (typeof window.render === 'function') window.render(); }
         function checkDefaultVehicle() {
             const activeVehicles = getActiveVehicles();
             if (activeVehicles.length === 0 && appState.vehicles.length === 0) {
@@ -1685,44 +1962,65 @@
             const errors = [];
             const warnings = [];
 
-            if (!entry.date) errors.push('Date is required.');
-            if (String(entry.odometerRaw).trim() === '' || !Number.isFinite(entry.odometer)) errors.push('Odometer is required.');
-            else if (entry.odometer <= 0) errors.push('Odometer must be greater than zero.');
+            const conflicts = []; // entries whose odometer contradicts this one
+            const addError = (field, text) => errors.push({ field, text });
 
-            const noteError = getTooLongMessage('Note', entry.notes, TEXT_LIMITS.notes);
-            if (noteError) errors.push(noteError);
+            if (!entry.date) addError('date', 'Pick a date');
+            if (String(entry.odometerRaw).trim() === '' || !Number.isFinite(entry.odometer)) addError('odometer', 'Enter the odometer reading');
+            else if (entry.odometer <= 0) addError('odometer', 'Odometer must be more than zero');
 
             if (entry.type === 'fuel') {
-                if (String(entry.gallonsRaw).trim() === '' || !Number.isFinite(entry.gallons) || entry.gallons <= 0) errors.push('Gallons must be greater than zero.');
-                if (String(entry.priceRaw).trim() === '' || !Number.isFinite(entry.price) || entry.price <= 0) errors.push('Price per gallon must be greater than zero.');
+                if (!(entry.gallons > 0)) addError('gallons', 'Gallons must be more than zero');
+                if (!(entry.price > 0)) addError('price', 'Price must be more than zero');
             } else {
-                if (!String(entry.serviceType || '').trim()) errors.push('Service type is required.');
-                if (String(entry.serviceCostRaw).trim() === '' || !Number.isFinite(entry.serviceCost) || entry.serviceCost <= 0) errors.push('Service cost must be greater than zero.');
+                if (!String(entry.serviceType || '').trim()) addError('serviceType', 'Pick what was done');
+                if (!(entry.serviceCost > 0)) addError('serviceCost', 'Cost must be more than zero');
             }
 
-            if (!errors.length && entry.date && Number.isFinite(entry.odometer)) {
+            const noteError = getTooLongMessage('Note', entry.notes, TEXT_LIMITS.notes);
+            if (noteError) addError('notes', noteError);
+
+            if (!errors.length) {
                 const { previous, next, previousFuel } = getOdometerContext(entry);
+                const addConflict = (log, later) => { if (!conflicts.some(item => item.log === log)) conflicts.push({ log, later }); };
                 if (previous && entry.odometer <= toFiniteNumber(previous.odometer)) {
+                    addConflict(previous, false);
                     warnings.push(`Odometer is not above the previous entry (${toFiniteNumber(previous.odometer).toLocaleString()} on ${formatDateShort(previous.date)}).`);
                 }
                 if (next && entry.odometer >= toFiniteNumber(next.odometer)) {
+                    addConflict(next, true);
                     warnings.push(`Odometer is not below the next entry (${toFiniteNumber(next.odometer).toLocaleString()} on ${formatDateShort(next.date)}).`);
                 }
                 if (entry.type === 'fuel' && previousFuel && entry.odometer <= toFiniteNumber(previousFuel.odometer)) {
+                    addConflict(previousFuel, false);
                     warnings.push(`Fuel odometer should advance from the previous fuel entry (${toFiniteNumber(previousFuel.odometer).toLocaleString()}).`);
                 }
             }
 
-            return { errors, warnings };
+            return { errors, warnings, conflicts };
         }
 
-        function renderEntryValidation(validation) {
+        function renderEntryWarnings(warnings) {
             const box = document.getElementById('entryValidationBox');
             const text = document.getElementById('entryValidationText');
             if (!box || !text) return;
-            const messages = [...validation.errors, ...validation.warnings];
-            box.classList.toggle('hidden', messages.length === 0);
-            text.innerText = messages.length ? messages.join(' ') : '--';
+            box.classList.toggle('hidden', warnings.length === 0);
+            text.innerText = warnings.length ? warnings.join(' ') : '--';
+        }
+
+        const ENTRY_FIELDS = {
+            fuel: { date: 'date', odometer: 'odoFuel', gallons: 'pumpGallonsIn', price: 'pumpPriceIn', notes: 'notes' },
+            service: { date: 'date', serviceType: 'serviceChips', odometer: 'odometer', serviceCost: 'serviceCost', notes: 'notes' }
+        };
+        let shownEntryErrors = []; // fields marked at the last Save and not fixed since
+
+        function renderEntryErrors(errors) {
+            const fields = ENTRY_FIELDS[getFormKind()];
+            Object.values(ENTRY_FIELDS).flatMap(Object.values).forEach(id => setFieldError(document.getElementById(id)));
+            errors.forEach(error => setFieldError(document.getElementById(fields[error.field]), error.text));
+            shownEntryErrors = errors.map(error => error.field);
+            document.getElementById('entryErrorSummary').classList.toggle('hidden', !errors.length);
+            setText('entryErrorSummaryText', `${errors.length} ${errors.length === 1 ? 'thing' : 'things'} to fix before saving`);
         }
 
         // MPG this fuel entry would get once saved: the same calculation as Timeline and Home, so partial fills since the
@@ -1763,14 +2061,15 @@
             secondary.innerText = 'Service entries affect cost trends but not MPG.';
         }
 
-        function updateEntryAssistiveState(showErrors = false) {
+        function updateEntryAssistiveState() {
             const entry = getEntryFormData();
             setText('entryHelperText', entry.type === 'fuel' ? 'Add a fuel stop to keep MPG and cost trends accurate.' : 'Add maintenance or repair work to track ownership cost.');
             updateCharCount(document.getElementById('notes'));
             updateEntryPreview(entry);
             renderEntryChrome(entry);
             const validation = validateEntryData(entry);
-            renderEntryValidation(showErrors ? validation : { errors: [], warnings: validation.warnings });
+            renderEntryWarnings(validation.warnings);
+            if (shownEntryErrors.length) renderEntryErrors(validation.errors.filter(error => shownEntryErrors.includes(error.field)));
         }
 
         function applyLastValueAutofill() {
@@ -1807,8 +2106,16 @@
             if (t === 'dashboard') setTimeout(() => renderMainChart(getCalculatedHistory(appState.logs.filter(l => l.vehicleId === appState.activeVehicle))), 0);
         };
 
-        window.openAddLog = (isEdit) => { if(!isEdit) window.resetForm(); document.getElementById('entrySheetWrapper').classList.remove('invisible'); document.body.classList.add('scroll-locked'); setTimeout(()=>document.getElementById('entrySheet').classList.remove('translate-y-full'),10); };
+        // Checked before the form opens, so nobody fills in an entry that cannot be saved.
+        const entryLimitReached = () => !isUnlimitedUser() && appState.logs.length >= SLOT_LIMITS.logs.count;
+        window.openAddLog = (isEdit) => { if(!isEdit) { if (entryLimitReached()) { showLimit('logs'); return; } window.resetForm(); } renderEntryErrors([]); document.getElementById('entrySheetWrapper').classList.remove('invisible'); document.body.classList.add('scroll-locked'); setTimeout(()=>document.getElementById('entrySheet').classList.remove('translate-y-full'),10); };
         window.closeAddLog = () => { document.getElementById('entrySheet').classList.add('translate-y-full'); document.body.classList.remove('scroll-locked'); setTimeout(()=>document.getElementById('entrySheetWrapper').classList.add('invisible'),300); };
+
+        // The wheel scrolls the form from anywhere on the entry sheet, not only from the middle of it.
+        document.getElementById('entrySheetWrapper').addEventListener('wheel', (event) => {
+            const form = document.getElementById('entryForm');
+            if (!form.contains(event.target)) form.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+        }, { passive: true });
 
         window.setLogType = (type) => {
             // A gas station picked before switching to Service (or the reverse) does not carry over.
@@ -1816,6 +2123,7 @@
                 setPlace('');
             }
             document.getElementById('logType').value = type;
+            renderEntryErrors([]);
             const fuel = type === 'fuel';
             if (fuel) pump.raw.odo = document.getElementById('odometer').value;
             const ff = document.getElementById('fuelFields'), sf = document.getElementById('serviceFields');
@@ -1827,7 +2135,7 @@
             const badge = document.getElementById('entryKindBadge');
             badge.textContent = fuel ? 'FUEL' : 'SERVICE';
             badge.style.cssText = fuel ? 'background:rgba(76,141,255,0.16);color:var(--accent-sheen)' : 'background:rgba(180,162,255,0.16);color:var(--service)';
-            updateEntryAssistiveState(false);
+            updateEntryAssistiveState();
         };
 
         // --- Place dropdown (gas station or service center) ---
@@ -2022,6 +2330,7 @@
             if (!option) return;
             if (option.type === 'more') { searchMoreBrands(cleanPlace(placeInput.value)); return; }
             setPlace(option.name, option.domain);
+            clearScanCheck('place');
         }
 
         // Leaving the field keeps the typed name, and gives it the logo when it is exactly a known brand.
@@ -2066,6 +2375,284 @@
         });
         document.getElementById('placeClear').addEventListener('mousedown', event => event.preventDefault());
         document.getElementById('placeClear').addEventListener('click', () => { setPlace(''); placeInput.focus(); if (!isPlaceListOpen()) openPlaceList(); });
+
+        // --- Receipt scan ---
+        // Pick a photo, crop it, send it to api/scan-receipt.js, and show what was read. Nothing leaves the phone before Send.
+        const SCAN_TIMEOUT_MS = 30000;
+        const SCAN_MAX_PIXELS = 1600 * 1600; // enough for small print; a long narrow receipt keeps its width
+        const SCAN_MAX_EDGE = 3000;
+        const SCAN_MIN_CROP = 0.08; // of the photo's width or height
+        const SCAN_ERRORS = {
+            bad_image: 'That photo could not be used. Try another one.',
+            image_too_large: 'That photo is too large. Crop it closer and try again.',
+            too_many_scans: 'Too many scans in a row. Wait a minute and try again.',
+            quota_reached: 'The free scan limit is used up for now. Try again later, or type the entry.',
+            no_credits: 'The Gemini key belongs to a project with paid billing and no credits. Use a key from a project without billing.',
+            not_configured: 'Scanning is not set up on this deployment. Check geminiApiKey in Vercel, then redeploy.',
+            not_allowed: 'Scanning is not available for this account.',
+            sign_in_required: 'Your sign-in has expired. Sign out, sign in again and retry.',
+            unreadable: 'The receipt could not be read. Try a sharper photo with less glare.',
+            offline: 'Scanning needs internet. You can still type the entry.',
+            timeout: 'The scan took too long. Try again, or type the entry.'
+        };
+        const SAMPLE_RECEIPTS = {
+            fuel: { kind: 'fuel', date: '2026-12-20', time: '17:42', place: 'Shell', address: '1200 Main St, Austin, TX 78701', gallons: 11.482, price: 2.899, total: 33.29, odometer: null, serviceType: null, otherServices: [], unclear: ['time'] },
+            service: { kind: 'service', date: '2026-12-18', time: null, place: 'Jiffy Lube', address: '48 Oak Ave, Austin, TX 78704', gallons: null, price: null, total: 89.95, odometer: 48240, serviceType: 'Oil Change', otherServices: ['Tire rotation'], unclear: [] }
+        };
+        // state: pick | crop | sending | other | error. crop: x, y, w, h as fractions of the photo.
+        let scan = { state: 'pick' };
+
+        function setScan(next) {
+            if (scan.url && scan.url !== next.url) URL.revokeObjectURL(scan.url);
+            scan = next;
+            renderScan();
+        }
+
+        window.openScan = () => {
+            setScan(navigator.onLine || IS_DEV_MODE ? { state: 'pick' } : { state: 'error', message: SCAN_ERRORS.offline });
+            document.getElementById('scanSheet').classList.remove('hidden');
+        };
+        window.closeScan = () => {
+            scan.abort?.abort();
+            setScan({ state: 'pick' });
+            document.getElementById('scanSheet').classList.add('hidden');
+        };
+        window.pickScanPhoto = (inputId) => document.getElementById(inputId).click();
+        window.restartScan = () => setScan({ state: 'pick' });
+        window.recropScan = () => setScan({ state: 'crop', url: scan.url, image: scan.image, crop: scan.crop });
+
+        ['scanCamera', 'scanLibrary'].forEach(id => document.getElementById(id).addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            event.target.value = ''; // so the same photo can be picked again
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const image = new Image();
+            image.src = url;
+            try {
+                await image.decode();
+            } catch (error) {
+                URL.revokeObjectURL(url);
+                return setScan({ state: 'error', message: SCAN_ERRORS.bad_image });
+            }
+            if (document.getElementById('scanSheet').classList.contains('hidden')) return URL.revokeObjectURL(url);
+            setScan({ state: 'crop', url, image, crop: { x: 0.04, y: 0.04, w: 0.92, h: 0.92 } });
+        }));
+
+        // The cropped part as a new JPEG. Drawing it on a canvas drops the photo's metadata, including GPS.
+        function getScanJPEG({ image, crop }) {
+            const width = image.naturalWidth * crop.w, height = image.naturalHeight * crop.h;
+            const scale = Math.min(1, Math.sqrt(SCAN_MAX_PIXELS / (width * height)), SCAN_MAX_EDGE / Math.max(width, height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            const context = canvas.getContext('2d');
+            context.imageSmoothingQuality = 'high';
+            context.fillStyle = '#fff'; // JPEG has no transparency
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, image.naturalWidth * crop.x, image.naturalHeight * crop.y, width, height, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+        }
+
+        window.sendScan = async () => {
+            if (scan.state !== 'crop') return;
+            const { url, image, crop } = scan;
+            const controller = new AbortController();
+            const current = { state: 'sending', url, image, crop, abort: controller };
+            setScan(current);
+            let timedOut = false, receipt;
+            const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, SCAN_TIMEOUT_MS);
+            let next = { state: 'other' };
+            try {
+                if (!navigator.onLine && !IS_DEV_MODE) throw Object.assign(new Error('Offline'), { code: 'offline' });
+                receipt = await Service.scanReceipt(getScanJPEG(current), controller.signal);
+            } catch (error) {
+                const code = timedOut ? 'timeout' : navigator.onLine ? error.code : 'offline';
+                next = { state: 'error', message: SCAN_ERRORS[code] || 'Scanning is not available right now. Try again, or type the entry.' };
+                if (scan === current) console.warn('Receipt scan failed', error);
+            } finally {
+                clearTimeout(timeout);
+            }
+            if (scan !== current) return; // ignore an answer that arrives after the sheet was closed
+            if (receipt && receipt.kind !== 'other') {
+                fillFormFromReceipt(receipt);
+                return window.closeScan();
+            }
+            setScan({ ...next, url, image, crop });
+        };
+
+        // What the last scan put in the open form, so scanning again replaces it and keeps what the user typed.
+        let scanFill = { odometer: '', noteLines: [] };
+
+        function setScanChecks(fields) {
+            document.querySelectorAll('[data-check]').forEach(tag => tag.classList.toggle('hidden', !fields.has(tag.dataset.check)));
+        }
+        function clearScanCheck(field) {
+            document.querySelector(`[data-check="${field}"]`).classList.add('hidden');
+        }
+        function clearScanFill() {
+            scanFill = { odometer: '', noteLines: [] };
+            setScanChecks(new Set());
+            document.getElementById('scanNote').classList.add('hidden');
+        }
+
+        // The place on the receipt as the app already knows it, with its logo: "Shell Oil" finds "Shell". No search request is made.
+        function findKnownPlace(name) {
+            const kind = getFormKind();
+            const known = [...getRecentPlaces(kind), ...placeBrands.filter(brand => brand.kind === kind || brand.kind === 'both')];
+            const words = name.split(/\s+/);
+            for (let count = words.length; count > 0; count--) {
+                const key = toSearchKey(words.slice(0, count).join(''));
+                const match = key && known.find(place => toSearchKey(place.name) === key);
+                if (match) return match;
+            }
+            return { name, domain: '' };
+        }
+
+        // Puts a scanned receipt in the entry form. Nothing is saved: the user checks it and taps Save.
+        function fillFormFromReceipt(receipt) {
+            const byId = id => document.getElementById(id);
+            const fuel = receipt.kind === 'fuel';
+            const typed = {
+                odometer: byId('odometer').value === scanFill.odometer ? '' : byId('odometer').value,
+                notes: byId('notes').value.split('\n').filter(line => !scanFill.noteLines.includes(line)).join('\n').trim(),
+                partial: byId('isPartial').checked
+            };
+            window.resetForm(); // also drops values from an earlier scan
+            window.setLogType(receipt.kind);
+
+            const check = new Set(receipt.unclear);
+            if (receipt.date) byId('date').value = receipt.date; else check.add('date');
+            if (receipt.time) byId('time').value = receipt.time; else check.add('time');
+            const place = receipt.place && findKnownPlace(cleanPlace(receipt.place));
+            if (place) setPlace(place.name, place.domain); else check.add('place');
+
+            const { gallons, price, total } = receipt;
+            byId('odometer').value = typed.odometer;
+            if (fuel) {
+                check.delete('odometer'); // typed by the user on fuel entries
+                // The two best values go in and the pump works out the third. Total and gallons come first, so the price includes discounts.
+                const found = Object.entries({ gallons, total, price }).filter(([, value]) => value > 0).slice(0, 2);
+                pump.raw = { odo: typed.odometer, total: '', gallons: '', price: '' }; // also clears last time's price
+                found.forEach(([field, value]) => { pump.raw[field] = pumpFormat(value, field === 'gallons' ? 0 : 2, PUMP_DECIMALS[field]); });
+                pump.touched = found.map(([field]) => field);
+                pumpRecompute();
+                pumpWriteInputs();
+                byId('isPartial').checked = typed.partial;
+                Object.entries({ gallons, price, total }).forEach(([field, value]) => { if (!value) check.add(field); });
+                if (gallons && price && total && Math.abs(gallons * price - total) > 0.02) ['gallons', 'price', 'total'].forEach(field => check.add(field));
+            } else {
+                if (!typed.odometer && receipt.odometer) byId('odometer').value = scanFill.odometer = String(receipt.odometer);
+                byId('serviceType').value = receipt.serviceType || 'Other';
+                if (!receipt.serviceType) check.add('serviceType');
+                byId('serviceCost').value = total ? total.toFixed(2) : '';
+                if (!total || check.has('total')) check.add('serviceCost');
+            }
+
+            if (!receipt.address) check.delete('address');
+            // Address and extra services go in Notes. One that does not fit is left out, never cut.
+            const leftOut = [];
+            let notes = typed.notes;
+            [['Address', receipt.address], ['Also done', receipt.otherServices.join(', ')]].forEach(([label, value]) => {
+                if (!value) return;
+                const line = `${label}: ${value}`;
+                const next = notes ? `${notes}\n${line}` : line;
+                if (next.length > TEXT_LIMITS.notes) return leftOut.push(label.toLowerCase());
+                notes = next;
+                scanFill.noteLines.push(line);
+            });
+            byId('notes').value = notes;
+
+            setScanChecks(check);
+            const marked = document.querySelector('[data-check]:not(.hidden)');
+            const steps = [marked ? 'compare the fields marked Check with your receipt' : 'compare it with your receipt', ...(byId('odometer').value ? [] : ['add the odometer'])];
+            byId('scanNote').textContent = `Filled in from your receipt, not saved yet. Please ${steps.join(', ')}, then tap Save.${leftOut.length ? ` Your note is too long to add: ${leftOut.join(', ')}.` : ''}`;
+            byId('scanNote').classList.remove('hidden');
+            updateEntryAssistiveState();
+            byId('entryForm').scrollTop = 0;
+        }
+
+        // Changing a field counts as checking it.
+        Object.entries({ date: 'date', time: 'time', placeInput: 'place', serviceCost: 'serviceCost', odometer: 'odometer', notes: 'address', pumpTotalIn: 'total', pumpGallonsIn: 'gallons', pumpPriceIn: 'price' })
+            .forEach(([id, field]) => document.getElementById(id).addEventListener('input', () => clearScanCheck(field)));
+
+        function renderScan() {
+            const body = document.getElementById('scanBody');
+            const primary = (label, action) => `<button type="button" onclick="${action}" class="accent-fill flex-1 h-14 rounded-[18px] font-bold text-base">${label}</button>`;
+            const secondary = (label, action) => `<button type="button" onclick="${action}" class="glass flex-1 h-14 rounded-[18px] font-semibold text-[15px]">${label}</button>`;
+            const photo = `<img src="${scan.url}" alt="" class="self-center rounded-xl opacity-50" style="max-height:30vh;max-width:100%">`;
+            if (scan.state === 'pick') {
+                body.innerHTML = `
+                    <img src="assets/illustrations/receipt-scanner.svg" alt="" class="self-center w-full" style="max-width:260px">
+                    <p class="text-sm text-muted text-center">Lay the receipt flat in good light, with the whole price section in view.</p>
+                    <div class="flex gap-2.5">${secondary('Choose photo', "window.pickScanPhoto('scanLibrary')")}${primary('Take photo', "window.pickScanPhoto('scanCamera')")}</div>`;
+            } else if (scan.state === 'crop') {
+                const handles = [['nw', 'top left', 'left:-22px;top:-22px'], ['ne', 'top right', 'right:-22px;top:-22px'], ['sw', 'bottom left', 'left:-22px;bottom:-22px'], ['se', 'bottom right', 'right:-22px;bottom:-22px']]
+                    .map(([id, label, position]) => `<button type="button" class="crop-handle" data-handle="${id}" aria-label="Move ${label} corner" style="${position}"></button>`).join('');
+                body.innerHTML = `
+                    <div id="cropStage" class="crop-stage"><img src="${scan.url}" alt="Your receipt" draggable="false"><div id="cropBox" class="crop-box">${handles}</div></div>
+                    <p class="text-sm text-muted">Drag the corners to keep only the station, date and prices. <b>Leave out names, card numbers, plates and VINs.</b> ${IS_DEV_MODE
+                        ? 'Dev mode: the photo stays on this device and you get a sample answer.'
+                        : 'The cropped photo goes to Google Gemini, whose free tier may use it to improve Google products.'}</p>
+                    <div class="flex gap-2.5">${secondary('Other photo', 'window.restartScan()')}${primary('Send', 'window.sendScan()')}</div>`;
+                placeCropBox();
+            } else if (scan.state === 'sending') {
+                body.innerHTML = `${photo}<p class="flex items-center justify-center gap-3 text-sm font-semibold"><span class="loader"></span>Reading your receipt</p>
+                    <div class="flex">${secondary('Cancel', 'window.closeScan()')}</div>`;
+            } else if (scan.state === 'error') {
+                body.innerHTML = `<p class="rounded-2xl p-4 text-sm font-semibold" style="background:rgba(255,193,94,0.10);border:1px solid rgba(255,193,94,0.35)">${escapeHTML(scan.message)}</p>
+                    <div class="flex gap-2.5">${secondary('Type it instead', 'window.closeScan()')}${scan.image ? primary('Try again', 'window.recropScan()') : primary('Pick a photo', 'window.restartScan()')}</div>`;
+            } else { // read, but not a fuel or service receipt
+                body.innerHTML = `${photo}<p class="text-sm font-semibold text-center">This does not look like a fuel or service receipt.</p>
+                    <div class="flex gap-2.5">${secondary('Crop again', 'window.recropScan()')}${primary('Other photo', 'window.restartScan()')}</div>`;
+            }
+        }
+
+        function placeCropBox() {
+            const { x, y, w, h } = scan.crop;
+            document.getElementById('cropBox').style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`;
+        }
+
+        // Moves one corner ("nw" = top left) or, with no corner, the whole box. dx and dy are fractions of the photo.
+        function moveCrop(start, corner, dx, dy) {
+            const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+            let { x, y, w, h } = start;
+            if (!corner) {
+                x = clamp(x + dx, 0, 1 - w);
+                y = clamp(y + dy, 0, 1 - h);
+            } else {
+                const right = x + w, bottom = y + h;
+                if (corner.includes('w')) { x = clamp(x + dx, 0, right - SCAN_MIN_CROP); w = right - x; } else w = clamp(w + dx, SCAN_MIN_CROP, 1 - x);
+                if (corner.includes('n')) { y = clamp(y + dy, 0, bottom - SCAN_MIN_CROP); h = bottom - y; } else h = clamp(h + dy, SCAN_MIN_CROP, 1 - y);
+            }
+            scan.crop = { x, y, w, h };
+            placeCropBox();
+        }
+
+        document.getElementById('scanBody').addEventListener('pointerdown', (event) => {
+            const box = event.target.closest('#cropBox');
+            if (!box || !event.isPrimary) return;
+            event.preventDefault();
+            const corner = event.target.closest('[data-handle]')?.dataset.handle || '';
+            const stage = document.getElementById('cropStage').getBoundingClientRect();
+            const start = scan.crop;
+            const onMove = (move) => moveCrop(start, corner, (move.clientX - event.clientX) / stage.width, (move.clientY - event.clientY) / stage.height);
+            const onEnd = () => {
+                box.removeEventListener('pointermove', onMove);
+                box.removeEventListener('pointerup', onEnd);
+                box.removeEventListener('pointercancel', onEnd);
+            };
+            box.setPointerCapture(event.pointerId);
+            box.addEventListener('pointermove', onMove);
+            box.addEventListener('pointerup', onEnd);
+            box.addEventListener('pointercancel', onEnd);
+        });
+        document.getElementById('scanBody').addEventListener('keydown', (event) => {
+            const corner = event.target.dataset?.handle;
+            const step = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[event.key];
+            if (!corner || !step) return;
+            event.preventDefault();
+            moveCrop(scan.crop, corner, ...step);
+        });
 
         // --- Fuel pump display ---
         // Any two of total / gallons / price define the third. "touched" keeps the order they were typed in.
@@ -2130,12 +2717,12 @@
                 pumpRecompute();
             }
             pumpWriteInputs();
-            updateEntryAssistiveState(false);
+            updateEntryAssistiveState();
         }
 
         window.setPartial = (partial) => {
             document.getElementById('isPartial').checked = partial;
-            updateEntryAssistiveState(false);
+            updateEntryAssistiveState();
         };
 
         function renderPump(entry) {
@@ -2176,7 +2763,8 @@
 
         window.setServiceType = (name) => {
             document.getElementById('serviceType').value = name;
-            updateEntryAssistiveState(false);
+            clearScanCheck('serviceType');
+            updateEntryAssistiveState();
         };
 
         function renderServiceForm(entry) {
@@ -2203,6 +2791,9 @@
             document.getElementById('formTitle').textContent = editing ? 'Edit entry' : entry.type === 'fuel' ? 'Fuel fill-up' : 'Service';
             document.getElementById('typeSwitcher').classList.toggle('hidden', editing);
             document.getElementById('deleteBtn').classList.toggle('hidden', !editing);
+            const canScan = !editing && Service.canScanReceipts();
+            document.getElementById('scanBtn').classList.toggle('hidden', !canScan);
+            document.getElementById('scanBtn').classList.toggle('flex', canScan);
             const today = getLocalDateInputValue();
             const label = entry.date ? new Date(entry.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Pick date';
             document.getElementById('datePillText').textContent = entry.date === today ? `Today · ${label}` : label;
@@ -2220,25 +2811,30 @@
             e.preventDefault();
             if (savingEntry) return;
             if (!appState.activeVehicle) {
-                alert('Please add or select a vehicle before saving a log.');
+                showToast({ tone: 'warn', title: 'Add a car first', text: 'Entries are saved under a car. Add one in the Garage.' });
                 return;
             }
 
             const entry = getEntryFormData();
             const validation = validateEntryData(entry);
-            renderEntryValidation(validation);
+            renderEntryWarnings(validation.warnings);
+            renderEntryErrors(validation.errors);
+            const fields = ENTRY_FIELDS[entry.type];
             if (validation.errors.length) {
-                alert(validation.errors.join('\n'));
+                focusField(document.getElementById(fields[validation.errors[0].field]));
                 return;
             }
-            if (validation.warnings.length && !confirm(`Review before saving:\n\n${validation.warnings.join('\n')}\n\nSave anyway?`)) return;
+            if (validation.conflicts.length && !(await confirmOdometer(entry, validation.conflicts))) {
+                focusField(document.getElementById(fields.odometer));
+                return;
+            }
 
             const newLogId = entry.id ? '' : allocateId('logs', appState.logs.map(log => log.id), 'log');
             if (!entry.id && !newLogId) {
-                alert(getLimitMessage('logs'));
+                showLimit('logs');
                 return;
             }
-            let d={id:entry.id||newLogId, vehicleId:appState.activeVehicle, type:entry.type, date:entry.date, odometer:entry.odometer, notes:entry.notes};
+            let d={id:entry.id||newLogId, vehicleId:entry.vehicleId, type:entry.type, date:entry.date, odometer:entry.odometer, notes:entry.notes};
             // An untouched default is left out, so the entry keeps showing the default until the user sets a real value.
             if(entry.place) d.place=entry.place;
             if(entry.place && entry.placeDomain) d.placeDomain=entry.placeDomain;
@@ -2266,6 +2862,7 @@
         window.editEntry = (id) => {
             const l=appState.logs.find(x=>x.id===id);
             if(!l)return;
+            clearScanFill();
             window.setLogType(l.type==='service'?'service':'fuel');
             document.getElementById('entryId').value=l.id;
             document.getElementById('date').value=l.date;
@@ -2284,7 +2881,7 @@
                 document.getElementById('isPartial').checked=!!l.isPartial;
             }
             syncPumpFromInputs();
-            updateEntryAssistiveState(false);
+            updateEntryAssistiveState();
             window.openAddLog(true);
         };
         window.resetForm = () => {
@@ -2294,12 +2891,18 @@
             document.getElementById('time').value=getCurrentTimeValue();
             setPlace('');
             entryTimeIsDefault=false;
+            clearScanFill();
             document.getElementById('isPartial').checked=false;
             applyLastValueAutofill();
             syncPumpFromInputs();
             window.setLogType('fuel');
         };
-        window.deleteCurrentEntry = async() => { if(confirm("Delete?")) { await Service.deleteLog(document.getElementById('entryId').value); window.closeAddLog(); } };
+        window.deleteCurrentEntry = async() => {
+            const id = document.getElementById('entryId').value;
+            if (!(await confirmDeleteEntry(id))) return;
+            await Service.deleteLog(id);
+            window.closeAddLog();
+        };
         window.startAddVehicle = () => window.openGarage('add');
         window.cancelAddVehicle = () => {
             window.closeCarSheet();
@@ -2308,7 +2911,7 @@
             if (nameOverride && String(nameOverride).trim()) {
                 const id = allocateId('vehicles', appState.vehicles.map(v => v.id), 'v');
                 if (!id) {
-                    alert(getLimitMessage('vehicles'));
+                    showLimit('vehicles');
                     return;
                 }
                 const vehicle = { id, name: String(nameOverride).trim() };
@@ -2334,8 +2937,8 @@
         window.deleteVehicle = async(id) => {
             const vehicle = appState.vehicles.find(v => v.id === id);
             if (!vehicle) return;
-            const typed = prompt(`Type "${vehicle.name}" to permanently delete this vehicle and all related entries.`);
-            if (typed !== vehicle.name) return;
+            const countOf = (items) => items.filter(item => item.vehicleId === id).length;
+            if (!(await confirmDeleteVehicle(vehicle, countOf(appState.logs), countOf(appState.reminders)))) return;
             window.closeCarSheet();
 
             const logsToDelete = appState.logs.filter(log => log.vehicleId === id);
@@ -2368,28 +2971,21 @@
             const model = document.getElementById(`vehicleModel-${id}`).value.trim();
             const plate = document.getElementById(`vehiclePlate-${id}`).value.trim().toUpperCase();
             const vin = document.getElementById(`vehicleVin-${id}`).value.trim().toUpperCase();
-            if (!name || !year || !make || !model) {
-                alert('Vehicle name, year, make, and model are required.');
-                return;
-            }
-            const tooLong = getTooLongMessage('Vehicle name', name, TEXT_LIMITS.vehicleName)
-                || getTooLongMessage('Notes', document.getElementById(`vehicleNotes-${id}`).value.trim(), TEXT_LIMITS.notes);
-            if (tooLong) {
-                alert(tooLong);
-                return;
-            }
-            if (!isValidLicensePlate(plate)) {
-                alert('License plate should use 1-8 letters/numbers. Spaces and hyphens are okay.');
-                return;
-            }
-            if (!isValidVin(vin)) {
-                alert('VIN must be a valid 17-character VIN and cannot contain I, O, or Q.');
-                return;
-            }
+            const notes = document.getElementById(`vehicleNotes-${id}`).value.trim();
+            const errors = [
+                ['Name', name ? getTooLongMessage('Car name', name, TEXT_LIMITS.vehicleName) : 'Give your car a name'],
+                ['Year', year ? '' : 'Pick a year'],
+                ['Make', make ? '' : 'Pick a make'],
+                ['Model', model ? '' : 'Pick a model'],
+                ['Plate', isValidLicensePlate(plate) ? '' : 'Use 1 to 8 letters or numbers'],
+                ['Vin', isValidVin(vin) ? '' : vin.length === 17 ? 'This VIN is not valid. Check for a typo; I, O and Q are never used.' : `A VIN has 17 characters, without I, O or Q. This one has ${vin.length}.`],
+                ['Notes', getTooLongMessage('Notes', notes, TEXT_LIMITS.notes)]
+            ].map(([field, text]) => [`vehicle${field}-${id}`, text]);
+            if (showFormErrors(errors.map(([field]) => field), errors.filter(([, text]) => text))) return;
             if (isNew) {
                 vehicle.id = allocateId('vehicles', appState.vehicles.map(v => v.id), 'v');
                 if (!vehicle.id) {
-                    alert(getLimitMessage('vehicles'));
+                    showLimit('vehicles');
                     return;
                 }
             }
@@ -2403,7 +2999,7 @@
                 vin,
                 fuelType: document.getElementById(`vehicleFuel-${id}`).value.trim(),
                 startingOdometer: toFiniteNumber(document.getElementById(`vehicleStartOdo-${id}`).value),
-                notes: document.getElementById(`vehicleNotes-${id}`).value.trim()
+                notes
             };
             try {
                 await Service.saveVehicle(savedVehicle);
@@ -2420,9 +3016,14 @@
             if (!vehicle?.vin) return;
             try {
                 await navigator.clipboard.writeText(vehicle.vin);
-                alert('VIN copied to clipboard.');
+                showToast({ tone: 'good', title: 'VIN copied' });
             } catch {
-                prompt('Copy VIN', vehicle.vin);
+                await askUser({
+                    icon: 'copy', title: 'Copy the VIN', text: 'Your browser blocked copying. The VIN is selected, so you can copy it yourself.',
+                    bodyHTML: `<input type="text" class="pop-input" aria-label="VIN" value="${escapeHTML(vehicle.vin)}" readonly autofocus>`,
+                    buttons: [{ label: 'Done', kind: 'primary' }],
+                    onOpen: (dialog) => dialog.querySelector('input').select()
+                });
             }
         };
         window.onVehicleMakeYearChange = async(formId) => {
@@ -2437,7 +3038,7 @@
         };
         window.openReminderEditor = (id) => {
             if (!appState.activeVehicle) {
-                alert('Please select a vehicle before editing reminders.');
+                showToast({ tone: 'warn', title: 'Add a car first', text: 'Reminders belong to a car. Add one in the Garage.' });
                 return;
             }
             const reminder = appState.reminders.find(item => item.id === id);
@@ -2477,10 +3078,8 @@
             const frequencyType = document.getElementById(`reminderFrequencyType-${editorId}`).value;
             const intervalValue = toFiniteNumber(document.getElementById(`reminderIntervalValue-${editorId}`).value);
             const remindBeforeValue = toFiniteNumber(document.getElementById(`reminderBeforeValue-${editorId}`).value);
-            if (intervalValue <= 0) {
-                alert('Repeat frequency is required.');
-                return;
-            }
+            const intervalId = `reminderIntervalValue-${editorId}`;
+            if (showFormErrors([intervalId], intervalValue > 0 ? [] : [[intervalId, 'Enter a number above zero']])) return;
 
             await Service.saveReminder({
                 ...(existing || {}),
@@ -2498,7 +3097,13 @@
             window.cancelReminderEditor();
         };
         window.deleteReminder = async (id) => {
-            if (confirm('Delete this reminder?')) await Service.deleteReminder(id);
+            const reminder = appState.reminders.find(item => item.id === id);
+            if (!reminder) return;
+            const confirmed = await askUser({
+                tone: 'danger', icon: 'delete', title: `Delete the ${reminder.name} reminder?`, text: 'Your service entries stay. This cannot be undone.',
+                buttons: [{ label: 'Keep it', kind: 'plain', focus: true }, { label: 'Delete', kind: 'danger', value: true }]
+            });
+            if (confirmed) await Service.deleteReminder(id);
         };
         window.logReminderService = (id) => {
             const reminder = appState.reminders.find(item => item.id === id);
@@ -2506,6 +3111,7 @@
             window.logServiceType(reminder.name, `Completed from ${reminder.name} reminder.`);
         };
         window.logServiceType = (serviceType, notes = '') => {
+            if (entryLimitReached()) { showLimit('logs'); return; }
             const logs = getVehicleLogs();
             const latestOdometer = getLatestOdometer(logs);
             window.resetForm();
@@ -2513,7 +3119,7 @@
             document.getElementById('serviceType').value = serviceType;
             if (latestOdometer > 0) document.getElementById('odometer').value = latestOdometer;
             document.getElementById('notes').value = notes;
-            updateEntryAssistiveState(false);
+            updateEntryAssistiveState();
             window.openAddLog(true);
         };
         window.setTimelineFilter = (filter) => {
@@ -2534,7 +3140,6 @@
         };
         window.openReceipt = (id) => {
             receiptEntryId = id;
-            receiptDeleteArmed = false;
             if (!renderReceipt()) return;
             document.getElementById('receiptSheet').classList.remove('hidden');
         };
@@ -2548,12 +3153,8 @@
             window.editEntry(id);
         };
         window.receiptDelete = async () => {
-            if (!receiptDeleteArmed) {
-                receiptDeleteArmed = true;
-                renderReceipt();
-                return;
-            }
             const id = receiptEntryId;
+            if (!(await confirmDeleteEntry(id))) return;
             await Service.deleteLog(id);
             window.closeReceipt();
         };
@@ -2567,16 +3168,14 @@
             }
 
             const reader = new FileReader();
+            const showRestoreError = (text) => showToast({ tone: 'danger', key: 'restore', title: 'Backup not restored', text });
             reader.onload = async(e) => {
+                let writing = false;
                 try {
                     const imported = normalizeImportData(JSON.parse(e.target.result));
                     if (imported.vehicles.length === 0) throw new Error('Backup must contain at least one vehicle.');
-                    const preview = [
-                        `${imported.vehicles.length} vehicles`,
-                        `${imported.logs.length} logs`,
-                        `${imported.reminders.length} reminders`
-                    ].join('\n');
-                    if(!confirm(`Restore this backup?\n\n${preview}\n\nExisting data not in the backup will be removed.`)) return;
+                    if (!(await confirmRestore(imported, file.name))) return;
+                    writing = true;
 
                     if(IS_DEV_MODE){
                         writeStoredDevData(imported);
@@ -2587,15 +3186,18 @@
                         await restoreFirebaseData(imported);
                     }
                     window.switchTab('settings');
+                    showToast({ tone: 'good', key: 'restore', title: 'Backup restored' });
                 } catch (error) {
                     console.error('Import failed', error);
-                    alert(`Import failed: ${error.message}`);
+                    // A restore is written in chunks, so a failure part way can leave some of it applied.
+                    if (writing) showRestoreError(`${describeFirestoreError(error)} Part of the backup may have been restored. Try restoring it again.`);
+                    else showRestoreError(`${error instanceof SyntaxError ? 'That file is not a Fuel Tracker backup.' : error.message} Your data has not changed.`);
                 } finally {
                     input.value = '';
                 }
             };
             reader.onerror = () => {
-                alert('Import failed: could not read the selected file.');
+                showRestoreError('The file could not be read. Your data has not changed.');
                 input.value = '';
             };
             reader.readAsText(file);
@@ -2811,7 +3413,7 @@
                     </div>
                     <div>
                         <label id="reminderIntervalLabel-${editorId}" class="lbl block mb-1">${frequencyType === 'months' ? 'Every months' : 'Every miles'}</label>
-                        <div class="relative">
+                        <div class="relative" data-error-box>
                             <input type="number" id="reminderIntervalValue-${editorId}" value="${escapeHTML(reminder.intervalValue || '')}" placeholder="${frequencyType === 'months' ? '6' : '5000'}" inputmode="numeric" class="fld" style="padding-right:4.5rem">
                             <span id="reminderIntervalUnit-${editorId}" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[10px] font-black uppercase text-muted" style="background:var(--glass)">${intervalUnit}</span>
                         </div>
@@ -2881,6 +3483,27 @@
                 .sort((a, b) => REMINDER_LEVEL_ORDER[a.status.level] - REMINDER_LEVEL_ORDER[b.status.level] || toFiniteNumber(a.status.rank) - toFiniteNumber(b.status.rank));
         }
 
+        // The latest full tank against the pooled average (miles / gallons) of the full tanks before it.
+        // 20%, because cold weather alone costs about 15% in city driving (fueleconomy.gov/feg/coldweather.shtml).
+        const MPG_DROP = { percent: 20, previousTanks: 5, minPreviousTanks: 4 };
+        function getMpgDrop(logs) {
+            const tanks = getCalculatedHistory(logs)
+                .filter(item => item.isFullFill && item.mpg > 0)
+                .sort((a, b) => a.odometer - b.odometer);
+            const latest = tanks.pop();
+            const previous = tanks.slice(-MPG_DROP.previousTanks);
+            if (previous.length < MPG_DROP.minPreviousTanks) return null;
+            const miles = previous.reduce((sum, item) => sum + item.miles, 0);
+            const gallons = previous.reduce((sum, item) => sum + item.miles / item.mpg, 0);
+            const average = miles / gallons;
+            const percent = Math.round((1 - latest.mpg / average) * 100);
+            return percent >= MPG_DROP.percent ? { id: latest.id, mpg: latest.mpg, average, percent } : null;
+        }
+        window.viewTimelineEntry = (id) => {
+            window.switchTab('timeline');
+            window.openReceipt(id);
+        };
+
         // Everything that needs attention is always listed and counted on the bell. Only the informational alerts are capped.
         function getVehicleAlerts(logs, monthlySummary) {
             if (!appState.activeVehicle) return [{ level: 'info', icon: 'vehicle', title: 'Add a car', text: 'Create or select a car to start tracking alerts.', actionLabel: 'Add a car', action: "window.toggleAlerts();window.openGarage('add')" }];
@@ -2908,6 +3531,11 @@
                 if (trailingPartial) {
                     alerts.push({ level: 'info', icon: 'partial', title: 'Partial fill open', text: 'Your next full tank completes the MPG cycle.' });
                 }
+            }
+
+            const mpgDrop = getMpgDrop(logs);
+            if (mpgDrop) {
+                alerts.push({ level: 'warning', icon: 'consumption', title: `MPG is down ${mpgDrop.percent}%`, text: `Last tank ${mpgDrop.mpg.toFixed(1)}, your recent average is ${mpgDrop.average.toFixed(1)}. Check the entry first, then tire pressure.`, actionLabel: 'View entry', action: `window.toggleAlerts();window.viewTimelineEntry('${escapeEventArg(mpgDrop.id)}')` });
             }
 
             if (monthlySummary.pastAverage && monthlySummary.current > monthlySummary.pastAverage * 1.2) {
@@ -2995,7 +3623,7 @@
                 onMessage(messagingInstance, (payload) => {
                     const title = payload.notification?.title || 'Fuel Tracker alert';
                     const body = payload.notification?.body || 'You have a vehicle reminder.';
-                    if (document.visibilityState === 'visible') alert(`${title}\n\n${body}`);
+                    if (document.visibilityState === 'visible') showToast({ icon: 'reminder', title, text: body });
                 });
                 renderPushStatus(Notification.permission === 'granted' ? 'Push notifications enabled on this device.' : 'Push notifications are ready to enable.');
             } catch (error) {
@@ -3006,7 +3634,7 @@
 
         window.enablePushNotifications = async () => {
             if (IS_DEV_MODE) {
-                alert('Push notifications are production-only. Dev mode keeps reminder alerts in-app.');
+                showToast({ icon: 'reminder', title: 'Push notifications are off in dev mode', text: 'Reminders still show under Alerts.' });
                 return;
             }
             if (!pushReady || !messagingInstance) {
@@ -3014,7 +3642,7 @@
             }
             if (!pushReady || !messagingInstance) return;
             if (!FIREBASE_MESSAGING_VAPID_KEY) {
-                alert('Firebase Web Push VAPID key is not configured yet.');
+                showToast({ icon: 'reminder', title: 'Push notifications are not set up yet', text: 'Reminders still show under Alerts.' });
                 renderPushStatus('Add the Firebase Web Push VAPID key to enable push.');
                 return;
             }
@@ -3449,24 +4077,24 @@
             const id = escapeHTML(formId);
             return `<div class="glass rounded-2xl p-4 grid grid-cols-2 gap-2.5">
                 <p class="col-span-2 text-[15px] font-semibold">${isNew ? 'New car' : 'Edit car'}</p>
-                <input id="vehicleName-${id}" value="${escapeHTML(v.name || '')}" placeholder="Name (e.g. Daily)" maxlength="${TEXT_LIMITS.vehicleName}" class="fld col-span-2">
+                <label class="min-w-0 flex flex-col gap-1.5 col-span-2"><span class="lbl">Car name</span><input id="vehicleName-${id}" value="${escapeHTML(v.name || '')}" placeholder="e.g. Daily" maxlength="${TEXT_LIMITS.vehicleName}" class="fld"></label>
                 <span id="vehicleName-${id}Count" class="char-count col-span-2 text-right" aria-live="polite" hidden></span>
-                <select id="vehicleYear-${id}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="fld">
-                    <option value="">Year</option>${yearOptions.map(year => `<option value="${escapeHTML(year)}" ${year === selectedYear ? 'selected' : ''}>${escapeHTML(year)}</option>`).join('')}
-                </select>
-                <select id="vehicleMake-${id}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="fld">
-                    <option value="">Make</option>${makeOptions.filter(Boolean).map(make => `<option value="${escapeHTML(make)}" ${make === selectedMake ? 'selected' : ''}>${escapeHTML(make)}</option>`).join('')}
-                </select>
-                <select id="vehicleModel-${id}" data-current="${escapeHTML(v.model || '')}" class="fld col-span-2">
-                    <option value="">Model</option>${modelOptions.filter(Boolean).map(model => `<option value="${escapeHTML(model)}" ${model === v.model ? 'selected' : ''}>${escapeHTML(model)}</option>`).join('')}
-                </select>
-                <select id="vehicleFuel-${id}" class="fld col-span-2">
-                    <option value="">Fuel type</option>${FUEL_TYPE_OPTIONS.map(type => `<option value="${escapeHTML(type)}" ${type === v.fuelType ? 'selected' : ''}>${escapeHTML(type)}</option>`).join('')}
-                </select>
-                <input id="vehiclePlate-${id}" value="${escapeHTML(v.licensePlate || '')}" placeholder="License plate" maxlength="10" class="fld uppercase">
-                <input id="vehicleStartOdo-${id}" value="${escapeHTML(v.startingOdometer || '')}" placeholder="Starting odometer" inputmode="numeric" class="fld">
-                <input id="vehicleVin-${id}" value="${escapeHTML(v.vin || '')}" placeholder="VIN" maxlength="17" class="fld col-span-2 uppercase">
-                <textarea id="vehicleNotes-${id}" rows="2" placeholder="Notes" maxlength="${TEXT_LIMITS.notes}" class="fld col-span-2">${escapeHTML(v.notes || '')}</textarea>
+                <label class="min-w-0 flex flex-col gap-1.5"><span class="lbl">Year</span><select id="vehicleYear-${id}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="fld">
+                    <option value="">Select</option>${yearOptions.map(year => `<option value="${escapeHTML(year)}" ${year === selectedYear ? 'selected' : ''}>${escapeHTML(year)}</option>`).join('')}
+                </select></label>
+                <label class="min-w-0 flex flex-col gap-1.5"><span class="lbl">Make</span><select id="vehicleMake-${id}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="fld">
+                    <option value="">Select</option>${makeOptions.filter(Boolean).map(make => `<option value="${escapeHTML(make)}" ${make === selectedMake ? 'selected' : ''}>${escapeHTML(make)}</option>`).join('')}
+                </select></label>
+                <label class="min-w-0 flex flex-col gap-1.5 col-span-2"><span class="lbl">Model</span><select id="vehicleModel-${id}" data-current="${escapeHTML(v.model || '')}" class="fld">
+                    <option value="">Select</option>${modelOptions.filter(Boolean).map(model => `<option value="${escapeHTML(model)}" ${model === v.model ? 'selected' : ''}>${escapeHTML(model)}</option>`).join('')}
+                </select></label>
+                <label class="min-w-0 flex flex-col gap-1.5 col-span-2"><span class="lbl">Fuel type</span><select id="vehicleFuel-${id}" class="fld">
+                    <option value="">Select</option>${FUEL_TYPE_OPTIONS.map(type => `<option value="${escapeHTML(type)}" ${type === v.fuelType ? 'selected' : ''}>${escapeHTML(type)}</option>`).join('')}
+                </select></label>
+                <label class="min-w-0 flex flex-col gap-1.5"><span class="lbl">License plate</span><input id="vehiclePlate-${id}" value="${escapeHTML(v.licensePlate || '')}" placeholder="Optional" maxlength="10" class="fld uppercase"></label>
+                <label class="min-w-0 flex flex-col gap-1.5"><span class="lbl">Starting odometer</span><input id="vehicleStartOdo-${id}" value="${escapeHTML(v.startingOdometer || '')}" placeholder="Optional" inputmode="numeric" class="fld"></label>
+                <label class="min-w-0 flex flex-col gap-1.5 col-span-2"><span class="lbl">VIN</span><input id="vehicleVin-${id}" value="${escapeHTML(v.vin || '')}" placeholder="Optional" maxlength="17" class="fld uppercase"></label>
+                <label class="min-w-0 flex flex-col gap-1.5 col-span-2"><span class="lbl">Notes</span><textarea id="vehicleNotes-${id}" rows="2" placeholder="Optional" maxlength="${TEXT_LIMITS.notes}" class="fld">${escapeHTML(v.notes || '')}</textarea></label>
                 <span id="vehicleNotes-${id}Count" class="char-count col-span-2 text-right" aria-live="polite" hidden></span>
                 <button type="button" onclick="window.saveVehicleProfile('${escapeEventArg(formId)}')" class="accent-fill rounded-xl p-3 text-sm font-bold">${isNew ? 'Add car' : 'Save'}</button>
                 <button type="button" onclick="${isNew ? 'window.cancelAddVehicle()' : `window.editVehicleProfile('${escapeEventArg(formId)}')`}" class="glass rounded-xl p-3 text-sm font-bold">Cancel</button>
@@ -3618,7 +4246,7 @@
                 <div>${lines}${note}</div>
                 <div class="flex gap-2">
                     <button type="button" onclick="window.receiptEdit()" class="flex-1 h-11 rounded-xl border border-[var(--glass-border)] bg-[var(--track)] font-semibold text-[13px] flex items-center justify-center gap-1.5">${icon('edit', 'text-base')}Edit</button>
-                    <button type="button" onclick="window.receiptDelete()" class="flex-1 h-11 rounded-xl font-semibold text-[13px] flex items-center justify-center gap-1.5" style="border:1px solid rgba(224,83,63,0.35);color:#E0533F;${receiptDeleteArmed ? 'background:rgba(255,138,122,0.14)' : ''}">${icon('delete', 'text-base')}${receiptDeleteArmed ? 'Tap again to delete' : 'Delete'}</button>
+                    <button type="button" onclick="window.receiptDelete()" class="flex-1 h-11 rounded-xl font-semibold text-[13px] flex items-center justify-center gap-1.5" style="border:1px solid rgba(224,83,63,0.35);color:#E0533F">${icon('delete', 'text-base')}Delete</button>
                 </div>`;
             return true;
         }
@@ -3787,15 +4415,15 @@
         ['date','odometer','gallons','price','serviceType','serviceCost','notes'].forEach(id => {
             const element = document.getElementById(id);
             if (!element) return;
-            element.addEventListener('input', () => updateEntryAssistiveState(false));
-            element.addEventListener('change', () => updateEntryAssistiveState(false));
+            element.addEventListener('input', () => updateEntryAssistiveState());
+            element.addEventListener('change', () => updateEntryAssistiveState());
         });
         const timelineSearchInput = document.getElementById('timelineSearch');
         document.addEventListener('input', (event) => updateCharCount(event.target));
         if (timelineSearchInput) timelineSearchInput.addEventListener('input', (event) => { timelineSearch = event.target.value; window.render(); });
-        document.getElementById('isPartial').addEventListener('change', () => updateEntryAssistiveState(false));
+        document.getElementById('isPartial').addEventListener('change', () => updateEntryAssistiveState());
         document.getElementById('date').value = getLocalDateInputValue();
-        updateEntryAssistiveState(false);
+        updateEntryAssistiveState();
     </script>
 </body>
 </html>
