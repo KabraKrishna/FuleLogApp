@@ -3,6 +3,10 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.1-beta.4 (Overdue reminders in Alerts)
+- Alerts now lists every overdue, due and due-soon reminder, most urgent first, and the number on the bell counts them all. Before, only the first three reminders in the list were considered, so an overdue Inspection could be missing.
+- Informational alerts (scheduled reminders, open partial fill) are shown only while the list has fewer than four items.
+
 ## 3.0.1-beta.3 (Fuel form MPG)
 - "Est. tank MPG" on the fuel form now counts partial fills since the last full tank, so it matches the MPG shown after saving. Before, it used only the last fill (20.0 instead of 26.7 in the test case).
 

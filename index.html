@@ -462,7 +462,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.3 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.4 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -2835,6 +2835,16 @@
             }).join('');
         }
 
+        // Reminders with their status, most urgent first. 'off' reminders are left out.
+        const REMINDER_LEVEL_ORDER = { overdue: 0, due: 1, soon: 2, ok: 3, scheduled: 4 };
+        function getRemindersByUrgency(logs, latestOdometer) {
+            return getVehicleReminders()
+                .map(reminder => ({ reminder, status: getReminderStatus(reminder, logs, latestOdometer) }))
+                .filter(item => item.status.level in REMINDER_LEVEL_ORDER)
+                .sort((a, b) => REMINDER_LEVEL_ORDER[a.status.level] - REMINDER_LEVEL_ORDER[b.status.level] || toFiniteNumber(a.status.rank) - toFiniteNumber(b.status.rank));
+        }
+
+        // Everything that needs attention is always listed and counted on the bell. Only the informational alerts are capped.
         function getVehicleAlerts(logs, monthlySummary) {
             if (!appState.activeVehicle) return [{ level: 'info', icon: 'vehicle', title: 'Add a car', text: 'Create or select a car to start tracking alerts.', actionLabel: 'Add a car', action: "window.toggleAlerts();window.openGarage('add')" }];
             if (logs.length === 0) return [{ level: 'info', icon: 'receipt', title: 'No entries yet', text: 'Add a fuel or service entry to unlock vehicle alerts.', actionLabel: 'Add fuel', action: "window.toggleAlerts();window.quickAdd('fuel')" }];
@@ -2844,11 +2854,10 @@
             const latestOdometer = getLatestOdometer(logs);
             const lastFuel = sortedLogs.find(log => log.type !== 'service');
             const trailingPartial = lastFuel && lastFuel.isPartial;
-            const reminderAlerts = getVehicleReminders()
-                .map(reminder => ({ reminder, status: getReminderStatus(reminder, logs, latestOdometer) }))
-                .filter(item => ['overdue', 'due', 'soon', 'scheduled'].includes(item.status.level))
-                .slice(0, 3);
-            reminderAlerts.forEach(({ reminder, status }) => {
+            const reminders = getRemindersByUrgency(logs, latestOdometer);
+            const reminderAlerts = reminders.filter(item => ['overdue', 'due', 'soon'].includes(item.status.level));
+            const scheduledReminders = reminders.filter(item => item.status.level === 'scheduled').slice(0, 3);
+            [...reminderAlerts, ...scheduledReminders].forEach(({ reminder, status }) => {
                 const level = status.level === 'overdue' || status.level === 'due' ? 'danger' : status.level === 'soon' ? 'warning' : 'info';
                 const dueLabel = status.level === 'overdue' ? 'overdue' : status.level === 'due' ? 'due now' : status.level === 'soon' ? 'due soon' : 'scheduled';
                 alerts.push({ level, icon: getReminderIconName(reminder), title: `${reminder.name} ${dueLabel}`, text: status.dueAt && status.short ? (status.level === 'overdue' ? `${status.short} \u00b7 ${status.dueAt.toLowerCase()}` : `${status.short} left \u00b7 ${status.dueAt.toLowerCase()}`) : status.detail, actionLabel: 'Log service', action: `window.toggleAlerts();window.logReminderService('${escapeEventArg(reminder.id)}')` });
@@ -2868,7 +2877,9 @@
                 alerts.push({ level: 'warning', icon: 'trend-up', title: 'Spending is running high', text: `${formatCurrency(monthlySummary.current - monthlySummary.pastAverage, true)} above your recent monthly average`, actionLabel: 'See spending', action: "window.toggleAlerts();window.switchTab('dashboard')" });
             }
 
-            return alerts.length ? alerts.slice(0, 4) : [{ level: 'ok', title: 'All clear', text: 'Nothing needs your attention right now.' }];
+            const attention = alerts.filter(alert => alert.level !== 'info');
+            const info = alerts.filter(alert => alert.level === 'info').slice(0, Math.max(0, 4 - attention.length));
+            return alerts.length ? [...attention, ...info] : [{ level: 'ok', title: 'All clear', text: 'Nothing needs your attention right now.' }];
         }
 
         function renderAlerts(logs, monthlySummary) {
@@ -3109,11 +3120,8 @@
 
         function renderUpcoming(logs, latestOdometer) {
             const list = document.getElementById('upcomingList');
-            const levelOrder = { overdue: 0, due: 1, soon: 2, ok: 3 };
-            const items = getVehicleReminders()
-                .map(reminder => ({ reminder, status: getReminderStatus(reminder, logs, latestOdometer) }))
-                .filter(item => item.status.level in levelOrder && item.status.dueAt)
-                .sort((a, b) => levelOrder[a.status.level] - levelOrder[b.status.level] || a.status.rank - b.status.rank)
+            const items = getRemindersByUrgency(logs, latestOdometer)
+                .filter(item => item.status.dueAt)
                 .slice(0, 3);
             if (!items.length) {
                 list.innerHTML = `<div class="flex items-center gap-3 py-3.5">
