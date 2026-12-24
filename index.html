@@ -462,7 +462,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.4 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.5 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -962,6 +962,13 @@
         }
 
         // What to show for an entry, with flags saying which parts are defaults.
+        // Order of entries everywhere: by date, then odometer (it only goes up), then the time shown on the entry.
+        function compareNewestFirst(a, b) {
+            return new Date(b.date) - new Date(a.date)
+                || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer)
+                || getEntryPlaceTime(b).time.localeCompare(getEntryPlaceTime(a).time);
+        }
+
         function getEntryPlaceTime(log) {
             const place = cleanPlace(log?.place);
             const hasTime = isValidTime(log?.time);
@@ -1568,7 +1575,7 @@
         function findMatchingServiceLog(logs, reminder) {
             return [...logs]
                 .filter(log => log.type === 'service' && String(log.serviceType || '') === String(reminder.name || ''))
-                .sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer))[0];
+                .sort(compareNewestFirst)[0];
         }
 
         function ensureDefaultReminders(vehicleId = appState.activeVehicle) {
@@ -1635,13 +1642,13 @@
         function getActiveVehicleLogs(excludeId = '') {
             return appState.logs
                 .filter(log => log.vehicleId === appState.activeVehicle && log.id !== excludeId)
-                .sort((a,b) => new Date(a.date) - new Date(b.date) || toFiniteNumber(a.odometer) - toFiniteNumber(b.odometer));
+                .sort((a, b) => compareNewestFirst(b, a));
         }
 
         function getLastLogByType(type, excludeId = '') {
             return [...getActiveVehicleLogs(excludeId)]
                 .filter(log => type === 'fuel' ? log.type !== 'service' : log.type === 'service')
-                .sort((a,b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer))[0];
+                .sort(compareNewestFirst)[0];
         }
 
         function getOdometerContext(entry) {
@@ -2650,7 +2657,7 @@
                 }
             }
             const combined = [...history, ...serviceLogs.map(l => ({ ...l, mpg: 0, cost: l.serviceCost || 0, type: 'service' }))];
-            combined.sort((a,b) => new Date(b.date) - new Date(a.date));
+            combined.sort(compareNewestFirst);
             return combined;
         }
 
@@ -2850,7 +2857,7 @@
             if (logs.length === 0) return [{ level: 'info', icon: 'receipt', title: 'No entries yet', text: 'Add a fuel or service entry to unlock vehicle alerts.', actionLabel: 'Add fuel', action: "window.toggleAlerts();window.quickAdd('fuel')" }];
 
             const alerts = [];
-            const sortedLogs = [...logs].sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer));
+            const sortedLogs = [...logs].sort(compareNewestFirst);
             const latestOdometer = getLatestOdometer(logs);
             const lastFuel = sortedLogs.find(log => log.type !== 'service');
             const trailingPartial = lastFuel && lastFuel.isPartial;
@@ -3445,7 +3452,7 @@
             if (timelineFilter === 'fuel') visible = history.filter(item => item.type !== 'service');
             if (timelineFilter === 'service') visible = history.filter(item => item.type === 'service');
             if (timelineSearch.trim()) visible = visible.filter(item => matchesTimelineSearch(item, timelineSearch));
-            return [...visible].sort((a, b) => new Date(b.date) - new Date(a.date) || toFiniteNumber(b.odometer) - toFiniteNumber(a.odometer));
+            return [...visible].sort(compareNewestFirst);
         }
 
         function renderTimelineSearchPanel() {
@@ -3587,7 +3594,7 @@
         function getSortedFuelHistory(history) {
             return [...history]
                 .filter(item => item.type !== 'service')
-                .sort((a,b) => new Date(a.date) - new Date(b.date) || toFiniteNumber(a.odometer) - toFiniteNumber(b.odometer));
+                .sort((a, b) => compareNewestFirst(b, a));
         }
 
         function getRollingAverage(values, size = 3) {
