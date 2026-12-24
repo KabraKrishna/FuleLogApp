@@ -43,7 +43,7 @@ Almost all logic lives in one file, `index.html` (~3,300 lines): markup, Tailwin
 
 **Sign-in.** Google popup or Email/Password (`window.emailSignIn/emailSignUp/resetPassword`). `onAuthStateChanged` routes unverified Email/Password users to `#verifyEmailPanel` instead of `onUserLoggedIn`; `refreshVerification()` reloads the user and forces a new ID token so the rules see `email_verified`.
 
-**Write errors.** `withWriteErrorReporting()` wraps every `Service.save*/delete*`: alerts a readable reason, then rethrows a marked error so callers stop. Firestore write promises resolve only once the server acknowledges, so code after `await Service.save*()` does not run while offline, even though the listener has already rendered the change. Listener errors show `showDataError()`'s banner.
+**Write errors.** `withWriteErrorReporting()` wraps every `Service.save*/delete*`: alerts a readable reason, then rethrows a marked error so callers stop. Firestore write promises resolve only once the server acknowledges, so `settleWrite()` stops waiting after 2.5 s (0.3 s offline) and lets the caller continue; a later rejection is still alerted. Code after `await Service.save*()` therefore means "applied on this phone", not "stored on the server". Listener errors show `showDataError()`'s banner.
 
 **State and render loop.** A single mutable `appState` (`vehicles`, `logs`, `reminders`, `activeVehicle`). Firestore `onSnapshot` listeners (or `MockService.triggerListeners`) replace arrays wholesale and call `window.render()`, which recomputes every metric and re-renders every tab from scratch. Inline `onclick` handlers call functions attached to `window`.
 

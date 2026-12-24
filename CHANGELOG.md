@@ -3,6 +3,11 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.1-beta.2 (Offline saves)
+- Saving or deleting while offline now closes the form after a moment, and the change syncs when the phone is back online. Before, the form stayed open as if nothing had happened, and saving again created a duplicate.
+- Save is disabled while an entry is being saved, so a double tap stores it once.
+- If the server rejects a change after the form has closed, the app still shows the reason.
+
 ## 3.0.1-beta.1 (Gas station or service center, and time)
 - **Before deploying, publish `firestore.rules`.** Entries have three new optional fields: `place` (up to 60 characters), `placeDomain` (web domain, used for the logo) and `time` (24-hour `HH:MM`). Until the new rules are live, Firestore rejects every new entry.
 - Fuel and service entries have a searchable dropdown that shows brand logos and names. It looks in places used before, then the brand list, and calls Logo.dev search only when both miss or on "Search more brands". Any typed name can be kept.

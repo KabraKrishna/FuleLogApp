@@ -462,7 +462,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.1 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.2 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -1337,7 +1337,7 @@
                 };
                 FirebaseService.unsubscribers = [
                     onSnapshot(collection(FirebaseService.db, USER_ROOT, 'vehicles'), (snap) => { appState.vehicles = []; snap.forEach(d => appState.vehicles.push(d.data())); checkDefaultVehicle(); window.render(); }, onListenError('vehicles')),
-                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'logs'), (snap) => { appState.logs = []; snap.forEach(d => appState.logs.push(d.data())); window.render(); document.getElementById('syncStatus').classList.remove('opacity-0'); setTimeout(()=>document.getElementById('syncStatus').classList.add('opacity-0'),2000); }, onListenError('logs')),
+                    onSnapshot(collection(FirebaseService.db, USER_ROOT, 'logs'), (snap) => { appState.logs = []; snap.forEach(d => appState.logs.push(d.data())); window.render(); setText('syncStatus', navigator.onLine ? 'Saved' : 'Saved offline'); document.getElementById('syncStatus').classList.remove('opacity-0'); setTimeout(()=>document.getElementById('syncStatus').classList.add('opacity-0'),2000); }, onListenError('logs')),
                     onSnapshot(collection(FirebaseService.db, USER_ROOT, 'reminders'), (snap) => { appState.reminders = []; snap.forEach(d => appState.reminders.push(d.data())); remindersLoaded = true; window.render(); }, onListenError('reminders'))
                 ];
             },
@@ -1381,20 +1381,37 @@
             lastWriteErrorAt = now;
             alert(message);
         }
+        // Firestore applies a write on the phone at once and queues it, but its promise settles only when the server answers,
+        // so offline it would never return. Stop waiting after a moment and let the caller finish: the write still syncs later.
+        // onLateError gets a rejection that arrives after the caller has moved on.
+        const WRITE_WAIT_MS = { online: 2500, offline: 300 };
+        function settleWrite(write, onLateError) {
+            return new Promise((resolve, reject) => {
+                let movedOn = false;
+                const timer = setTimeout(() => { movedOn = true; resolve(); }, navigator.onLine ? WRITE_WAIT_MS.online : WRITE_WAIT_MS.offline);
+                write.then(
+                    (value) => { clearTimeout(timer); resolve(value); },
+                    (error) => { clearTimeout(timer); if (movedOn) onLateError(error); else reject(error); }
+                );
+            });
+        }
+
         function withWriteErrorReporting(service) {
             Object.keys(service)
                 .filter(name => /^(save|delete)/.test(name) && typeof service[name] === 'function')
                 .forEach(name => {
                     const original = service[name];
+                    const report = (error) => {
+                        console.error(`${name} failed`, error);
+                        if (error?.[REPORTED_ERROR]) return;
+                        reportWriteError(`Could not ${name.startsWith('delete') ? 'delete' : 'save'}: ${describeFirestoreError(error)}`);
+                        try { error[REPORTED_ERROR] = true; } catch (e) { /* non-object error */ }
+                    };
                     service[name] = async (...args) => {
                         try {
-                            return await original(...args);
+                            return await settleWrite(original(...args), report);
                         } catch (error) {
-                            console.error(`${name} failed`, error);
-                            if (!error?.[REPORTED_ERROR]) {
-                                reportWriteError(`Could not ${name.startsWith('delete') ? 'delete' : 'save'}: ${describeFirestoreError(error)}`);
-                                try { error[REPORTED_ERROR] = true; } catch (e) { /* non-object error */ }
-                            }
+                            report(error);
                             throw error;
                         }
                     };
@@ -2159,8 +2176,10 @@
             else { pump.raw.odo = document.getElementById('odometer').value; renderServiceForm(entry); }
         }
 
+        let savingEntry = false; // a second tap on Save must not store the entry twice
         window.handleFormSubmit = async(e)=>{
             e.preventDefault();
+            if (savingEntry) return;
             if (!appState.activeVehicle) {
                 alert('Please add or select a vehicle before saving a log.');
                 return;
@@ -2193,9 +2212,13 @@
                 d.serviceType=entry.serviceType;
                 d.serviceCost=entry.serviceCost;
             }
+            savingEntry = true;
+            document.getElementById('submitBtn').disabled = true;
             try {
                 await Service.saveLog(d);
             } finally {
+                savingEntry = false;
+                document.getElementById('submitBtn').disabled = false;
                 if (newLogId) releaseSlotId('logs', newLogId);
             }
             window.closeAddLog();
