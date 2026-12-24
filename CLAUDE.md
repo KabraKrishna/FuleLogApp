@@ -67,6 +67,7 @@ Almost all logic lives in one file, `index.html` (~3,300 lines): markup, Tailwin
 ## Duplicated values to keep in sync
 
 - Icon sprite: `assets/fuel-icons-line.svg` and its inline copy in `index.html`.
+- Text limits: `TEXT_LIMITS` and `maxlength` in `index.html`, and `optStr` sizes in `firestore.rules` (notes 500, vehicle name 60).
 - Brand list: `brands.json` and the live `brands/us` documents (Dev and production), pasted by hand in the console.
 - Release version: `sw.js` `CACHE_NAME` (`fuel-tracker-vX.Y.Z`), the footer text in `index.html`, `README.md`, and a `CHANGELOG.md` entry. Bump `CACHE_NAME` on every release, or installed PWAs keep serving old assets.
 - Firebase SDK version (`11.6.1`): imports in `index.html`, `importScripts` in both service workers, and `OPTIONAL_ASSETS` in `sw.js`.
