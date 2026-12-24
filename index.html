@@ -530,7 +530,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.1.0-beta.3 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.1.0-beta.4 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -3483,6 +3483,27 @@
                 .sort((a, b) => REMINDER_LEVEL_ORDER[a.status.level] - REMINDER_LEVEL_ORDER[b.status.level] || toFiniteNumber(a.status.rank) - toFiniteNumber(b.status.rank));
         }
 
+        // The latest full tank against the pooled average (miles / gallons) of the full tanks before it.
+        // 20%, because cold weather alone costs about 15% in city driving (fueleconomy.gov/feg/coldweather.shtml).
+        const MPG_DROP = { percent: 20, previousTanks: 5, minPreviousTanks: 4 };
+        function getMpgDrop(logs) {
+            const tanks = getCalculatedHistory(logs)
+                .filter(item => item.isFullFill && item.mpg > 0)
+                .sort((a, b) => a.odometer - b.odometer);
+            const latest = tanks.pop();
+            const previous = tanks.slice(-MPG_DROP.previousTanks);
+            if (previous.length < MPG_DROP.minPreviousTanks) return null;
+            const miles = previous.reduce((sum, item) => sum + item.miles, 0);
+            const gallons = previous.reduce((sum, item) => sum + item.miles / item.mpg, 0);
+            const average = miles / gallons;
+            const percent = Math.round((1 - latest.mpg / average) * 100);
+            return percent >= MPG_DROP.percent ? { id: latest.id, mpg: latest.mpg, average, percent } : null;
+        }
+        window.viewTimelineEntry = (id) => {
+            window.switchTab('timeline');
+            window.openReceipt(id);
+        };
+
         // Everything that needs attention is always listed and counted on the bell. Only the informational alerts are capped.
         function getVehicleAlerts(logs, monthlySummary) {
             if (!appState.activeVehicle) return [{ level: 'info', icon: 'vehicle', title: 'Add a car', text: 'Create or select a car to start tracking alerts.', actionLabel: 'Add a car', action: "window.toggleAlerts();window.openGarage('add')" }];
@@ -3510,6 +3531,11 @@
                 if (trailingPartial) {
                     alerts.push({ level: 'info', icon: 'partial', title: 'Partial fill open', text: 'Your next full tank completes the MPG cycle.' });
                 }
+            }
+
+            const mpgDrop = getMpgDrop(logs);
+            if (mpgDrop) {
+                alerts.push({ level: 'warning', icon: 'consumption', title: `MPG is down ${mpgDrop.percent}%`, text: `Last tank ${mpgDrop.mpg.toFixed(1)}, your recent average is ${mpgDrop.average.toFixed(1)}. Check the entry first, then tire pressure.`, actionLabel: 'View entry', action: `window.toggleAlerts();window.viewTimelineEntry('${escapeEventArg(mpgDrop.id)}')` });
             }
 
             if (monthlySummary.pastAverage && monthlySummary.current > monthlySummary.pastAverage * 1.2) {

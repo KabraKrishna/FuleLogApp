@@ -59,6 +59,8 @@ Almost all logic lives in one file, `index.html` (~3,300 lines): markup, Tailwin
 
 **MPG math** (`getCalculatedHistory` and the stats block in `window.render`): fuel logs are sorted by odometer, and MPG is only computed full-fill to full-fill, summing gallons of the partial fills between them. Everything before the first full fill is a baseline with no MPG. "Cost per mile" on the dashboard is fuel cost only, not service. Units are hard-coded as US gallons, miles, and dollars.
 
+**MPG drop alert** (`getMpgDrop`): latest full tank at least 20% below the pooled average of the previous 5 (minimum 4). Computed on render, nothing stored, no dismiss (owner decision).
+
 **Reminders.** Four default templates (`DEFAULT_REMINDER_TEMPLATES`) are seeded per vehicle, disabled. A reminder's status comes from the most recent service log whose `serviceType` string exactly equals the reminder's `name`. Renaming a service type or template breaks that link.
 
 **Backup/restore** is primary-user only (`canUseBackupRestore()`), because backups use random ids that the caps reject. **Restore** (`restoreFirebaseData`) deletes docs not in the backup and writes the rest in chunks of 450 batched ops. It is not atomic across chunks.
