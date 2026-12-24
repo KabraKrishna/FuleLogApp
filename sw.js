@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuel-tracker-v3.0.1-beta.2';
+const CACHE_NAME = 'fuel-tracker-v3.0.1-beta.3';
 // Brand logos outlive app releases, so they have their own cache.
 const LOGO_CACHE = 'place-logos-v1';
 const LOGO_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
