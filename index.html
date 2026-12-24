@@ -179,6 +179,8 @@
         /* Add entry sheet: pump display */
         .fld { width: 100%; min-width: 0; background: var(--track); border: 1px solid var(--glass-border); color: var(--text); border-radius: 12px; padding: 0.65rem 0.75rem; font-size: 14px; outline: none; }
         .fld:focus { border-color: var(--accent); }
+        .char-count { font-size: 12px; color: var(--muted); }
+        .char-count.at-limit { color: var(--warn); font-weight: 600; }
         .gsel { outline: 2px solid var(--accent); outline-offset: -2px; }
         .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; border-radius: 16px; color: var(--muted); font-size: 11px; font-weight: 600; transition: all 0.3s; }
         .nav-item img { width: 26px; height: 26px; opacity: 0.6; transition: all 0.3s; }
@@ -462,7 +464,7 @@
                     </div>
                     <button type="button" onclick="window.enablePushNotifications()" class="accent-fill shrink-0 h-9 px-4 rounded-full text-xs font-bold">Enable</button>
                 </div>
-                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.5 &bull; 2026</p>
+                <p class="text-center text-[10px] text-muted pt-1">v3.0.1-beta.6 &bull; 2026</p>
             </div>
 
             <!-- Data -->
@@ -588,7 +590,7 @@
                     <div id="serviceReminderNote" class="hidden gap-2.5 items-center p-3 rounded-2xl text-[13px] leading-snug" style="background:rgba(180,162,255,0.10);border:1px solid rgba(180,162,255,0.3)"><img src="assets/icons/reminder.svg" alt="" class="w-7 h-7 shrink-0"><span id="serviceReminderText"></span></div>
                 </div>
 
-                <label class="flex flex-col gap-1.5"><span class="lbl text-muted">Note</span><textarea id="notes" rows="2" placeholder="Optional" class="w-full rounded-2xl px-3.5 py-3 text-sm outline-none border border-[var(--glass-border)] bg-[var(--track)] focus:border-[rgba(76,141,255,0.7)]"></textarea></label>
+                <label class="flex flex-col gap-1.5"><span class="flex items-baseline justify-between"><span class="lbl text-muted">Note</span><span id="notesCount" class="char-count" aria-live="polite" hidden></span></span><textarea id="notes" rows="2" maxlength="500" placeholder="Optional" class="w-full rounded-2xl px-3.5 py-3 text-sm outline-none border border-[var(--glass-border)] bg-[var(--track)] focus:border-[rgba(76,141,255,0.7)]"></textarea></label>
                 <div id="entryPreview" class="hidden"><p id="entryPreviewPrimary"></p><p id="entryPreviewSecondary"></p></div>
                 <div id="entryValidationBox" class="hidden rounded-2xl p-3" style="background:rgba(255,193,94,0.10);border:1px solid rgba(255,193,94,0.35)">
                     <p class="lbl text-warn">Review</p>
@@ -939,6 +941,8 @@
         // written to the database only if the user picks a value themselves.
         const DEFAULT_PLACE = { fuel: 'Gas station', service: 'Service center' };
         const DEFAULT_TIME = '12:00';
+        // Same limits as firestore.rules, which rejects anything longer. The entry form's #notes has it as maxlength in the markup.
+        const TEXT_LIMITS = { notes: 500, vehicleName: 60 };
         const PLACE_MAX = 60; // same limit as firestore.rules
         const LOGO_KEY = typeof window.LOGO_DEV_KEY === 'string' && window.LOGO_DEV_KEY.startsWith('pk_') ? window.LOGO_DEV_KEY : '';
         const DAY_MS = 24 * 60 * 60 * 1000;
@@ -1661,6 +1665,22 @@
             return { previous, next, previousFuel };
         }
 
+        // Empty when the text fits, otherwise a message that says what is too long and by how much.
+        function getTooLongMessage(label, text, max) {
+            const length = String(text || '').length;
+            return length > max ? `${label} is too long: ${length} characters, the limit is ${max}.` : '';
+        }
+
+        // Counter next to a text field with a maxlength: appears at 80% of the limit and says when it is reached.
+        function updateCharCount(field) {
+            const counter = field?.maxLength > 0 && document.getElementById(`${field.id}Count`);
+            if (!counter) return;
+            const length = field.value.length, max = field.maxLength;
+            counter.hidden = length < max * 0.8;
+            counter.classList.toggle('at-limit', length >= max);
+            counter.textContent = length >= max ? `${length}/${max} \u00b7 limit reached` : `${length}/${max}`;
+        }
+
         function validateEntryData(entry) {
             const errors = [];
             const warnings = [];
@@ -1668,6 +1688,9 @@
             if (!entry.date) errors.push('Date is required.');
             if (String(entry.odometerRaw).trim() === '' || !Number.isFinite(entry.odometer)) errors.push('Odometer is required.');
             else if (entry.odometer <= 0) errors.push('Odometer must be greater than zero.');
+
+            const noteError = getTooLongMessage('Note', entry.notes, TEXT_LIMITS.notes);
+            if (noteError) errors.push(noteError);
 
             if (entry.type === 'fuel') {
                 if (String(entry.gallonsRaw).trim() === '' || !Number.isFinite(entry.gallons) || entry.gallons <= 0) errors.push('Gallons must be greater than zero.');
@@ -1743,6 +1766,7 @@
         function updateEntryAssistiveState(showErrors = false) {
             const entry = getEntryFormData();
             setText('entryHelperText', entry.type === 'fuel' ? 'Add a fuel stop to keep MPG and cost trends accurate.' : 'Add maintenance or repair work to track ownership cost.');
+            updateCharCount(document.getElementById('notes'));
             updateEntryPreview(entry);
             renderEntryChrome(entry);
             const validation = validateEntryData(entry);
@@ -2346,6 +2370,12 @@
             const vin = document.getElementById(`vehicleVin-${id}`).value.trim().toUpperCase();
             if (!name || !year || !make || !model) {
                 alert('Vehicle name, year, make, and model are required.');
+                return;
+            }
+            const tooLong = getTooLongMessage('Vehicle name', name, TEXT_LIMITS.vehicleName)
+                || getTooLongMessage('Notes', document.getElementById(`vehicleNotes-${id}`).value.trim(), TEXT_LIMITS.notes);
+            if (tooLong) {
+                alert(tooLong);
                 return;
             }
             if (!isValidLicensePlate(plate)) {
@@ -3419,7 +3449,8 @@
             const id = escapeHTML(formId);
             return `<div class="glass rounded-2xl p-4 grid grid-cols-2 gap-2.5">
                 <p class="col-span-2 text-[15px] font-semibold">${isNew ? 'New car' : 'Edit car'}</p>
-                <input id="vehicleName-${id}" value="${escapeHTML(v.name || '')}" placeholder="Name (e.g. Daily)" class="fld col-span-2">
+                <input id="vehicleName-${id}" value="${escapeHTML(v.name || '')}" placeholder="Name (e.g. Daily)" maxlength="${TEXT_LIMITS.vehicleName}" class="fld col-span-2">
+                <span id="vehicleName-${id}Count" class="char-count col-span-2 text-right" aria-live="polite" hidden></span>
                 <select id="vehicleYear-${id}" onchange="window.onVehicleMakeYearChange('${escapeEventArg(formId)}')" class="fld">
                     <option value="">Year</option>${yearOptions.map(year => `<option value="${escapeHTML(year)}" ${year === selectedYear ? 'selected' : ''}>${escapeHTML(year)}</option>`).join('')}
                 </select>
@@ -3435,7 +3466,8 @@
                 <input id="vehiclePlate-${id}" value="${escapeHTML(v.licensePlate || '')}" placeholder="License plate" maxlength="10" class="fld uppercase">
                 <input id="vehicleStartOdo-${id}" value="${escapeHTML(v.startingOdometer || '')}" placeholder="Starting odometer" inputmode="numeric" class="fld">
                 <input id="vehicleVin-${id}" value="${escapeHTML(v.vin || '')}" placeholder="VIN" maxlength="17" class="fld col-span-2 uppercase">
-                <textarea id="vehicleNotes-${id}" rows="2" placeholder="Notes" class="fld col-span-2">${escapeHTML(v.notes || '')}</textarea>
+                <textarea id="vehicleNotes-${id}" rows="2" placeholder="Notes" maxlength="${TEXT_LIMITS.notes}" class="fld col-span-2">${escapeHTML(v.notes || '')}</textarea>
+                <span id="vehicleNotes-${id}Count" class="char-count col-span-2 text-right" aria-live="polite" hidden></span>
                 <button type="button" onclick="window.saveVehicleProfile('${escapeEventArg(formId)}')" class="accent-fill rounded-xl p-3 text-sm font-bold">${isNew ? 'Add car' : 'Save'}</button>
                 <button type="button" onclick="${isNew ? 'window.cancelAddVehicle()' : `window.editVehicleProfile('${escapeEventArg(formId)}')`}" class="glass rounded-xl p-3 text-sm font-bold">Cancel</button>
             </div>`;
@@ -3759,6 +3791,7 @@
             element.addEventListener('change', () => updateEntryAssistiveState(false));
         });
         const timelineSearchInput = document.getElementById('timelineSearch');
+        document.addEventListener('input', (event) => updateCharCount(event.target));
         if (timelineSearchInput) timelineSearchInput.addEventListener('input', (event) => { timelineSearch = event.target.value; window.render(); });
         document.getElementById('isPartial').addEventListener('change', () => updateEntryAssistiveState(false));
         document.getElementById('date').value = getLocalDateInputValue();

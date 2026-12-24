@@ -3,6 +3,10 @@
 Version lives in three places that must match: `sw.js` `CACHE_NAME`, the footer in `index.html`, and `README.md`.
 2.9.x is used for fixes on `dev-3.0.0` until enhancement work starts.
 
+## 3.0.1-beta.6 (Text limits)
+- Notes stop at 500 characters and car names at 60, the limits the database enforces. A counter appears near the limit and says when it is reached. Before, longer text could be typed, and saving failed with "The server rejected this change".
+- If older text is already over a limit, saving names the field and its length.
+
 ## 3.0.1-beta.5 (Same-day order)
 - Entries on the same day with the same odometer are now ordered by time, newest first. Before, the time was ignored, so a 5 PM service could appear below a 9 AM fill-up. Entries without a saved time count as 12:00 PM, the time they show.
 - Different odometers on the same day still decide the order first, because an odometer only goes up.
